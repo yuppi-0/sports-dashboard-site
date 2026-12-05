@@ -1,7 +1,7 @@
-name: ラボのページを公開（docs/lab/index.html）
+name: ラボのページを公開（docs/baseball/draft-npb.html）
 
 # 非公開のデータ側リポジトリ（sports-dashboard-data / draft/lab_board.html）で作ったページを、
-# パスワードで暗号化して docs/lab/index.html に置く。パスワードは、このリポジトリの Secrets の BOARD_PASSWORD に入れておく
+# パスワードで暗号化して docs/baseball/draft-npb.html に置く。パスワードは、このリポジトリの Secrets の BOARD_PASSWORD に入れておく
 # （チャットやファイルには書かない）。公開されるのは暗号文だけ。
 
 on:
@@ -39,11 +39,11 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: docs/lab/index.html に置く（パスワードなし）
+      - name: docs/baseball/draft-npb.html に置く（パスワードなし）
         run: |
           set -eu
           test -f data/draft/lab_board.html
-          cp data/draft/lab_board.html docs/lab/index.html
+          cp data/draft/lab_board.html docs/baseball/draft-npb.html
 
       - name: コミット&push
         env:
@@ -51,7 +51,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add docs/lab/index.html
+          git add docs/baseball/draft-npb.html
           if git diff --cached --quiet; then
             echo "変更なし"
           else
