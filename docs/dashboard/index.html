@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>野球ダッシュボード</title>
+<style>
+:root{--bg:#060d1c;--panel:#0d172b;--line:#1e2a44;--text:#e6ebf5;--dim:#8d9bb8;--blue:#3b82f6}
+@media (prefers-color-scheme:light){:root{--bg:#060d1c}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif}
+body{display:flex;flex-direction:column;height:100dvh}
+.bar{flex:none;display:flex;align-items:center;gap:6px;padding:6px 10px calc(6px) 10px;padding-top:max(6px,env(safe-area-inset-top));background:var(--panel);border-bottom:1px solid var(--line)}
+.bar .brand{font-weight:800;font-size:13px;letter-spacing:.04em;margin-right:6px;white-space:nowrap}
+.bar .brand em{font-style:normal;color:var(--blue)}
+.tabs{display:flex;gap:4px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:0;background:transparent;color:var(--dim);font:700 13px inherit;padding:8px 14px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.tab[aria-selected=true]{background:var(--blue);color:#fff}
+.stage{position:relative;flex:1;min-height:0}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg);display:none}
+iframe.on{display:block}
+@media(max-width:520px){.brand{display:none}.tab{flex:1;text-align:center;padding:8px 8px}.tabs{flex:1}}
+</style></head>
+<body>
+<div class="bar"><div class="brand">⚾ <em>野球</em>ダッシュボード</div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-t="games">試合分析</button>
+    <button class="tab" role="tab" data-t="cards">選手カード</button>
+    <button class="tab" role="tab" data-t="lab">ドラフト・育成ラボ</button>
+  </div></div>
+<div class="stage" id="stage"></div>
+<script>
+(function () {
+  var SRC = {games: '../baseball/index.html', cards: '../baseball/cards.html', lab: '../lab/'};
+  var stage = document.getElementById('stage'), frames = {}, cur = null;
+  function show(t, hash) {
+    if (!SRC[t]) t = 'games';
+    if (!frames[t]) {                     // 初めて開いたときだけ読み込む（開かないタブは通信しない）
+      var f = document.createElement('iframe'); f.title = t; f.src = SRC[t] + (hash || ''); stage.appendChild(f); frames[t] = f;
+    } else if (hash) {
+      try { frames[t].contentWindow.location.hash = hash; } catch (e) { frames[t].src = SRC[t] + hash; }
+    }
+    Object.keys(frames).forEach(function (k) { frames[k].classList.toggle('on', k === t); });
+    document.querySelectorAll('.tab').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.t === t); });
+    cur = t; try { localStorage.setItem('dashTab', t); } catch (e) {}
+  }
+  document.querySelector('.tabs').addEventListener('click', function (e) { var b = e.target.closest('.tab'); if (b) show(b.dataset.t); });
+  window.addEventListener('message', function (e) {      // 各ページからの「別のタブを開く」依頼（例: ラボの選手 → 選手カード）
+    if (e.origin !== location.origin || !e.data || e.data.type !== 'goto') return;
+    show(e.data.tab, e.data.hash || '');
+  });
+  var first = (location.hash || '').replace(/^#/, '').split('/')[0], saved = null;
+  try { saved = localStorage.getItem('dashTab'); } catch (e) {}
+  show(SRC[first] ? first : (SRC[saved] ? saved : 'games'));
+})();
+</script></body></html>
