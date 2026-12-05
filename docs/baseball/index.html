@@ -7302,6 +7302,8 @@ function pitchRowClick(idx, force) {
       } else if(date.startsWith('_')) {
         target[date] = games;
       } else if(Array.isArray(games)) {
+        // NPB選抜などの国際大会・選抜試合（アジア太平洋等）は対象外
+        games = games.filter(g => !(g && (g.home === 'NPB選抜' || g.away === 'NPB選抜')));
         if(!target[date]) target[date] = [];
         target[date] = target[date].concat(games);
       }
