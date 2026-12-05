@@ -382,7 +382,8 @@ table.ctb tr.newr td.stk,table.ctb tr.prom td.stk{background-image:none}
 .cm-g.cg1{border-left-color:#2f8fe0;background:rgba(47,143,224,.06)}.cm-g.cg2{border-left-color:#d1495b;background:rgba(209,73,91,.06)}
 .cm-g.cg3{border-left-color:#c98a00;background:rgba(232,180,0,.09)}.cm-g.cg4{border-left-color:#1f9d6b;background:rgba(31,157,107,.07)}.cm-g.cg5{border-left-color:#8a5cd6;background:rgba(138,92,214,.07)}
 html.emb .nav{display:none}
-html.emb #views,html.emb #lgsw,html.emb #f-toggle,html.emb .tb-row{display:none !important}
+html.emb #views,html.emb #lgsw{display:none !important}
+@media (min-width:761px){html.emb #f-toggle,html.emb .tb-row{display:none !important}}      // パソコンでは常に開く。スマホでは「絞り込み」ボタンで閉じられる
 html.emb .fg:has(#c-kind,#g-kind,#d-kind,#y-kind){display:none !important}
 .db-nav{display:none !important}
 #pd .pdcard{display:inline-block;margin-left:10px;font-size:12px;font-weight:700;color:var(--blue,#2563eb);text-decoration:none;white-space:nowrap}
@@ -445,10 +446,10 @@ function setBtns(id, items, cur, on) {
   const el = $(id); el.innerHTML = items.map(([k, l]) => `<button type="button" data-k="${esc(k)}" aria-pressed="${k === cur}">${esc(l)}</button>`).join('');
   el.onclick = (e) => { const b = e.target.closest('button'); if (b) on(b.dataset.k); };
 }
-function fopenNow() { return S.fopen == null ? innerWidth > 760 : S.fopen; }      // 絞り込み欄を開いているか(初期は、パソコンで開き、スマホで閉じる)
+function fopenNow() { return S.fopen == null ? (innerWidth > 760 || document.documentElement.classList.contains('emb')) : S.fopen; }      // 絞り込み欄を開いているか(初期は、パソコンで開き、スマホで閉じる)
 function updateStk() { const c = document.querySelector('body > .page > section.card:first-of-type'); document.documentElement.style.setProperty('--stk', (c ? c.offsetHeight + 8 : 100) + 'px'); }
 function applyFopen() {
-  const open = fopenNow() || document.documentElement.classList.contains('emb'), b = $('f-toggle');      // ダッシュボードの中では常に開いておく
+  const open = fopenNow(), b = $('f-toggle');      // ダッシュボードの中では、初期は開いておく(スマホでは閉じられる)
   $('fpanel').hidden = !open; b.setAttribute('aria-pressed', String(open)); b.textContent = open ? '絞り込み ▲' : '絞り込み ▼';
   b.onclick = () => { S.fopen = !fopenNow(); applyFopen(); markActive(); };
   updateStk();

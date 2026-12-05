@@ -479,6 +479,17 @@ header{background:rgba(6,16,30,0.97);border-bottom:1px solid var(--border);backd
   .league-tab{font-size:10px;padding:3px 10px;}
   .h-logo{width:28px;height:28px;font-size:8px;}
   .h-title{font-size:13px;}
+  /* 日付バー: 矢印の幅を詰めて、日付が縦に折り返さないようにする */
+  .date-nav-arrow{min-width:58px;padding:10px 6px;}
+  .date-nav-arrow-label{font-size:10px;}
+  .date-nav-center{min-width:0;padding:10px 4px;}
+  .date-nav-main{flex-wrap:nowrap;white-space:nowrap;gap:4px;}
+  .date-nav-date{font-size:19px;white-space:nowrap;}
+  .date-nav-wd{font-size:13px;white-space:nowrap;}
+  /* ダッシュボードの中では、上のバーとかぶる見出しを消して、1軍/2軍と年度だけを1行で出す */
+  .emb .h-brand{display:none;}
+  .emb header{padding:6px 12px;}
+  .emb .league-tabs-wrap{width:100%;}
 
   .main-body{display:block;}
   .game-sidebar{
