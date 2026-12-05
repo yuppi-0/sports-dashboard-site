@@ -33,6 +33,7 @@ iframe.on{display:block}
 <div class="stage" id="stage"></div>
 <script>
 (function () {
+  var VER = '20261205c';      // 画面を更新したら、この値も変える（古い表示がブラウザに残るのを防ぐ）
   var SRC = {games: 'index.html', cards: 'cards.html', lab: 'draft-npb.html'};
   var stage = document.getElementById('stage'), frames = {}, want = 'cum', seen = null;
   try { want = localStorage.getItem('labView') || 'cum'; } catch (e) {}
@@ -45,7 +46,7 @@ iframe.on{display:block}
   function show(t, hash) {
     if (!SRC[t]) t = 'games';
     if (!frames[t]) {                     // 初めて開いたときだけ読み込む（開かないタブは通信しない）
-      var f = document.createElement('iframe'); f.title = t; f.src = SRC[t] + (hash || ''); stage.appendChild(f); frames[t] = f;
+      var f = document.createElement('iframe'); f.title = t; f.src = SRC[t] + '?v=' + VER + (hash || ''); stage.appendChild(f); frames[t] = f;
     } else if (hash) {
       try { frames[t].contentWindow.location.hash = hash; } catch (e) { frames[t].src = SRC[t] + hash; }
     }
