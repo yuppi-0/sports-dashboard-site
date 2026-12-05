@@ -588,7 +588,7 @@ input[type=date]:focus { outline:none !important; border-color:var(--border2) !i
 input[type=date]:focus-visible { outline:none !important; }
 input[type=date]::-webkit-calendar-picker-indicator { filter:invert(0.8); cursor:pointer; opacity:0.6; margin-left:2px; }
 
-.emb .xnav{display:none !important}
+.emb .xnav,.emb .sport-tabs{display:none !important}
 </style>
 </head>
 <body>
@@ -7198,6 +7198,10 @@ function pitchRowClick(idx, force) {
   }
 
   // ── スポーツ切り替え（上段タブ） ──
+  window.addEventListener('message', function(e){      // ダッシュボードの上のボタン（NPB/MLB）から
+    if(e.origin !== location.origin || !e.data || e.data.type !== 'ctl') return;
+    if((e.data.league === 'npb' || e.data.league === 'mlb') && e.data.league !== currentSport) switchSport(e.data.league);
+  });
   function switchSport(sport) {
     if (sport === currentSport) return;
     currentSport = sport;
