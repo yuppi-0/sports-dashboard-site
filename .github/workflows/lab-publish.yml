@@ -1,4 +1,4 @@
-name: ラボのページを暗号化して公開（docs/lab/index.html）
+name: ラボのページを公開（docs/lab/index.html）
 
 # 非公開のデータ側リポジトリ（sports-dashboard-data / draft/lab_board.html）で作ったページを、
 # パスワードで暗号化して docs/lab/index.html に置く。パスワードは、このリポジトリの Secrets の BOARD_PASSWORD に入れておく
@@ -39,17 +39,11 @@ jobs:
         with:
           python-version: '3.11'
 
-      - run: pip install cryptography
-
-      - name: 暗号化して docs/lab/index.html に置く
-        env:
-          BOARD_PASSWORD: ${{ secrets.BOARD_PASSWORD }}
-          BOARD_GZIP: '1'
+      - name: docs/lab/index.html に置く（パスワードなし）
         run: |
           set -eu
-          if [ -z "$BOARD_PASSWORD" ]; then echo "Secrets の BOARD_PASSWORD が未設定です"; exit 1; fi
           test -f data/draft/lab_board.html
-          python data/draft/encrypt_board.py data/draft/lab_board.html docs/lab/index.html
+          cp data/draft/lab_board.html docs/lab/index.html
 
       - name: コミット&push
         env:
@@ -61,7 +55,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "変更なし"
           else
-            git commit -q -m "lab: ラボのページを更新(暗号化して公開)"
+            git commit -q -m "lab: ラボのページを更新(公開)"
             for n in 1 2 3 4; do
               git push -q origin HEAD:main && break
               git pull -q --rebase origin main; sleep $((n*3))
