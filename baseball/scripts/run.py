@@ -843,6 +843,13 @@ def scrape_game_data(game_id: str, expected_date: str | None = None) -> dict | N
         return None
 
     game_info = _parse_game_info(soup_top, game_id)
+    # NPB選抜などの「選抜」チームが絡む試合（アジア太平洋の国際大会など）は対象外
+    _h = str(game_info.get("ホームチーム", "")).strip()
+    _a = str(game_info.get("アウェイチーム", "")).strip()
+    if _h.endswith("選抜") or _a.endswith("選抜"):
+        print(f"     [スキップ] 選抜チームの試合は対象外: {_a} @ {_h} ({game_id})")
+        WRONG_DATE_GAME_IDS.add(str(game_id))
+        return None
     # 試合中止の場合は基本情報のみ保存してスタメン・成績はスキップ
     is_cancelled = "中止" in str(game_info.get("試合状態", ""))
     if is_cancelled:
