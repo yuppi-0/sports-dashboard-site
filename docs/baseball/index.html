@@ -44,6 +44,8 @@ header{background:rgba(6,16,30,0.97);border-bottom:1px solid var(--border);backd
 .league-tabs{display:flex;gap:3px;background:rgba(255,255,255,0.05);border:1px solid var(--border2);border-top:none;border-radius:0 0 8px 8px;padding:4px;}
 .year-tabs{display:flex;gap:2px;margin-left:8px;padding-left:8px;border-left:1px solid var(--border2);}
 .year-tab{font-size:11px;font-weight:700;font-family:'DM Mono',monospace;padding:5px 10px;border:none;border-radius:6px;cursor:pointer;background:transparent;color:var(--text3);transition:all .15s;}
+.year-sel{font:700 12px 'DM Mono',monospace;color:var(--text);background:var(--panel2,#0f1a30);border:1px solid var(--border2);border-radius:7px;padding:5px 8px;cursor:pointer}
+#leagueTabMlb{display:none !important}
 .year-tab.active{background:var(--gold);color:#1a1a1a;}
 .year-tab:hover:not(.active):not(:disabled){color:var(--text);background:rgba(255,255,255,0.08);}
 .year-tab:disabled{opacity:0.28;cursor:not-allowed;}
@@ -7175,9 +7177,9 @@ function pitchRowClick(idx, force) {
     const wrap = document.getElementById('yearTabs');
     if (!wrap) return;
     if (years.length <= 1) { wrap.innerHTML = ''; return; }
-    wrap.innerHTML = years.map(y =>
-      `<button class="year-tab${y === currentYear ? ' active' : ''}" onclick="switchYear('${y}')">${y}</button>`
-    ).join('');
+    wrap.innerHTML = `<select class="year-sel" aria-label="年度" onchange="switchYear(this.value)">${years.map(y =>
+      `<option value="${y}"${y === currentYear ? ' selected' : ''}>${y}年</option>`
+    ).join('')}</select>`;
   }
 
   // 年度候補を再検出し、選択中の年がまだ使えればそのまま、無ければ最新の年に切り替えてから再読み込みする。
