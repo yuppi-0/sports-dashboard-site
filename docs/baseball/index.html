@@ -951,7 +951,7 @@ function selectDate(date){
     const bc=isCancelled?'badge-cancel':draw?'badge-d':hw?'badge-w':'badge-l';
     return`<div class="game-card" id="gc-${i}" onclick="selectGame(${i})">
       <span class="gc-badge ${bc}">${isCancelled?'中止':draw?'DRAW':hw?'HOME W':'AWAY W'}</span>
-      <div class="gc-stadium">${g.stadium}</div>
+      <div class="gc-stadium">${g._ps?'<span style="color:var(--red);font-weight:700">ポストシーズン</span> · ':''}${g.stadium}</div>
       <div class="gc-teams">
         <span style="color:${g.homeColor}">${g.home}</span>
         <div class="gc-score-wrap">
@@ -1107,7 +1107,7 @@ function buildGenRankCombo(pitchers, isBreak, limit, isStarter){
   const _gbVals = {};
   _gbColKeys.forEach(k => { _gbVals[k] = []; });
   Object.keys(DATA).filter(d=>d!=='highlights'&&!d.startsWith('_')).forEach(date=>{
-    (DATA[date]||[]).forEach(g=>{
+    (DATA[date]||[]).filter(g=>!g._ps).forEach(g=>{
       ['home','away'].forEach(side=>{
         (g.pitchers[side]||[]).forEach(p=>{
           if(isBreak){
@@ -1564,7 +1564,7 @@ function switchBatSplit(split) {
 function _getAllPlayerNames() {
   const names = new Set();
   Object.keys(DATA).filter(d=>d!=='highlights'&&!d.startsWith('_')).forEach(date=>{
-    (DATA[date]||[]).forEach(g=>{
+    (DATA[date]||[]).filter(g=>!g._ps).forEach(g=>{
       ['home','away'].forEach(side=>{
         (g.pitchers[side]||[]).forEach(p=>names.add(p.name+'|pitcher'));
         (g.batters[side]||[]).forEach(b=>names.add(b.name+'|batter'));
@@ -1734,7 +1734,7 @@ function _getGamelogPitcherTableHtml() {
   const _globalColVals = {}; // {key: sorted number[]}
   cols.forEach(c => { _globalColVals[c.key] = []; });
   Object.keys(DATA).filter(d=>d!=='highlights'&&!d.startsWith('_')).forEach(date=>{
-    (DATA[date]||[]).forEach(g=>{
+    (DATA[date]||[]).filter(g=>!g._ps).forEach(g=>{
       ['home','away'].forEach(side=>{
         (g.pitchers[side]||[]).forEach(p=>{
           if(rankState.pitchRole==='starter'&&p.role!=='先発') return;
@@ -1800,7 +1800,7 @@ function _getGamelogPitcherTableHtml() {
   Object.keys(DATA).filter(d=>d!=='highlights'&&!d.startsWith('_')).forEach(date=>{
     if(dateFrom && date < dateFrom) return;
     if(dateTo   && date > dateTo)   return;
-    (DATA[date]||[]).forEach(g=>{
+    (DATA[date]||[]).filter(g=>!g._ps).forEach(g=>{
       ['home','away'].forEach(side=>{
         (g.pitchers[side]||[]).forEach(p=>{
           if(rankState.pitchRole==='starter'&&p.role!=='先発') return;
@@ -1972,7 +1972,7 @@ function _getSeasonPitcherTableHtml() {
   ];
 
   Object.keys(DATA).filter(d=>d!=='highlights'&&!d.startsWith('_')).forEach(date=>{
-    (DATA[date]||[]).forEach(g=>{
+    (DATA[date]||[]).filter(g=>!g._ps).forEach(g=>{
       ['home','away'].forEach(side=>{
         (g.pitchers[side]||[]).forEach(p=>{
           if(rankState.pitchRole==='starter'&&p.role!=='先発') return;
@@ -2166,7 +2166,7 @@ function _buildRankBatter() {
   const isSeason = rankState.mode === 'season';
   const batters = [];
   Object.keys(DATA).filter(d=>d!=='highlights'&&!d.startsWith('_')).forEach(date=>{
-    (DATA[date]||[]).forEach(g=>{
+    (DATA[date]||[]).filter(g=>!g._ps).forEach(g=>{
       ['home','away'].forEach(side=>{
         (g.batters[side]||[]).forEach(b=>{
           const validAbs=(b.abs||[]).filter(a=>a&&a!=='—');
@@ -3756,7 +3756,7 @@ function _doOpenPlayerPage(playerName, playerTeam, playerType, returnContext) {
 
   const _pnLower = playerName.toLowerCase();
   allDates.forEach(date => {
-    const games = DATA[date] || [];
+    const games = (DATA[date] || []).filter(g => !g._ps);   // ポストシーズンは選手成績の対象外
     games.forEach(g => {
       ['home', 'away'].forEach(side => {
         if (playerType === 'pitcher') {
@@ -6841,7 +6841,7 @@ function pitchRowClick(idx, force) {
       const bc = isCancelled?'badge-cancel':draw?'badge-d':hw?'badge-w':'badge-l';
       return `<div class="game-card" id="gc-${i}" onclick="selectGame(${i})">
         <span class="gc-badge ${bc}">${isCancelled?'中止':draw?'DRAW':hw?'HOME W':'AWAY W'}</span>
-        <div class="gc-stadium">${g.stadium}</div>
+        <div class="gc-stadium">${g._ps?'<span style="color:var(--red);font-weight:700">ポストシーズン</span> · ':''}${g.stadium}</div>
         <div class="gc-teams">
           <span style="color:${g.homeColor}">${g.home}</span>
           <div class="gc-score-wrap">
@@ -6909,7 +6909,7 @@ function pitchRowClick(idx, force) {
     const mk=()=>({swstr:[],oSwing:[],strike:[],zone:[],kbbpct:[],kpct:[],bbpct:[],gbpct:[]});
     const byRole={starter:mk(), reliever:mk()};
     Object.keys(DATA).filter(d=>d!=='highlights'&&!d.startsWith('_')).forEach(date=>{
-      (DATA[date]||[]).forEach(g=>{
+      (DATA[date]||[]).filter(g=>!g._ps).forEach(g=>{
         ['home','away'].forEach(side=>{
           (g.pitchers[side]||[]).forEach(p=>{
             const role=p.role==='先発'?'starter':'reliever';
@@ -6954,7 +6954,7 @@ function pitchRowClick(idx, force) {
     const mk = () => Object.fromEntries(keys.map(k=>[k,[]]));
     const byRole = {starter: mk(), reliever: mk()};
     Object.keys(DATA).filter(d=>d!=='highlights'&&!d.startsWith('_')).forEach(date=>{
-      (DATA[date]||[]).forEach(g=>{
+      (DATA[date]||[]).filter(g=>!g._ps).forEach(g=>{
         ['home','away'].forEach(side=>{
           (g.pitchers[side]||[]).forEach(p=>{
             const rk = p.role==='先発'?'starter':'reliever';
@@ -6991,7 +6991,7 @@ function pitchRowClick(idx, force) {
     const mk=()=>({swstr:[],oSwing:[],strike:[],zone:[],gbpct:[],xwoba_mix:[],vel:[],maxVel:[],avgSpin:[],spinAxis:[],activeSpin:[],vaa:[],ivb:[],hb:[],ext:[]});
     const byRole={starter:{}, reliever:{}};
     Object.keys(DATA).filter(d=>d!=='highlights'&&!d.startsWith('_')).forEach(date=>{
-      (DATA[date]||[]).forEach(g=>{
+      (DATA[date]||[]).filter(g=>!g._ps).forEach(g=>{
         ['home','away'].forEach(side=>{
           (g.pitchers[side]||[]).forEach(p=>{
             const roleKey=p.role==='先発'?'starter':'reliever';
@@ -7290,7 +7290,7 @@ function pitchRowClick(idx, force) {
   }
 
   // ── 1ファイル分のJSONを対象オブジェクトにマージ（元initの結合ロジックを共通化） ──
-  function mergeGamesJson(json, target){
+  function mergeGamesJson(json, target, isPs){
     if(json === null) return;
     Object.entries(json).forEach(([date, games]) => {
       if(date === 'highlights') {
@@ -7300,10 +7300,11 @@ function pitchRowClick(idx, force) {
           target.highlights[d] = target.highlights[d].concat(list);
         });
       } else if(date.startsWith('_')) {
-        target[date] = games;
+        if(!isPs) target[date] = games;
       } else if(Array.isArray(games)) {
         // NPB選抜などの国際大会・選抜試合（アジア太平洋等）は対象外
         games = games.filter(g => !(g && (g.home === 'NPB選抜' || g.away === 'NPB選抜')));
+        if(isPs) games.forEach(g => { g._ps = true; });
         if(!target[date]) target[date] = [];
         target[date] = target[date].concat(games);
       }
@@ -7434,7 +7435,12 @@ function pitchRowClick(idx, force) {
 
             // ── ② 残りの試合データ＋シーズンマスタをバックグラウンドで取得 ──
             // すでに表示中の画面には手を加えず、DATAへ静かにマージしていく。
-            const bgTotal = restFiles.length + (seasonPath ? 1 : 0);
+            // ポストシーズン（CS・日本シリーズ / MLBポストシーズン）は試合表示用にだけ読み込む（選手成績・ランキングには入れない）
+            const psIndexPath = (currentLeague === 'ichi')
+              ? `./data/プロ野球/${year}年/1軍/ポストシーズン/games/json/index.json`
+              : (currentLeague === 'mlb' ? `./data/MLB/${year}年/ポストシーズン/games/json/index.json` : null);
+            const psBase = psIndexPath ? psIndexPath.replace('/index.json', '/') : '';
+            const bgTotal = restFiles.length + (seasonPath ? 1 : 0) + (psIndexPath ? 1 : 0);
             if(bgTotal === 0){ finalizeBackgroundLoad(); return; }
             showBgLoadIndicator(bgTotal);
             let bgDone = 0;
@@ -7449,6 +7455,13 @@ function pitchRowClick(idx, force) {
                 .catch(() => { console.warn('読み込み失敗:', path); return null; })
                 .then(json => { mergeGamesJson(json, DATA); bgTick(); });
             });
+            if(psIndexPath){
+              fetch(psIndexPath + cacheBuster, { cache: 'no-store' })
+                .then(r => r.ok ? r.json() : null).catch(() => null)
+                .then(ix => Promise.all(((ix && ix.files) || []).map(f =>
+                  fetchJsonZ(psBase + f).then(r => r.ok ? r.json() : null).catch(() => null))))
+                .then(list => { list.forEach(j => mergeGamesJson(j, DATA, true)); bgTick(); });
+            }
             if(seasonPath){
               fetch(seasonPath + cacheBuster, { cache: 'no-store' })
                 .then(r => r.ok ? r.json() : null)
