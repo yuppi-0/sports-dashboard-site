@@ -32,7 +32,8 @@
       "sweet_spot_pct": 36.2,
       "xwoba": 0.392,
       "pull_pct": 51.4,
-      "sb_pct": 75.8
+      "sb_pct": 75.8,
+      "barrel_pct": 7.5
     },
     {
       "id": "aaron_judge",
@@ -69,7 +70,8 @@
       "sb_pct": 62.5,
       "sprint_speed": 26.7,
       "frp": -2,
-      "oaa": -2
+      "oaa": -2,
+      "barrel_pct": 20.9
     },
     {
       "id": "aaron_sabato",
@@ -100,7 +102,8 @@
       "hard_hit_pct": 66.7,
       "sweet_spot_pct": 33.3,
       "xwoba": 0.213,
-      "pull_pct": 66.7
+      "pull_pct": 66.7,
+      "barrel_pct": 0.0
     },
     {
       "id": "abimelec_ortiz",
@@ -132,7 +135,8 @@
       "sweet_spot_pct": 41.9,
       "xwoba": 0.35,
       "pull_pct": 57.6,
-      "sprint_speed": 25.3
+      "sprint_speed": 25.3,
+      "barrel_pct": 7.5
     },
     {
       "id": "adael_amador",
@@ -166,7 +170,8 @@
       "sweet_spot_pct": 26.4,
       "xwoba": 0.26,
       "pull_pct": 65.3,
-      "sprint_speed": 26.8
+      "sprint_speed": 26.8,
+      "barrel_pct": 6.9
     },
     {
       "id": "adam_frazier",
@@ -199,7 +204,8 @@
       "xwoba": 0.321,
       "pull_pct": 57.4,
       "sb_pct": 60.0,
-      "sprint_speed": 26.1
+      "sprint_speed": 26.1,
+      "barrel_pct": 2.1
     },
     {
       "id": "addison_barger",
@@ -232,7 +238,8 @@
       "hard_hit_pct": 50.0,
       "sweet_spot_pct": 25.0,
       "xwoba": 0.229,
-      "pull_pct": 50.0
+      "pull_pct": 50.0,
+      "barrel_pct": 0.0
     },
     {
       "id": "adley_rutschman",
@@ -265,7 +272,8 @@
       "xwoba": 0.35,
       "pull_pct": 52.5,
       "sb_pct": 0.0,
-      "sprint_speed": 26.6
+      "sprint_speed": 26.6,
+      "barrel_pct": 7.0
     },
     {
       "id": "adolis_garcía",
@@ -300,7 +308,8 @@
       "sb_pct": 100.0,
       "sprint_speed": 26.5,
       "frp": 3,
-      "oaa": 4
+      "oaa": 4,
+      "barrel_pct": 9.3
     },
     {
       "id": "adrian_del_castillo",
@@ -333,7 +342,8 @@
       "xwoba": 0.325,
       "pull_pct": 58.6,
       "sb_pct": 100.0,
-      "sprint_speed": 26.3
+      "sprint_speed": 26.3,
+      "barrel_pct": 6.3
     },
     {
       "id": "agustín_ramírez",
@@ -366,7 +376,8 @@
       "xwoba": 0.322,
       "pull_pct": 60.8,
       "sb_pct": 80.0,
-      "sprint_speed": 27.2
+      "sprint_speed": 27.2,
+      "barrel_pct": 4.2
     },
     {
       "id": "alan_roden",
@@ -401,7 +412,8 @@
       "sweet_spot_pct": 35.7,
       "xwoba": 0.365,
       "pull_pct": 45.7,
-      "sprint_speed": 27.1
+      "sprint_speed": 27.1,
+      "barrel_pct": 4.3
     },
     {
       "id": "alec_bohm",
@@ -438,7 +450,8 @@
       "sb_pct": 100.0,
       "sprint_speed": 26.5,
       "frp": -9,
-      "oaa": -11
+      "oaa": -11,
+      "barrel_pct": 6.0
     },
     {
       "id": "alec_burleson",
@@ -475,7 +488,8 @@
       "sb_pct": 100.0,
       "sprint_speed": 25.6,
       "frp": 0,
-      "oaa": 0
+      "oaa": 0,
+      "barrel_pct": 11.3
     },
     {
       "id": "alejandro_kirk",
@@ -510,7 +524,8 @@
       "xwoba": 0.313,
       "pull_pct": 42.7,
       "sb_pct": 100.0,
-      "sprint_speed": 23.9
+      "sprint_speed": 23.9,
+      "barrel_pct": 3.7
     },
     {
       "id": "alejandro_osuna",
@@ -545,7 +560,8 @@
       "sb_pct": 71.4,
       "sprint_speed": 28.5,
       "frp": -5,
-      "oaa": -6
+      "oaa": -6,
+      "barrel_pct": 0.6
     },
     {
       "id": "alek_thomas",
@@ -578,7 +594,8 @@
       "xwoba": 0.34,
       "pull_pct": 50.6,
       "sb_pct": 100.0,
-      "sprint_speed": 27.8
+      "sprint_speed": 27.8,
+      "barrel_pct": 7.0
     },
     {
       "id": "alex_bregman",
@@ -616,7 +633,8 @@
       "sb_pct": 75.0,
       "sprint_speed": 26.2,
       "frp": 7,
-      "oaa": 9
+      "oaa": 9,
+      "barrel_pct": 6.4
     },
     {
       "id": "alex_call",
@@ -649,7 +667,8 @@
       "xwoba": 0.252,
       "pull_pct": 52.3,
       "sb_pct": 50.0,
-      "sprint_speed": 27.8
+      "sprint_speed": 27.8,
+      "barrel_pct": 2.3
     },
     {
       "id": "alex_freeland",
@@ -684,7 +703,8 @@
       "sb_pct": 100.0,
       "sprint_speed": 26.9,
       "frp": 2,
-      "oaa": 2
+      "oaa": 2,
+      "barrel_pct": 6.2
     },
     {
       "id": "alex_jackson",
@@ -716,7 +736,8 @@
       "sweet_spot_pct": 24.4,
       "xwoba": 0.296,
       "pull_pct": 55.6,
-      "sprint_speed": 27.7
+      "sprint_speed": 27.7,
+      "barrel_pct": 2.2
     },
     {
       "id": "ali_sánchez",
@@ -749,7 +770,8 @@
       "xwoba": 0.33,
       "pull_pct": 50.8,
       "sb_pct": 0.0,
-      "sprint_speed": 25.2
+      "sprint_speed": 25.2,
+      "barrel_pct": 3.2
     },
     {
       "id": "alika_williams",
@@ -784,7 +806,8 @@
       "sb_pct": 66.7,
       "sprint_speed": 28.0,
       "frp": 0,
-      "oaa": 0
+      "oaa": 0,
+      "barrel_pct": 1.2
     },
     {
       "id": "amed_rosario",
@@ -817,7 +840,8 @@
       "xwoba": 0.381,
       "pull_pct": 50.9,
       "sb_pct": 75.0,
-      "sprint_speed": 28.6
+      "sprint_speed": 28.6,
+      "barrel_pct": 10.4
     },
     {
       "id": "andrew_benintendi",
@@ -850,7 +874,8 @@
       "xwoba": 0.372,
       "pull_pct": 67.0,
       "sb_pct": 100.0,
-      "sprint_speed": 26.5
+      "sprint_speed": 26.5,
+      "barrel_pct": 8.7
     },
     {
       "id": "andrew_knizner",
@@ -882,7 +907,8 @@
       "sweet_spot_pct": 23.7,
       "xwoba": 0.287,
       "pull_pct": 52.5,
-      "sprint_speed": 24.7
+      "sprint_speed": 24.7,
+      "barrel_pct": 5.1
     },
     {
       "id": "andrew_mccutchen",
@@ -914,7 +940,8 @@
       "sweet_spot_pct": 30.8,
       "xwoba": 0.258,
       "pull_pct": 48.1,
-      "sprint_speed": 27.7
+      "sprint_speed": 27.7,
+      "barrel_pct": 5.8
     },
     {
       "id": "andrew_pinckney",
@@ -946,7 +973,8 @@
       "sweet_spot_pct": 41.2,
       "xwoba": 0.417,
       "pull_pct": 29.4,
-      "sb_pct": 50.0
+      "sb_pct": 50.0,
+      "barrel_pct": 11.8
     },
     {
       "id": "andrew_vaughn",
@@ -980,7 +1008,8 @@
       "pull_pct": 45.6,
       "sprint_speed": 25.8,
       "frp": -3,
-      "oaa": -4
+      "oaa": -4,
+      "barrel_pct": 5.1
     },
     {
       "id": "andrew_velazquez",
@@ -1014,7 +1043,8 @@
       "sweet_spot_pct": 30.8,
       "xwoba": 0.185,
       "pull_pct": 53.8,
-      "sb_pct": 100.0
+      "sb_pct": 100.0,
+      "barrel_pct": 0.0
     },
     {
       "id": "andruw_monasterio",
@@ -1049,7 +1079,8 @@
       "sb_pct": 50.0,
       "sprint_speed": 27.2,
       "frp": -7,
-      "oaa": -9
+      "oaa": -9,
+      "barrel_pct": 6.4
     },
     {
       "id": "andrés_chaparro",
@@ -1081,7 +1112,8 @@
       "sweet_spot_pct": 31.0,
       "xwoba": 0.397,
       "pull_pct": 61.5,
-      "sprint_speed": 25.1
+      "sprint_speed": 25.1,
+      "barrel_pct": 13.1
     },
     {
       "id": "andrés_giménez",
@@ -1118,7 +1150,8 @@
       "sb_pct": 83.3,
       "sprint_speed": 27.7,
       "frp": 13,
-      "oaa": 18
+      "oaa": 18,
+      "barrel_pct": 3.4
     },
     {
       "id": "andy_ibáñez",
@@ -1151,7 +1184,8 @@
       "hard_hit_pct": 18.2,
       "sweet_spot_pct": 22.7,
       "xwoba": 0.162,
-      "pull_pct": 68.2
+      "pull_pct": 68.2,
+      "barrel_pct": 0.0
     },
     {
       "id": "andy_pages",
@@ -1188,7 +1222,8 @@
       "sb_pct": 65.0,
       "sprint_speed": 28.3,
       "frp": 8,
-      "oaa": 9
+      "oaa": 9,
+      "barrel_pct": 7.9
     },
     {
       "id": "angel_genao",
@@ -1221,7 +1256,8 @@
       "xwoba": 0.296,
       "pull_pct": 60.4,
       "sb_pct": 100.0,
-      "sprint_speed": 28.3
+      "sprint_speed": 28.3,
+      "barrel_pct": 4.7
     },
     {
       "id": "angel_martínez",
@@ -1256,7 +1292,8 @@
       "sb_pct": 78.6,
       "sprint_speed": 27.6,
       "frp": -2,
-      "oaa": -2
+      "oaa": -2,
+      "barrel_pct": 7.2
     },
     {
       "id": "anthony_seigler",
@@ -1291,7 +1328,8 @@
       "sb_pct": 100.0,
       "sprint_speed": 25.6,
       "frp": -2,
-      "oaa": -3
+      "oaa": -3,
+      "barrel_pct": 5.6
     },
     {
       "id": "anthony_volpe",
@@ -1326,7 +1364,8 @@
       "sb_pct": 75.0,
       "sprint_speed": 28.3,
       "frp": 4,
-      "oaa": 5
+      "oaa": 5,
+      "barrel_pct": 4.9
     },
     {
       "id": "aramis_garcia",
@@ -1357,7 +1396,8 @@
       "hard_hit_pct": 30.8,
       "sweet_spot_pct": 30.8,
       "xwoba": 0.379,
-      "pull_pct": 69.2
+      "pull_pct": 69.2,
+      "barrel_pct": 7.7
     },
     {
       "id": "austin_hays",
@@ -1390,7 +1430,8 @@
       "xwoba": 0.388,
       "pull_pct": 64.9,
       "sb_pct": 0.0,
-      "sprint_speed": 27.1
+      "sprint_speed": 27.1,
+      "barrel_pct": 4.1
     },
     {
       "id": "austin_hedges",
@@ -1423,7 +1464,8 @@
       "xwoba": 0.291,
       "pull_pct": 57.4,
       "sb_pct": 50.0,
-      "sprint_speed": 24.5
+      "sprint_speed": 24.5,
+      "barrel_pct": 4.5
     },
     {
       "id": "austin_martin",
@@ -1460,7 +1502,8 @@
       "sb_pct": 60.0,
       "sprint_speed": 27.8,
       "frp": 2,
-      "oaa": 2
+      "oaa": 2,
+      "barrel_pct": 3.0
     },
     {
       "id": "austin_riley",
@@ -1495,7 +1538,8 @@
       "sb_pct": 81.8,
       "sprint_speed": 27.9,
       "frp": 1,
-      "oaa": 1
+      "oaa": 1,
+      "barrel_pct": 12.4
     },
     {
       "id": "austin_slater",
@@ -1528,7 +1572,8 @@
       "xwoba": 0.263,
       "pull_pct": 59.1,
       "sb_pct": 100.0,
-      "sprint_speed": 27.9
+      "sprint_speed": 27.9,
+      "barrel_pct": 2.3
     },
     {
       "id": "austin_wells",
@@ -1563,7 +1608,8 @@
       "xwoba": 0.352,
       "pull_pct": 60.3,
       "sb_pct": 100.0,
-      "sprint_speed": 25.9
+      "sprint_speed": 25.9,
+      "barrel_pct": 7.7
     },
     {
       "id": "austin_wynns",
@@ -1595,7 +1641,8 @@
       "sweet_spot_pct": 33.3,
       "xwoba": 0.3,
       "pull_pct": 50.0,
-      "sprint_speed": 25.1
+      "sprint_speed": 25.1,
+      "barrel_pct": 3.3
     },
     {
       "id": "b_j_murray",
@@ -1626,7 +1673,8 @@
       "hard_hit_pct": 42.9,
       "sweet_spot_pct": 14.3,
       "xwoba": 0.136,
-      "pull_pct": 28.6
+      "pull_pct": 28.6,
+      "barrel_pct": 0.0
     },
     {
       "id": "ben_malgeri",
@@ -1661,7 +1709,8 @@
       "xwoba": 0.365,
       "pull_pct": 50.6,
       "sb_pct": 100.0,
-      "sprint_speed": 28.9
+      "sprint_speed": 28.9,
+      "barrel_pct": 7.1
     },
     {
       "id": "ben_rice",
@@ -1699,7 +1748,8 @@
       "sb_pct": 75.0,
       "sprint_speed": 26.8,
       "frp": -5,
-      "oaa": -7
+      "oaa": -7,
+      "barrel_pct": 14.3
     },
     {
       "id": "ben_rortvedt",
@@ -1730,7 +1780,8 @@
       "hard_hit_pct": 5.3,
       "sweet_spot_pct": 36.8,
       "xwoba": 0.306,
-      "pull_pct": 31.6
+      "pull_pct": 31.6,
+      "barrel_pct": 0.0
     },
     {
       "id": "ben_ross",
@@ -1762,7 +1813,8 @@
       "sweet_spot_pct": 50.0,
       "xwoba": 0.383,
       "pull_pct": 60.0,
-      "sb_pct": 100.0
+      "sb_pct": 100.0,
+      "barrel_pct": 20.0
     },
     {
       "id": "ben_williamson",
@@ -1797,7 +1849,8 @@
       "sb_pct": 88.9,
       "sprint_speed": 28.1,
       "frp": -2,
-      "oaa": -3
+      "oaa": -3,
+      "barrel_pct": 1.9
     },
     {
       "id": "billy_cook",
@@ -1830,7 +1883,8 @@
       "xwoba": 0.234,
       "pull_pct": 51.5,
       "sb_pct": 85.7,
-      "sprint_speed": 29.3
+      "sprint_speed": 29.3,
+      "barrel_pct": 0.0
     },
     {
       "id": "blake_dunn",
@@ -1863,7 +1917,8 @@
       "xwoba": 0.32,
       "pull_pct": 41.3,
       "sb_pct": 66.7,
-      "sprint_speed": 29.6
+      "sprint_speed": 29.6,
+      "barrel_pct": 2.9
     },
     {
       "id": "blake_hunt",
@@ -1921,7 +1976,8 @@
       "xwoba": 0.278,
       "pull_pct": 50.7,
       "sb_pct": 75.0,
-      "sprint_speed": 28.7
+      "sprint_speed": 28.7,
+      "barrel_pct": 4.5
     },
     {
       "id": "blaze_alexander",
@@ -1954,7 +2010,8 @@
       "xwoba": 0.424,
       "pull_pct": 44.8,
       "sb_pct": 76.9,
-      "sprint_speed": 28.4
+      "sprint_speed": 28.4,
+      "barrel_pct": 6.6
     },
     {
       "id": "blaze_jordan",
@@ -1988,7 +2045,8 @@
       "pull_pct": 54.4,
       "sprint_speed": 25.8,
       "frp": 0,
-      "oaa": 1
+      "oaa": 1,
+      "barrel_pct": 9.4
     },
     {
       "id": "bo_bichette",
@@ -2023,7 +2081,8 @@
       "sb_pct": 50.0,
       "sprint_speed": 26.1,
       "frp": 1,
-      "oaa": 1
+      "oaa": 1,
+      "barrel_pct": 6.4
     },
     {
       "id": "bo_davidson",
@@ -2056,7 +2115,8 @@
       "xwoba": 0.363,
       "pull_pct": 35.7,
       "sb_pct": 100.0,
-      "sprint_speed": 28.3
+      "sprint_speed": 28.3,
+      "barrel_pct": 0.0
     },
     {
       "id": "bo_naylor",
@@ -2088,7 +2148,8 @@
       "sweet_spot_pct": 33.8,
       "xwoba": 0.358,
       "pull_pct": 56.9,
-      "sprint_speed": 27.4
+      "sprint_speed": 27.4,
+      "barrel_pct": 12.3
     },
     {
       "id": "bobby_witt",
@@ -2122,7 +2183,8 @@
       "sweet_spot_pct": 39.1,
       "xwoba": 0.427,
       "pull_pct": 48.0,
-      "sb_pct": 84.9
+      "sb_pct": 84.9,
+      "barrel_pct": 11.4
     },
     {
       "id": "braden_montgomery",
@@ -2157,7 +2219,8 @@
       "sb_pct": 25.0,
       "sprint_speed": 28.4,
       "frp": 0,
-      "oaa": 0
+      "oaa": 0,
+      "barrel_pct": 4.4
     },
     {
       "id": "braden_shewmake",
@@ -2190,7 +2253,8 @@
       "xwoba": 0.35,
       "pull_pct": 56.2,
       "sb_pct": 100.0,
-      "sprint_speed": 28.2
+      "sprint_speed": 28.2,
+      "barrel_pct": 6.9
     },
     {
       "id": "brady_house",
@@ -2225,7 +2289,8 @@
       "sb_pct": 100.0,
       "sprint_speed": 28.2,
       "frp": -3,
-      "oaa": -4
+      "oaa": -4,
+      "barrel_pct": 9.5
     },
     {
       "id": "brandon_lockridge",
@@ -2258,7 +2323,8 @@
       "xwoba": 0.312,
       "pull_pct": 42.6,
       "sb_pct": 85.7,
-      "sprint_speed": 29.2
+      "sprint_speed": 29.2,
+      "barrel_pct": 1.5
     },
     {
       "id": "brandon_lowe",
@@ -2295,7 +2361,8 @@
       "sb_pct": 100.0,
       "sprint_speed": 27.0,
       "frp": 11,
-      "oaa": 15
+      "oaa": 15,
+      "barrel_pct": 12.4
     },
     {
       "id": "brandon_marsh",
@@ -2330,7 +2397,8 @@
       "sb_pct": 78.6,
       "sprint_speed": 28.1,
       "frp": 0,
-      "oaa": 0
+      "oaa": 0,
+      "barrel_pct": 8.0
     },
     {
       "id": "brandon_nimmo",
@@ -2365,7 +2433,8 @@
       "sb_pct": 87.5,
       "sprint_speed": 28.0,
       "frp": -4,
-      "oaa": -5
+      "oaa": -5,
+      "barrel_pct": 8.9
     },
     {
       "id": "brandon_valenzuela",
@@ -2398,7 +2467,8 @@
       "xwoba": 0.369,
       "pull_pct": 60.5,
       "sb_pct": 100.0,
-      "sprint_speed": 25.6
+      "sprint_speed": 25.6,
+      "barrel_pct": 7.0
     },
     {
       "id": "braxton_fulford",
@@ -2431,7 +2501,8 @@
       "xwoba": 0.273,
       "pull_pct": 42.9,
       "sb_pct": 100.0,
-      "sprint_speed": 28.6
+      "sprint_speed": 28.6,
+      "barrel_pct": 7.1
     },
     {
       "id": "brayan_rocchio",
@@ -2469,7 +2540,8 @@
       "sb_pct": 74.1,
       "sprint_speed": 27.4,
       "frp": 9,
-      "oaa": 13
+      "oaa": 13,
+      "barrel_pct": 2.9
     },
     {
       "id": "brendan_donovan",
@@ -2504,7 +2576,8 @@
       "xwoba": 0.305,
       "pull_pct": 58.3,
       "sb_pct": 50.0,
-      "sprint_speed": 25.7
+      "sprint_speed": 25.7,
+      "barrel_pct": 2.7
     },
     {
       "id": "brent_rooker",
@@ -2537,7 +2610,8 @@
       "xwoba": 0.424,
       "pull_pct": 53.8,
       "sb_pct": 100.0,
-      "sprint_speed": 27.6
+      "sprint_speed": 27.6,
+      "barrel_pct": 15.5
     },
     {
       "id": "brenton_doyle",
@@ -2572,7 +2646,8 @@
       "sb_pct": 77.8,
       "sprint_speed": 29.2,
       "frp": 0,
-      "oaa": 0
+      "oaa": 0,
+      "barrel_pct": 6.7
     },
     {
       "id": "brett_bateman",
@@ -2605,7 +2680,8 @@
       "xwoba": 0.34,
       "pull_pct": 46.0,
       "sb_pct": 100.0,
-      "sprint_speed": 28.8
+      "sprint_speed": 28.8,
+      "barrel_pct": 1.6
     },
     {
       "id": "brett_baty",
@@ -2640,7 +2716,8 @@
       "sb_pct": 83.3,
       "sprint_speed": 26.8,
       "frp": 1,
-      "oaa": 1
+      "oaa": 1,
+      "barrel_pct": 10.3
     },
     {
       "id": "brett_callahan",
@@ -2673,7 +2750,8 @@
       "xwoba": 0.401,
       "pull_pct": 57.8,
       "sb_pct": 100.0,
-      "sprint_speed": 28.2
+      "sprint_speed": 28.2,
+      "barrel_pct": 11.1
     },
     {
       "id": "brett_harris",
@@ -2705,7 +2783,8 @@
       "sweet_spot_pct": 37.9,
       "xwoba": 0.286,
       "pull_pct": 48.3,
-      "sprint_speed": 26.9
+      "sprint_speed": 26.9,
+      "barrel_pct": 3.4
     },
     {
       "id": "brett_sullivan",
@@ -2738,7 +2817,8 @@
       "xwoba": 0.309,
       "pull_pct": 66.7,
       "sb_pct": 33.3,
-      "sprint_speed": 28.1
+      "sprint_speed": 28.1,
+      "barrel_pct": 3.8
     },
     {
       "id": "brewer_hicklen",
@@ -2772,7 +2852,8 @@
       "sweet_spot_pct": 30.4,
       "xwoba": 0.382,
       "pull_pct": 69.6,
-      "sprint_speed": 29.2
+      "sprint_speed": 29.2,
+      "barrel_pct": 8.7
     },
     {
       "id": "brian_navarreto",
@@ -2804,7 +2885,8 @@
       "sweet_spot_pct": 25.0,
       "xwoba": 0.218,
       "pull_pct": 55.6,
-      "sprint_speed": 26.1
+      "sprint_speed": 26.1,
+      "barrel_pct": 5.6
     },
     {
       "id": "brian_serven",
@@ -2836,7 +2918,8 @@
       "sweet_spot_pct": 37.3,
       "xwoba": 0.341,
       "pull_pct": 55.9,
-      "sprint_speed": 26.0
+      "sprint_speed": 26.0,
+      "barrel_pct": 8.5
     },
     {
       "id": "brice_matthews",
@@ -2869,7 +2952,8 @@
       "xwoba": 0.344,
       "pull_pct": 51.7,
       "sb_pct": 50.0,
-      "sprint_speed": 28.6
+      "sprint_speed": 28.6,
+      "barrel_pct": 8.5
     },
     {
       "id": "brice_turang",
@@ -2908,7 +2992,8 @@
       "sb_pct": 79.2,
       "sprint_speed": 28.5,
       "frp": 11,
-      "oaa": 14
+      "oaa": 14,
+      "barrel_pct": 7.7
     },
     {
       "id": "brock_rodden",
@@ -2943,7 +3028,8 @@
       "xwoba": 0.256,
       "pull_pct": 55.3,
       "sb_pct": 0.0,
-      "sprint_speed": 28.6
+      "sprint_speed": 28.6,
+      "barrel_pct": 5.3
     },
     {
       "id": "brooks_lee",
@@ -2980,7 +3066,8 @@
       "sb_pct": 61.5,
       "sprint_speed": 26.3,
       "frp": 1,
-      "oaa": 0
+      "oaa": 0,
+      "barrel_pct": 4.5
     },
     {
       "id": "bryan_de_la_cruz",
@@ -3012,7 +3099,8 @@
       "sweet_spot_pct": 32.2,
       "xwoba": 0.328,
       "pull_pct": 47.5,
-      "sprint_speed": 27.9
+      "sprint_speed": 27.9,
+      "barrel_pct": 5.1
     },
     {
       "id": "bryan_reynolds",
@@ -3049,7 +3137,8 @@
       "sb_pct": 100.0,
       "sprint_speed": 28.2,
       "frp": -1,
-      "oaa": -1
+      "oaa": -1,
+      "barrel_pct": 11.2
     },
     {
       "id": "bryan_torres",
@@ -3082,7 +3171,8 @@
       "xwoba": 0.313,
       "pull_pct": 59.2,
       "sb_pct": 100.0,
-      "sprint_speed": 27.2
+      "sprint_speed": 27.2,
+      "barrel_pct": 2.3
     },
     {
       "id": "bryce_eldridge",
@@ -3119,7 +3209,8 @@
       "sb_pct": 50.0,
       "sprint_speed": 26.0,
       "frp": 0,
-      "oaa": 0
+      "oaa": 0,
+      "barrel_pct": 11.5
     },
     {
       "id": "bryce_harper",
@@ -3157,7 +3248,8 @@
       "sb_pct": 53.8,
       "sprint_speed": 27.2,
       "frp": -4,
-      "oaa": -5
+      "oaa": -5,
+      "barrel_pct": 10.3
     },
     {
       "id": "bryce_johnson",
@@ -3190,7 +3282,8 @@
       "xwoba": 0.228,
       "pull_pct": 46.4,
       "sb_pct": 83.3,
-      "sprint_speed": 28.2
+      "sprint_speed": 28.2,
+      "barrel_pct": 0.0
     },
     {
       "id": "bryce_teodosio",
@@ -3223,7 +3316,8 @@
       "xwoba": 0.285,
       "pull_pct": 43.2,
       "sb_pct": 83.3,
-      "sprint_speed": 29.3
+      "sprint_speed": 29.3,
+      "barrel_pct": 4.5
     },
     {
       "id": "bryson_stott",
@@ -3260,7 +3354,8 @@
       "sb_pct": 100.0,
       "sprint_speed": 28.3,
       "frp": 6,
-      "oaa": 8
+      "oaa": 8,
+      "barrel_pct": 5.9
     },
     {
       "id": "buddy_kennedy",
@@ -3291,7 +3386,8 @@
       "hard_hit_pct": 32.1,
       "sweet_spot_pct": 32.1,
       "xwoba": 0.284,
-      "pull_pct": 50.0
+      "pull_pct": 50.0,
+      "barrel_pct": 10.7
     },
     {
       "id": "byron_buxton",
@@ -3328,7 +3424,8 @@
       "sb_pct": 87.5,
       "sprint_speed": 29.7,
       "frp": 3,
-      "oaa": 3
+      "oaa": 3,
+      "barrel_pct": 15.8
     },
     {
       "id": "cal_raleigh",
@@ -3364,7 +3461,8 @@
       "xwoba": 0.39,
       "pull_pct": 63.1,
       "sb_pct": 66.7,
-      "sprint_speed": 25.9
+      "sprint_speed": 25.9,
+      "barrel_pct": 14.1
     },
     {
       "id": "caleb_durbin",
@@ -3402,7 +3500,8 @@
       "sb_pct": 76.9,
       "sprint_speed": 27.9,
       "frp": 5,
-      "oaa": 7
+      "oaa": 7,
+      "barrel_pct": 2.7
     },
     {
       "id": "cam_cauley",
@@ -3435,7 +3534,8 @@
       "xwoba": 0.25,
       "pull_pct": 52.3,
       "sb_pct": 100.0,
-      "sprint_speed": 30.5
+      "sprint_speed": 30.5,
+      "barrel_pct": 0.0
     },
     {
       "id": "cam_smith",
@@ -3472,7 +3572,8 @@
       "sb_pct": 85.7,
       "sprint_speed": 29.2,
       "frp": 6,
-      "oaa": 6
+      "oaa": 6,
+      "barrel_pct": 11.2
     },
     {
       "id": "carlos_correa",
@@ -3507,7 +3608,8 @@
       "xwoba": 0.403,
       "pull_pct": 50.5,
       "sb_pct": 100.0,
-      "sprint_speed": 27.2
+      "sprint_speed": 27.2,
+      "barrel_pct": 10.3
     },
     {
       "id": "carlos_cortes",
@@ -3540,7 +3642,8 @@
       "xwoba": 0.316,
       "pull_pct": 49.3,
       "sb_pct": 66.7,
-      "sprint_speed": 26.1
+      "sprint_speed": 26.1,
+      "barrel_pct": 6.1
     },
     {
       "id": "carlos_jorge",
@@ -3573,7 +3676,8 @@
       "xwoba": 0.335,
       "pull_pct": 48.5,
       "sb_pct": 66.7,
-      "sprint_speed": 30.4
+      "sprint_speed": 30.4,
+      "barrel_pct": 6.1
     },
     {
       "id": "carlos_narváez",
@@ -3606,7 +3710,8 @@
       "xwoba": 0.331,
       "pull_pct": 44.0,
       "sb_pct": 100.0,
-      "sprint_speed": 25.3
+      "sprint_speed": 25.3,
+      "barrel_pct": 6.6
     },
     {
       "id": "carlos_santana",
@@ -3637,7 +3742,8 @@
       "hard_hit_pct": 43.8,
       "sweet_spot_pct": 25.0,
       "xwoba": 0.217,
-      "pull_pct": 68.8
+      "pull_pct": 68.8,
+      "barrel_pct": 0.0
     },
     {
       "id": "carson_benge",
@@ -3675,7 +3781,8 @@
       "sb_pct": 81.5,
       "sprint_speed": 28.6,
       "frp": -1,
-      "oaa": -1
+      "oaa": -1,
+      "barrel_pct": 7.3
     },
     {
       "id": "carson_kelly",
@@ -3708,7 +3815,8 @@
       "xwoba": 0.324,
       "pull_pct": 51.9,
       "sb_pct": 0.0,
-      "sprint_speed": 25.9
+      "sprint_speed": 25.9,
+      "barrel_pct": 5.2
     },
     {
       "id": "carson_williams",
@@ -3740,7 +3848,8 @@
       "sweet_spot_pct": 24.0,
       "xwoba": 0.295,
       "pull_pct": 40.0,
-      "sprint_speed": 27.8
+      "sprint_speed": 27.8,
+      "barrel_pct": 4.0
     },
     {
       "id": "carter_jensen",
@@ -3775,7 +3884,8 @@
       "xwoba": 0.394,
       "pull_pct": 57.7,
       "sb_pct": 66.7,
-      "sprint_speed": 27.8
+      "sprint_speed": 27.8,
+      "barrel_pct": 12.7
     },
     {
       "id": "casey_schmitt",
@@ -3810,7 +3920,8 @@
       "xwoba": 0.428,
       "pull_pct": 52.9,
       "sb_pct": 90.0,
-      "sprint_speed": 28.0
+      "sprint_speed": 28.0,
+      "barrel_pct": 12.3
     },
     {
       "id": "ceddanne_rafaela",
@@ -3847,7 +3958,8 @@
       "sb_pct": 65.4,
       "sprint_speed": 28.9,
       "frp": 15,
-      "oaa": 16
+      "oaa": 16,
+      "barrel_pct": 5.4
     },
     {
       "id": "cedric_mullins",
@@ -3884,7 +3996,8 @@
       "sb_pct": 67.7,
       "sprint_speed": 27.9,
       "frp": 10,
-      "oaa": 11
+      "oaa": 11,
+      "barrel_pct": 4.3
     },
     {
       "id": "chad_stevens",
@@ -3917,7 +4030,8 @@
       "hard_hit_pct": 25.0,
       "sweet_spot_pct": 43.8,
       "xwoba": 0.227,
-      "pull_pct": 31.2
+      "pull_pct": 31.2,
+      "barrel_pct": 6.2
     },
     {
       "id": "chadwick_tromp",
@@ -3949,7 +4063,8 @@
       "sweet_spot_pct": 27.0,
       "xwoba": 0.231,
       "pull_pct": 50.0,
-      "sprint_speed": 24.4
+      "sprint_speed": 24.4,
+      "barrel_pct": 0.0
     },
     {
       "id": "chandler_simpson",
@@ -3987,7 +4102,8 @@
       "sb_pct": 76.7,
       "sprint_speed": 29.4,
       "frp": 7,
-      "oaa": 8
+      "oaa": 8,
+      "barrel_pct": 0.0
     },
     {
       "id": "charles_mcadoo",
@@ -4020,7 +4136,8 @@
       "xwoba": 0.344,
       "pull_pct": 41.9,
       "sb_pct": 100.0,
-      "sprint_speed": 28.9
+      "sprint_speed": 28.9,
+      "barrel_pct": 5.4
     },
     {
       "id": "chase_delauter",
@@ -4057,7 +4174,8 @@
       "sb_pct": 84.6,
       "sprint_speed": 26.6,
       "frp": 2,
-      "oaa": 2
+      "oaa": 2,
+      "barrel_pct": 6.3
     },
     {
       "id": "chase_meidroth",
@@ -4092,7 +4210,8 @@
       "sb_pct": 66.7,
       "sprint_speed": 27.3,
       "frp": 7,
-      "oaa": 9
+      "oaa": 9,
+      "barrel_pct": 4.6
     },
     {
       "id": "christian_encarnacion_strand",
@@ -4127,7 +4246,8 @@
       "sb_pct": 50.0,
       "sprint_speed": 26.8,
       "frp": 2,
-      "oaa": 3
+      "oaa": 3,
+      "barrel_pct": 14.0
     },
     {
       "id": "christian_franklin",
@@ -4160,7 +4280,8 @@
       "xwoba": 0.31,
       "pull_pct": 42.9,
       "sb_pct": 100.0,
-      "sprint_speed": 27.8
+      "sprint_speed": 27.8,
+      "barrel_pct": 8.6
     },
     {
       "id": "christian_koss",
@@ -4193,7 +4314,8 @@
       "xwoba": 0.296,
       "pull_pct": 57.6,
       "sb_pct": 100.0,
-      "sprint_speed": 29.0
+      "sprint_speed": 29.0,
+      "barrel_pct": 3.4
     },
     {
       "id": "christian_moore",
@@ -4226,7 +4348,8 @@
       "xwoba": 0.334,
       "pull_pct": 46.0,
       "sb_pct": 25.0,
-      "sprint_speed": 28.2
+      "sprint_speed": 28.2,
+      "barrel_pct": 9.3
     },
     {
       "id": "christian_vázquez",
@@ -4259,7 +4382,8 @@
       "xwoba": 0.257,
       "pull_pct": 44.1,
       "sb_pct": 100.0,
-      "sprint_speed": 23.4
+      "sprint_speed": 23.4,
+      "barrel_pct": 2.1
     },
     {
       "id": "christian_walker",
@@ -4295,7 +4419,8 @@
       "pull_pct": 53.2,
       "sprint_speed": 26.0,
       "frp": 2,
-      "oaa": 3
+      "oaa": 3,
+      "barrel_pct": 9.6
     },
     {
       "id": "christian_yelich",
@@ -4328,7 +4453,8 @@
       "xwoba": 0.38,
       "pull_pct": 52.9,
       "sb_pct": 91.7,
-      "sprint_speed": 27.4
+      "sprint_speed": 27.4,
+      "barrel_pct": 9.6
     },
     {
       "id": "christopher_morel",
@@ -4361,7 +4487,8 @@
       "xwoba": 0.273,
       "pull_pct": 69.8,
       "sb_pct": 100.0,
-      "sprint_speed": 27.7
+      "sprint_speed": 27.7,
+      "barrel_pct": 3.2
     },
     {
       "id": "chuckie_robinson",
@@ -4392,7 +4519,8 @@
       "hard_hit_pct": 15.0,
       "sweet_spot_pct": 20.0,
       "xwoba": 0.191,
-      "pull_pct": 47.6
+      "pull_pct": 47.6,
+      "barrel_pct": 0.0
     },
     {
       "id": "cj_abrams",
@@ -4430,7 +4558,8 @@
       "sb_pct": 85.0,
       "sprint_speed": 28.4,
       "frp": -13,
-      "oaa": -17
+      "oaa": -17,
+      "barrel_pct": 10.6
     },
     {
       "id": "cj_kayfus",
@@ -4461,7 +4590,8 @@
       "hard_hit_pct": 50.0,
       "sweet_spot_pct": 21.4,
       "xwoba": 0.392,
-      "pull_pct": 42.9
+      "pull_pct": 42.9,
+      "barrel_pct": 21.4
     },
     {
       "id": "coby_mayo",
@@ -4498,7 +4628,8 @@
       "sb_pct": 100.0,
       "sprint_speed": 27.9,
       "frp": -1,
-      "oaa": -2
+      "oaa": -2,
+      "barrel_pct": 13.5
     },
     {
       "id": "cody_bellinger",
@@ -4533,7 +4664,8 @@
       "sb_pct": 66.7,
       "sprint_speed": 27.3,
       "frp": 5,
-      "oaa": 6
+      "oaa": 6,
+      "barrel_pct": 6.6
     },
     {
       "id": "cody_freeman",
@@ -4566,7 +4698,8 @@
       "xwoba": 0.224,
       "pull_pct": 58.9,
       "sb_pct": 50.0,
-      "sprint_speed": 27.0
+      "sprint_speed": 27.0,
+      "barrel_pct": 1.4
     },
     {
       "id": "colby_thomas",
@@ -4599,7 +4732,8 @@
       "xwoba": 0.34,
       "pull_pct": 51.9,
       "sb_pct": 50.0,
-      "sprint_speed": 28.2
+      "sprint_speed": 28.2,
+      "barrel_pct": 8.9
     },
     {
       "id": "cole_carrigg",
@@ -4634,7 +4768,8 @@
       "sb_pct": 68.8,
       "sprint_speed": 28.7,
       "frp": -2,
-      "oaa": -3
+      "oaa": -3,
+      "barrel_pct": 6.4
     },
     {
       "id": "cole_young",
@@ -4669,7 +4804,8 @@
       "sb_pct": 44.4,
       "sprint_speed": 27.8,
       "frp": -4,
-      "oaa": -5
+      "oaa": -5,
+      "barrel_pct": 5.1
     },
     {
       "id": "collin_price",
@@ -4700,7 +4836,8 @@
       "hard_hit_pct": 50.0,
       "sweet_spot_pct": 33.3,
       "xwoba": 0.537,
-      "pull_pct": 33.3
+      "pull_pct": 33.3,
+      "barrel_pct": 0.0
     },
     {
       "id": "colson_montgomery",
@@ -4737,7 +4874,8 @@
       "sb_pct": 50.0,
       "sprint_speed": 26.6,
       "frp": 7,
-      "oaa": 10
+      "oaa": 10,
+      "barrel_pct": 12.0
     },
     {
       "id": "colt_emerson",
@@ -4772,7 +4910,8 @@
       "sb_pct": 75.0,
       "sprint_speed": 27.0,
       "frp": -2,
-      "oaa": -3
+      "oaa": -3,
+      "barrel_pct": 5.0
     },
     {
       "id": "colt_keith",
@@ -4807,7 +4946,8 @@
       "sb_pct": 100.0,
       "sprint_speed": 28.1,
       "frp": 0,
-      "oaa": 0
+      "oaa": 0,
+      "barrel_pct": 7.6
     },
     {
       "id": "colton_cowser",
@@ -4842,7 +4982,8 @@
       "sb_pct": 71.4,
       "sprint_speed": 28.1,
       "frp": 7,
-      "oaa": 7
+      "oaa": 7,
+      "barrel_pct": 9.4
     },
     {
       "id": "connor_joe",
@@ -4877,7 +5018,8 @@
       "xwoba": 0.457,
       "pull_pct": 54.2,
       "sb_pct": 100.0,
-      "sprint_speed": 27.0
+      "sprint_speed": 27.0,
+      "barrel_pct": 8.3
     },
     {
       "id": "connor_norby",
@@ -4912,7 +5054,8 @@
       "sb_pct": 76.9,
       "sprint_speed": 28.0,
       "frp": 1,
-      "oaa": 1
+      "oaa": 1,
+      "barrel_pct": 7.6
     },
     {
       "id": "connor_wong",
@@ -4945,7 +5088,8 @@
       "xwoba": 0.322,
       "pull_pct": 56.3,
       "sb_pct": 75.0,
-      "sprint_speed": 27.6
+      "sprint_speed": 27.6,
+      "barrel_pct": 4.4
     },
     {
       "id": "cooper_ingle",
@@ -4978,7 +5122,8 @@
       "hard_hit_pct": 44.4,
       "sweet_spot_pct": 22.2,
       "xwoba": 0.244,
-      "pull_pct": 55.6
+      "pull_pct": 55.6,
+      "barrel_pct": 0.0
     },
     {
       "id": "cooper_pratt",
@@ -5015,7 +5160,8 @@
       "sb_pct": 86.4,
       "sprint_speed": 28.9,
       "frp": 1,
-      "oaa": 2
+      "oaa": 2,
+      "barrel_pct": 3.2
     },
     {
       "id": "corbin_carroll",
@@ -5053,7 +5199,8 @@
       "sb_pct": 87.5,
       "sprint_speed": 29.7,
       "frp": 9,
-      "oaa": 10
+      "oaa": 10,
+      "barrel_pct": 12.2
     },
     {
       "id": "corey_julks",
@@ -5086,7 +5233,8 @@
       "hard_hit_pct": 33.3,
       "sweet_spot_pct": 33.3,
       "xwoba": 0.219,
-      "pull_pct": 66.7
+      "pull_pct": 66.7,
+      "barrel_pct": 0.0
     },
     {
       "id": "corey_seager",
@@ -5123,7 +5271,8 @@
       "sb_pct": 100.0,
       "sprint_speed": 25.1,
       "frp": 1,
-      "oaa": 1
+      "oaa": 1,
+      "barrel_pct": 14.8
     },
     {
       "id": "cristian_pache",
@@ -5154,7 +5303,8 @@
       "hard_hit_pct": 25.0,
       "sweet_spot_pct": 25.0,
       "xwoba": 0.275,
-      "pull_pct": 25.0
+      "pull_pct": 25.0,
+      "barrel_pct": 0.0
     },
     {
       "id": "curtis_mead",
@@ -5189,7 +5339,8 @@
       "sb_pct": 75.0,
       "sprint_speed": 27.0,
       "frp": -3,
-      "oaa": -4
+      "oaa": -4,
+      "barrel_pct": 10.9
     },
     {
       "id": "césar_prieto",
@@ -5224,7 +5375,8 @@
       "xwoba": 0.285,
       "pull_pct": 57.6,
       "sb_pct": 100.0,
-      "sprint_speed": 26.6
+      "sprint_speed": 26.6,
+      "barrel_pct": 3.1
     },
     {
       "id": "césar_salazar",
@@ -5258,7 +5410,8 @@
       "hard_hit_pct": 33.3,
       "sweet_spot_pct": 20.0,
       "xwoba": 0.293,
-      "pull_pct": 66.7
+      "pull_pct": 66.7,
+      "barrel_pct": 0.0
     },
     {
       "id": "dalton_rushing",
@@ -5290,7 +5443,8 @@
       "sweet_spot_pct": 39.1,
       "xwoba": 0.428,
       "pull_pct": 60.3,
-      "sprint_speed": 27.4
+      "sprint_speed": 27.4,
+      "barrel_pct": 11.9
     },
     {
       "id": "dane_myers",
@@ -5325,7 +5479,8 @@
       "sb_pct": 100.0,
       "sprint_speed": 28.0,
       "frp": 1,
-      "oaa": 1
+      "oaa": 1,
+      "barrel_pct": 4.9
     },
     {
       "id": "daniel_johnson",
@@ -5356,7 +5511,8 @@
       "hard_hit_pct": 45.5,
       "sweet_spot_pct": 18.2,
       "xwoba": 0.334,
-      "pull_pct": 54.5
+      "pull_pct": 54.5,
+      "barrel_pct": 0.0
     },
     {
       "id": "daniel_schneemann",
@@ -5389,7 +5545,8 @@
       "xwoba": 0.376,
       "pull_pct": 60.5,
       "sb_pct": 77.8,
-      "sprint_speed": 27.6
+      "sprint_speed": 27.6,
+      "barrel_pct": 8.5
     },
     {
       "id": "daniel_susac",
@@ -5422,7 +5579,8 @@
       "xwoba": 0.351,
       "pull_pct": 54.4,
       "sb_pct": 50.0,
-      "sprint_speed": 26.9
+      "sprint_speed": 26.9,
+      "barrel_pct": 5.3
     },
     {
       "id": "danny_jansen",
@@ -5455,7 +5613,8 @@
       "xwoba": 0.293,
       "pull_pct": 67.1,
       "sb_pct": 50.0,
-      "sprint_speed": 26.7
+      "sprint_speed": 26.7,
+      "barrel_pct": 6.2
     },
     {
       "id": "dansby_swanson",
@@ -5492,7 +5651,8 @@
       "sb_pct": 94.4,
       "sprint_speed": 28.3,
       "frp": 12,
-      "oaa": 16
+      "oaa": 16,
+      "barrel_pct": 7.3
     },
     {
       "id": "darell_hernaiz",
@@ -5525,7 +5685,8 @@
       "xwoba": 0.269,
       "pull_pct": 36.7,
       "sb_pct": 100.0,
-      "sprint_speed": 27.8
+      "sprint_speed": 27.8,
+      "barrel_pct": 0.9
     },
     {
       "id": "dashawn_keirsey",
@@ -5556,7 +5717,8 @@
       "hard_hit_pct": 0.0,
       "sweet_spot_pct": 66.7,
       "xwoba": 0.371,
-      "pull_pct": 33.3
+      "pull_pct": 33.3,
+      "barrel_pct": 0.0
     },
     {
       "id": "daulton_varsho",
@@ -5591,7 +5753,8 @@
       "sb_pct": 100.0,
       "sprint_speed": 27.4,
       "frp": 7,
-      "oaa": 7
+      "oaa": 7,
+      "barrel_pct": 6.9
     },
     {
       "id": "david_fry",
@@ -5625,7 +5788,8 @@
       "sweet_spot_pct": 28.2,
       "xwoba": 0.299,
       "pull_pct": 68.8,
-      "sprint_speed": 26.4
+      "sprint_speed": 26.4,
+      "barrel_pct": 6.5
     },
     {
       "id": "david_hamilton",
@@ -5662,7 +5826,8 @@
       "sb_pct": 81.1,
       "sprint_speed": 29.4,
       "frp": -3,
-      "oaa": -3
+      "oaa": -3,
+      "barrel_pct": 3.4
     },
     {
       "id": "davis_schneider",
@@ -5697,7 +5862,8 @@
       "xwoba": 0.318,
       "pull_pct": 56.0,
       "sb_pct": 100.0,
-      "sprint_speed": 26.9
+      "sprint_speed": 26.9,
+      "barrel_pct": 10.8
     },
     {
       "id": "davis_wendzel",
@@ -5730,7 +5896,8 @@
       "hard_hit_pct": 50.0,
       "sweet_spot_pct": 25.0,
       "xwoba": 0.23,
-      "pull_pct": 25.0
+      "pull_pct": 25.0,
+      "barrel_pct": 0.0
     },
     {
       "id": "daylen_lile",
@@ -5768,7 +5935,8 @@
       "sb_pct": 68.2,
       "sprint_speed": 29.4,
       "frp": 1,
-      "oaa": 2
+      "oaa": 2,
+      "barrel_pct": 9.6
     },
     {
       "id": "daz_cameron",
@@ -5799,7 +5967,8 @@
       "hard_hit_pct": 27.8,
       "sweet_spot_pct": 33.3,
       "xwoba": 0.404,
-      "pull_pct": 38.9
+      "pull_pct": 38.9,
+      "barrel_pct": 11.1
     },
     {
       "id": "denzel_clarke",
@@ -5832,7 +6001,8 @@
       "xwoba": 0.256,
       "pull_pct": 60.0,
       "sb_pct": 100.0,
-      "sprint_speed": 28.7
+      "sprint_speed": 28.7,
+      "barrel_pct": 2.0
     },
     {
       "id": "denzer_guzman",
@@ -5867,7 +6037,8 @@
       "sb_pct": 66.7,
       "sprint_speed": 27.6,
       "frp": 0,
-      "oaa": 0
+      "oaa": 0,
+      "barrel_pct": 4.8
     },
     {
       "id": "derek_hill",
@@ -5900,7 +6071,8 @@
       "xwoba": 0.399,
       "pull_pct": 47.4,
       "sb_pct": 76.5,
-      "sprint_speed": 29.5
+      "sprint_speed": 29.5,
+      "barrel_pct": 10.6
     },
     {
       "id": "deyvison_de_los_santos",
@@ -5932,7 +6104,8 @@
       "sweet_spot_pct": 25.8,
       "xwoba": 0.268,
       "pull_pct": 45.2,
-      "sprint_speed": 28.3
+      "sprint_speed": 28.3,
+      "barrel_pct": 3.2
     },
     {
       "id": "dillon_dingler",
@@ -5966,7 +6139,8 @@
       "sweet_spot_pct": 40.4,
       "xwoba": 0.417,
       "pull_pct": 58.0,
-      "sprint_speed": 27.3
+      "sprint_speed": 27.3,
+      "barrel_pct": 10.1
     },
     {
       "id": "dominic_canzone",
@@ -6001,7 +6175,8 @@
       "xwoba": 0.417,
       "pull_pct": 58.9,
       "sb_pct": 66.7,
-      "sprint_speed": 26.4
+      "sprint_speed": 26.4,
+      "barrel_pct": 12.2
     },
     {
       "id": "dominic_smith",
@@ -6033,7 +6208,8 @@
       "sweet_spot_pct": 35.6,
       "xwoba": 0.322,
       "pull_pct": 56.8,
-      "sprint_speed": 26.1
+      "sprint_speed": 26.1,
+      "barrel_pct": 5.8
     },
     {
       "id": "donovan_walton",
@@ -6066,7 +6242,8 @@
       "xwoba": 0.329,
       "pull_pct": 58.8,
       "sb_pct": 60.0,
-      "sprint_speed": 26.4
+      "sprint_speed": 26.4,
+      "barrel_pct": 4.8
     },
     {
       "id": "drake_baldwin",
@@ -6101,7 +6278,8 @@
       "xwoba": 0.437,
       "pull_pct": 52.0,
       "sb_pct": 75.0,
-      "sprint_speed": 26.0
+      "sprint_speed": 26.0,
+      "barrel_pct": 12.9
     },
     {
       "id": "drew_cavanaugh",
@@ -6134,7 +6312,8 @@
       "xwoba": 0.378,
       "pull_pct": 40.8,
       "sb_pct": 100.0,
-      "sprint_speed": 26.4
+      "sprint_speed": 26.4,
+      "barrel_pct": 4.2
     },
     {
       "id": "drew_gilbert",
@@ -6169,7 +6348,8 @@
       "sb_pct": 42.9,
       "sprint_speed": 27.5,
       "frp": 4,
-      "oaa": 5
+      "oaa": 5,
+      "barrel_pct": 5.9
     },
     {
       "id": "drew_millas",
@@ -6202,7 +6382,8 @@
       "xwoba": 0.291,
       "pull_pct": 52.1,
       "sb_pct": 0.0,
-      "sprint_speed": 27.6
+      "sprint_speed": 27.6,
+      "barrel_pct": 3.2
     },
     {
       "id": "drew_romo",
@@ -6235,7 +6416,8 @@
       "xwoba": 0.278,
       "pull_pct": 58.1,
       "sb_pct": 100.0,
-      "sprint_speed": 26.4
+      "sprint_speed": 26.4,
+      "barrel_pct": 5.9
     },
     {
       "id": "dustin_harris",
@@ -6270,7 +6452,8 @@
       "xwoba": 0.321,
       "pull_pct": 70.3,
       "sb_pct": 90.9,
-      "sprint_speed": 28.9
+      "sprint_speed": 28.9,
+      "barrel_pct": 1.7
     },
     {
       "id": "dylan_beavers",
@@ -6305,7 +6488,8 @@
       "sb_pct": 50.0,
       "sprint_speed": 29.1,
       "frp": -4,
-      "oaa": -5
+      "oaa": -5,
+      "barrel_pct": 8.4
     },
     {
       "id": "dylan_carlson",
@@ -6336,7 +6520,8 @@
       "hard_hit_pct": 0.0,
       "sweet_spot_pct": 50.0,
       "xwoba": 0.139,
-      "pull_pct": 100.0
+      "pull_pct": 100.0,
+      "barrel_pct": 0.0
     },
     {
       "id": "dylan_crews",
@@ -6371,7 +6556,8 @@
       "sb_pct": 100.0,
       "sprint_speed": 29.3,
       "frp": 1,
-      "oaa": 1
+      "oaa": 1,
+      "barrel_pct": 9.4
     },
     {
       "id": "dylan_moore",
@@ -6405,7 +6591,8 @@
       "sweet_spot_pct": 50.0,
       "xwoba": 0.233,
       "pull_pct": 0.0,
-      "sb_pct": 100.0
+      "sb_pct": 100.0,
+      "barrel_pct": 0.0
     },
     {
       "id": "eddys_leonard",
@@ -6436,7 +6623,8 @@
       "hard_hit_pct": 16.7,
       "sweet_spot_pct": 50.0,
       "xwoba": 0.399,
-      "pull_pct": 33.3
+      "pull_pct": 33.3,
+      "barrel_pct": 16.7
     },
     {
       "id": "edgar_quero",
@@ -6469,7 +6657,8 @@
       "xwoba": 0.298,
       "pull_pct": 53.6,
       "sb_pct": 100.0,
-      "sprint_speed": 24.3
+      "sprint_speed": 24.3,
+      "barrel_pct": 2.7
     },
     {
       "id": "edmundo_sosa",
@@ -6502,7 +6691,8 @@
       "xwoba": 0.398,
       "pull_pct": 59.1,
       "sb_pct": 100.0,
-      "sprint_speed": 28.7
+      "sprint_speed": 28.7,
+      "barrel_pct": 7.2
     },
     {
       "id": "edouard_julien",
@@ -6539,7 +6729,8 @@
       "sb_pct": 62.5,
       "sprint_speed": 26.7,
       "frp": -3,
-      "oaa": -4
+      "oaa": -4,
+      "barrel_pct": 7.3
     },
     {
       "id": "eduardo_valencia",
@@ -6571,7 +6762,8 @@
       "sweet_spot_pct": 46.4,
       "xwoba": 0.468,
       "pull_pct": 58.8,
-      "sprint_speed": 24.8
+      "sprint_speed": 24.8,
+      "barrel_pct": 15.5
     },
     {
       "id": "edwin_arroyo",
@@ -6606,7 +6798,8 @@
       "sb_pct": 50.0,
       "sprint_speed": 28.8,
       "frp": 2,
-      "oaa": 3
+      "oaa": 3,
+      "barrel_pct": 2.7
     },
     {
       "id": "eli_white",
@@ -6639,7 +6832,8 @@
       "xwoba": 0.317,
       "pull_pct": 57.1,
       "sb_pct": 83.3,
-      "sprint_speed": 30.3
+      "sprint_speed": 30.3,
+      "barrel_pct": 6.2
     },
     {
       "id": "eliezer_alfonzo",
@@ -6673,7 +6867,8 @@
       "sweet_spot_pct": 40.0,
       "xwoba": 0.243,
       "pull_pct": 48.0,
-      "sprint_speed": 26.1
+      "sprint_speed": 26.1,
+      "barrel_pct": 0.0
     },
     {
       "id": "elly_de_la_cruz",
@@ -6711,7 +6906,8 @@
       "sb_pct": 78.9,
       "sprint_speed": 28.4,
       "frp": 5,
-      "oaa": 7
+      "oaa": 7,
+      "barrel_pct": 16.1
     },
     {
       "id": "eloy_jiménez",
@@ -6743,7 +6939,8 @@
       "sweet_spot_pct": 32.0,
       "xwoba": 0.275,
       "pull_pct": 52.0,
-      "sprint_speed": 26.0
+      "sprint_speed": 26.0,
+      "barrel_pct": 4.0
     },
     {
       "id": "elías_díaz",
@@ -6774,7 +6971,8 @@
       "hard_hit_pct": 40.7,
       "sweet_spot_pct": 34.1,
       "xwoba": 0.338,
-      "pull_pct": 53.6
+      "pull_pct": 53.6,
+      "barrel_pct": 9.6
     },
     {
       "id": "emmanuel_rodriguez",
@@ -6807,7 +7005,8 @@
       "xwoba": 0.512,
       "pull_pct": 65.5,
       "sb_pct": 0.0,
-      "sprint_speed": 28.0
+      "sprint_speed": 28.0,
+      "barrel_pct": 20.7
     },
     {
       "id": "endy_rodríguez",
@@ -6842,7 +7041,8 @@
       "xwoba": 0.397,
       "pull_pct": 62.8,
       "sb_pct": 85.7,
-      "sprint_speed": 27.0
+      "sprint_speed": 27.0,
+      "barrel_pct": 10.6
     },
     {
       "id": "enrique_hernández",
@@ -6874,7 +7074,8 @@
       "sweet_spot_pct": 27.4,
       "xwoba": 0.364,
       "pull_pct": 53.2,
-      "sprint_speed": 26.6
+      "sprint_speed": 26.6,
+      "barrel_pct": 8.1
     },
     {
       "id": "eric_haase",
@@ -6906,7 +7107,8 @@
       "sweet_spot_pct": 30.6,
       "xwoba": 0.371,
       "pull_pct": 49.0,
-      "sprint_speed": 28.3
+      "sprint_speed": 28.3,
+      "barrel_pct": 16.3
     },
     {
       "id": "eric_wagaman",
@@ -6938,7 +7140,8 @@
       "sweet_spot_pct": 37.1,
       "xwoba": 0.34,
       "pull_pct": 50.0,
-      "sprint_speed": 26.6
+      "sprint_speed": 26.6,
+      "barrel_pct": 5.7
     },
     {
       "id": "ernie_clement",
@@ -6975,7 +7178,8 @@
       "sb_pct": 87.5,
       "sprint_speed": 28.1,
       "frp": -2,
-      "oaa": -3
+      "oaa": -3,
+      "barrel_pct": 2.0
     },
     {
       "id": "esmerlyn_valdez",
@@ -7012,7 +7216,8 @@
       "sb_pct": 0.0,
       "sprint_speed": 28.1,
       "frp": 2,
-      "oaa": 2
+      "oaa": 2,
+      "barrel_pct": 19.9
     },
     {
       "id": "esteury_ruiz",
@@ -7047,7 +7252,8 @@
       "xwoba": 0.321,
       "pull_pct": 66.4,
       "sb_pct": 81.0,
-      "sprint_speed": 29.9
+      "sprint_speed": 29.9,
+      "barrel_pct": 7.5
     },
     {
       "id": "ethan_salas",
@@ -7079,7 +7285,8 @@
       "sweet_spot_pct": 30.0,
       "xwoba": 0.28,
       "pull_pct": 40.0,
-      "sprint_speed": 27.0
+      "sprint_speed": 27.0,
+      "barrel_pct": 3.3
     },
     {
       "id": "eugenio_suárez",
@@ -7116,7 +7323,8 @@
       "sb_pct": 50.0,
       "sprint_speed": 26.2,
       "frp": -6,
-      "oaa": -7
+      "oaa": -7,
+      "barrel_pct": 12.5
     },
     {
       "id": "evan_carter",
@@ -7153,7 +7361,8 @@
       "sb_pct": 85.0,
       "sprint_speed": 28.9,
       "frp": 10,
-      "oaa": 11
+      "oaa": 11,
+      "barrel_pct": 4.8
     },
     {
       "id": "everson_pereira",
@@ -7186,7 +7395,8 @@
       "xwoba": 0.404,
       "pull_pct": 55.6,
       "sb_pct": 100.0,
-      "sprint_speed": 27.6
+      "sprint_speed": 27.6,
+      "barrel_pct": 12.7
     },
     {
       "id": "ezequiel_duran",
@@ -7221,7 +7431,8 @@
       "sb_pct": 75.0,
       "sprint_speed": 28.9,
       "frp": 10,
-      "oaa": 13
+      "oaa": 13,
+      "barrel_pct": 6.0
     },
     {
       "id": "ezequiel_tovar",
@@ -7256,7 +7467,8 @@
       "sb_pct": 88.9,
       "sprint_speed": 28.0,
       "frp": 0,
-      "oaa": -1
+      "oaa": -1,
+      "barrel_pct": 7.0
     },
     {
       "id": "felix_reyes",
@@ -7288,7 +7500,8 @@
       "sweet_spot_pct": 37.9,
       "xwoba": 0.304,
       "pull_pct": 65.5,
-      "sprint_speed": 28.3
+      "sprint_speed": 28.3,
+      "barrel_pct": 6.9
     },
     {
       "id": "fernando_tatís",
@@ -7323,7 +7536,8 @@
       "sweet_spot_pct": 33.8,
       "xwoba": 0.435,
       "pull_pct": 49.7,
-      "sb_pct": 74.5
+      "sb_pct": 74.5,
+      "barrel_pct": 12.7
     },
     {
       "id": "francisco_lindor",
@@ -7360,7 +7574,8 @@
       "sb_pct": 60.0,
       "sprint_speed": 27.1,
       "frp": 0,
-      "oaa": 0
+      "oaa": 0,
+      "barrel_pct": 9.0
     },
     {
       "id": "francisco_álvarez",
@@ -7391,7 +7606,8 @@
       "hard_hit_pct": 48.0,
       "sweet_spot_pct": 33.7,
       "xwoba": 0.424,
-      "pull_pct": 54.9
+      "pull_pct": 54.9,
+      "barrel_pct": 15.4
     },
     {
       "id": "freddie_freeman",
@@ -7426,7 +7642,8 @@
       "sb_pct": 100.0,
       "sprint_speed": 25.3,
       "frp": -1,
-      "oaa": -1
+      "oaa": -1,
+      "barrel_pct": 8.1
     },
     {
       "id": "freddy_fermin",
@@ -7459,7 +7676,8 @@
       "xwoba": 0.295,
       "pull_pct": 55.7,
       "sb_pct": 50.0,
-      "sprint_speed": 27.4
+      "sprint_speed": 27.4,
+      "barrel_pct": 3.8
     },
     {
       "id": "gabriel_arias",
@@ -7492,7 +7710,8 @@
       "xwoba": 0.437,
       "pull_pct": 49.4,
       "sb_pct": 100.0,
-      "sprint_speed": 26.8
+      "sprint_speed": 26.8,
+      "barrel_pct": 9.9
     },
     {
       "id": "gabriel_gonzalez",
@@ -7525,7 +7744,8 @@
       "hard_hit_pct": 16.7,
       "sweet_spot_pct": 0.0,
       "xwoba": 0.181,
-      "pull_pct": 50.0
+      "pull_pct": 50.0,
+      "barrel_pct": 0.0
     },
     {
       "id": "gabriel_moreno",
@@ -7560,7 +7780,8 @@
       "xwoba": 0.38,
       "pull_pct": 47.4,
       "sb_pct": 60.0,
-      "sprint_speed": 26.2
+      "sprint_speed": 26.2,
+      "barrel_pct": 7.7
     },
     {
       "id": "gabriel_rincones",
@@ -7591,7 +7812,8 @@
       "hard_hit_pct": 37.7,
       "sweet_spot_pct": 24.5,
       "xwoba": 0.281,
-      "pull_pct": 46.4
+      "pull_pct": 46.4,
+      "barrel_pct": 7.5
     },
     {
       "id": "gage_workman",
@@ -7623,7 +7845,8 @@
       "sweet_spot_pct": 50.0,
       "xwoba": 0.511,
       "pull_pct": 45.8,
-      "sprint_speed": 28.5
+      "sprint_speed": 28.5,
+      "barrel_pct": 20.8
     },
     {
       "id": "garrett_mitchell",
@@ -7658,7 +7881,8 @@
       "sb_pct": 58.3,
       "sprint_speed": 29.8,
       "frp": 6,
-      "oaa": 7
+      "oaa": 7,
+      "barrel_pct": 11.7
     },
     {
       "id": "garrett_stubbs",
@@ -7690,7 +7914,8 @@
       "sweet_spot_pct": 20.0,
       "xwoba": 0.223,
       "pull_pct": 51.1,
-      "sprint_speed": 27.4
+      "sprint_speed": 27.4,
+      "barrel_pct": 0.0
     },
     {
       "id": "gary_sánchez",
@@ -7724,7 +7949,8 @@
       "sweet_spot_pct": 29.5,
       "xwoba": 0.344,
       "pull_pct": 57.5,
-      "sprint_speed": 24.5
+      "sprint_speed": 24.5,
+      "barrel_pct": 7.8
     },
     {
       "id": "gavin_sheets",
@@ -7759,7 +7985,8 @@
       "sb_pct": 100.0,
       "sprint_speed": 26.6,
       "frp": -1,
-      "oaa": -2
+      "oaa": -2,
+      "barrel_pct": 7.1
     },
     {
       "id": "george_lombard",
@@ -7791,7 +8018,8 @@
       "sweet_spot_pct": 34.5,
       "xwoba": 0.38,
       "pull_pct": 52.3,
-      "sb_pct": 66.7
+      "sb_pct": 66.7,
+      "barrel_pct": 8.2
     },
     {
       "id": "george_springer",
@@ -7824,7 +8052,8 @@
       "xwoba": 0.332,
       "pull_pct": 60.2,
       "sb_pct": 85.7,
-      "sprint_speed": 26.9
+      "sprint_speed": 26.9,
+      "barrel_pct": 6.5
     },
     {
       "id": "george_valera",
@@ -7856,7 +8085,8 @@
       "sweet_spot_pct": 20.7,
       "xwoba": 0.236,
       "pull_pct": 65.5,
-      "sprint_speed": 25.5
+      "sprint_speed": 25.5,
+      "barrel_pct": 0.0
     },
     {
       "id": "geraldo_perdomo",
@@ -7895,7 +8125,8 @@
       "sb_pct": 67.7,
       "sprint_speed": 27.0,
       "frp": 12,
-      "oaa": 16
+      "oaa": 16,
+      "barrel_pct": 3.1
     },
     {
       "id": "giancarlo_stanton",
@@ -7928,7 +8159,8 @@
       "xwoba": 0.444,
       "pull_pct": 60.7,
       "sb_pct": 100.0,
-      "sprint_speed": 23.8
+      "sprint_speed": 23.8,
+      "barrel_pct": 18.0
     },
     {
       "id": "gleyber_torres",
@@ -7964,7 +8196,8 @@
       "pull_pct": 38.4,
       "sprint_speed": 25.3,
       "frp": -3,
-      "oaa": -5
+      "oaa": -5,
+      "barrel_pct": 6.1
     },
     {
       "id": "graham_pauley",
@@ -7999,7 +8232,8 @@
       "sb_pct": 50.0,
       "sprint_speed": 26.4,
       "frp": 0,
-      "oaa": 0
+      "oaa": 0,
+      "barrel_pct": 6.5
     },
     {
       "id": "grant_mccray",
@@ -8034,7 +8268,8 @@
       "xwoba": 0.371,
       "pull_pct": 55.8,
       "sb_pct": 100.0,
-      "sprint_speed": 29.5
+      "sprint_speed": 29.5,
+      "barrel_pct": 11.5
     },
     {
       "id": "greg_jones",
@@ -8066,7 +8301,8 @@
       "sweet_spot_pct": 28.6,
       "xwoba": 0.292,
       "pull_pct": 28.6,
-      "sb_pct": 50.0
+      "sb_pct": 50.0,
+      "barrel_pct": 0.0
     },
     {
       "id": "griffin_conine",
@@ -8099,7 +8335,8 @@
       "xwoba": 0.482,
       "pull_pct": 62.2,
       "sb_pct": 100.0,
-      "sprint_speed": 26.8
+      "sprint_speed": 26.8,
+      "barrel_pct": 16.4
     },
     {
       "id": "gunnar_henderson",
@@ -8136,7 +8373,8 @@
       "sb_pct": 66.7,
       "sprint_speed": 28.2,
       "frp": 1,
-      "oaa": 1
+      "oaa": 1,
+      "barrel_pct": 7.7
     },
     {
       "id": "gustavo_campero",
@@ -8167,7 +8405,8 @@
       "hard_hit_pct": 25.0,
       "sweet_spot_pct": 25.0,
       "xwoba": 0.271,
-      "pull_pct": 50.0
+      "pull_pct": 50.0,
+      "barrel_pct": 0.0
     },
     {
       "id": "ha_seong_kim",
@@ -8202,7 +8441,8 @@
       "sb_pct": 100.0,
       "sprint_speed": 27.7,
       "frp": -1,
-      "oaa": -2
+      "oaa": -2,
+      "barrel_pct": 2.2
     },
     {
       "id": "hao_yu_lee",
@@ -8237,7 +8477,8 @@
       "sb_pct": 60.0,
       "sprint_speed": 28.1,
       "frp": -4,
-      "oaa": -5
+      "oaa": -5,
+      "barrel_pct": 8.5
     },
     {
       "id": "harrison_bader",
@@ -8269,7 +8510,8 @@
       "sweet_spot_pct": 32.9,
       "xwoba": 0.375,
       "pull_pct": 58.9,
-      "sprint_speed": 27.5
+      "sprint_speed": 27.5,
+      "barrel_pct": 8.2
     },
     {
       "id": "harry_ford",
@@ -8304,7 +8546,8 @@
       "xwoba": 0.31,
       "pull_pct": 55.6,
       "sb_pct": 100.0,
-      "sprint_speed": 27.2
+      "sprint_speed": 27.2,
+      "barrel_pct": 9.7
     },
     {
       "id": "hayden_senger",
@@ -8335,7 +8578,8 @@
       "hard_hit_pct": 23.1,
       "sweet_spot_pct": 15.4,
       "xwoba": 0.247,
-      "pull_pct": 46.2
+      "pull_pct": 46.2,
+      "barrel_pct": 0.0
     },
     {
       "id": "heliot_ramos",
@@ -8370,7 +8614,8 @@
       "sb_pct": 80.0,
       "sprint_speed": 27.2,
       "frp": -4,
-      "oaa": -5
+      "oaa": -5,
+      "barrel_pct": 13.8
     },
     {
       "id": "henry_bolte",
@@ -8407,7 +8652,8 @@
       "sb_pct": 72.4,
       "sprint_speed": 30.5,
       "frp": 4,
-      "oaa": 5
+      "oaa": 5,
+      "barrel_pct": 8.1
     },
     {
       "id": "henry_davis",
@@ -8440,7 +8686,8 @@
       "xwoba": 0.308,
       "pull_pct": 67.7,
       "sb_pct": 75.0,
-      "sprint_speed": 28.1
+      "sprint_speed": 28.1,
+      "barrel_pct": 8.6
     },
     {
       "id": "heriberto_hernandez",
@@ -8474,7 +8721,8 @@
       "sweet_spot_pct": 33.8,
       "xwoba": 0.435,
       "pull_pct": 63.5,
-      "sb_pct": 72.2
+      "sb_pct": 72.2,
+      "barrel_pct": 12.7
     },
     {
       "id": "heston_kjerstad",
@@ -8505,7 +8753,8 @@
       "hard_hit_pct": 20.0,
       "sweet_spot_pct": 40.0,
       "xwoba": 0.39,
-      "pull_pct": 50.0
+      "pull_pct": 50.0,
+      "barrel_pct": 0.0
     },
     {
       "id": "hunter_feduccia",
@@ -8537,7 +8786,8 @@
       "sweet_spot_pct": 36.6,
       "xwoba": 0.359,
       "pull_pct": 48.4,
-      "sprint_speed": 26.9
+      "sprint_speed": 26.9,
+      "barrel_pct": 7.5
     },
     {
       "id": "hunter_goodman",
@@ -8572,7 +8822,8 @@
       "xwoba": 0.432,
       "pull_pct": 61.8,
       "sb_pct": 50.0,
-      "sprint_speed": 27.3
+      "sprint_speed": 27.3,
+      "barrel_pct": 14.5
     },
     {
       "id": "hyeseong_kim",
@@ -8605,7 +8856,8 @@
       "xwoba": 0.358,
       "pull_pct": 52.9,
       "sb_pct": 83.3,
-      "sprint_speed": 28.8
+      "sprint_speed": 28.8,
+      "barrel_pct": 3.4
     },
     {
       "id": "héctor_rodríguez",
@@ -8638,7 +8890,8 @@
       "xwoba": 0.309,
       "pull_pct": 60.6,
       "sb_pct": 0.0,
-      "sprint_speed": 28.2
+      "sprint_speed": 28.2,
+      "barrel_pct": 6.7
     },
     {
       "id": "ian_happ",
@@ -8676,7 +8929,8 @@
       "sb_pct": 80.0,
       "sprint_speed": 28.0,
       "frp": 2,
-      "oaa": 2
+      "oaa": 2,
+      "barrel_pct": 11.2
     },
     {
       "id": "ildemaro_vargas",
@@ -8713,7 +8967,8 @@
       "sb_pct": 75.0,
       "sprint_speed": 27.1,
       "frp": 1,
-      "oaa": 2
+      "oaa": 2,
+      "barrel_pct": 3.2
     },
     {
       "id": "isaac_collins",
@@ -8750,7 +9005,8 @@
       "sb_pct": 61.5,
       "sprint_speed": 27.6,
       "frp": -2,
-      "oaa": -2
+      "oaa": -2,
+      "barrel_pct": 5.2
     },
     {
       "id": "isaac_paredes",
@@ -8787,7 +9043,8 @@
       "pull_pct": 59.7,
       "sprint_speed": 25.1,
       "frp": -2,
-      "oaa": -3
+      "oaa": -3,
+      "barrel_pct": 4.8
     },
     {
       "id": "isiah_kiner_falefa",
@@ -8822,7 +9079,8 @@
       "xwoba": 0.301,
       "pull_pct": 56.2,
       "sb_pct": 80.0,
-      "sprint_speed": 27.5
+      "sprint_speed": 27.5,
+      "barrel_pct": 2.2
     },
     {
       "id": "ivan_johnson",
@@ -8856,7 +9114,8 @@
       "sweet_spot_pct": 22.2,
       "xwoba": 0.245,
       "pull_pct": 33.3,
-      "sb_pct": 100.0
+      "sb_pct": 100.0,
+      "barrel_pct": 0.0
     },
     {
       "id": "iván_herrera",
@@ -8889,7 +9148,8 @@
       "xwoba": 0.353,
       "pull_pct": 52.2,
       "sb_pct": 100.0,
-      "sprint_speed": 26.1
+      "sprint_speed": 26.1,
+      "barrel_pct": 6.2
     },
     {
       "id": "j_c_escarra",
@@ -8920,7 +9180,8 @@
       "hard_hit_pct": 34.3,
       "sweet_spot_pct": 31.3,
       "xwoba": 0.287,
-      "pull_pct": 63.2
+      "pull_pct": 63.2,
+      "barrel_pct": 4.5
     },
     {
       "id": "j_p_crawford",
@@ -8954,7 +9215,8 @@
       "sweet_spot_pct": 35.1,
       "xwoba": 0.33,
       "pull_pct": 53.9,
-      "sb_pct": 25.0
+      "sb_pct": 25.0,
+      "barrel_pct": 6.3
     },
     {
       "id": "j_t_realmuto",
@@ -8986,7 +9248,8 @@
       "sweet_spot_pct": 36.2,
       "xwoba": 0.359,
       "pull_pct": 55.6,
-      "sb_pct": 100.0
+      "sb_pct": 100.0,
+      "barrel_pct": 5.7
     },
     {
       "id": "jac_caglianone",
@@ -9023,7 +9286,8 @@
       "sb_pct": 77.8,
       "sprint_speed": 27.0,
       "frp": -8,
-      "oaa": -9
+      "oaa": -9,
+      "barrel_pct": 13.0
     },
     {
       "id": "jace_jung",
@@ -9056,7 +9320,8 @@
       "hard_hit_pct": 16.7,
       "sweet_spot_pct": 83.3,
       "xwoba": 0.44,
-      "pull_pct": 50.0
+      "pull_pct": 50.0,
+      "barrel_pct": 0.0
     },
     {
       "id": "jack_brannigan",
@@ -9118,7 +9383,8 @@
       "sb_pct": 82.1,
       "sprint_speed": 28.8,
       "frp": 6,
-      "oaa": 6
+      "oaa": 6,
+      "barrel_pct": 12.1
     },
     {
       "id": "jackson_holliday",
@@ -9153,7 +9419,8 @@
       "sb_pct": 72.7,
       "sprint_speed": 28.9,
       "frp": 0,
-      "oaa": -1
+      "oaa": -1,
+      "barrel_pct": 6.4
     },
     {
       "id": "jackson_merrill",
@@ -9191,7 +9458,8 @@
       "sb_pct": 87.1,
       "sprint_speed": 29.0,
       "frp": 5,
-      "oaa": 6
+      "oaa": 6,
+      "barrel_pct": 12.4
     },
     {
       "id": "jacob_gonzalez",
@@ -9224,7 +9492,8 @@
       "xwoba": 0.347,
       "pull_pct": 56.6,
       "sb_pct": 66.7,
-      "sprint_speed": 26.5
+      "sprint_speed": 26.5,
+      "barrel_pct": 4.8
     },
     {
       "id": "jacob_wilson",
@@ -9261,7 +9530,8 @@
       "sb_pct": 100.0,
       "sprint_speed": 27.0,
       "frp": 7,
-      "oaa": 9
+      "oaa": 9,
+      "barrel_pct": 2.5
     },
     {
       "id": "jacob_young",
@@ -9298,7 +9568,8 @@
       "sb_pct": 81.8,
       "sprint_speed": 29.1,
       "frp": 10,
-      "oaa": 11
+      "oaa": 11,
+      "barrel_pct": 5.7
     },
     {
       "id": "jahmai_jones",
@@ -9331,7 +9602,8 @@
       "xwoba": 0.439,
       "pull_pct": 68.6,
       "sb_pct": 60.0,
-      "sprint_speed": 28.5
+      "sprint_speed": 28.5,
+      "barrel_pct": 10.8
     },
     {
       "id": "jair_camargo",
@@ -9362,7 +9634,8 @@
       "hard_hit_pct": 100.0,
       "sweet_spot_pct": 100.0,
       "xwoba": 0.815,
-      "pull_pct": 100.0
+      "pull_pct": 100.0,
+      "barrel_pct": 100.0
     },
     {
       "id": "jake_bauers",
@@ -9400,7 +9673,8 @@
       "sb_pct": 64.7,
       "sprint_speed": 26.9,
       "frp": -4,
-      "oaa": -5
+      "oaa": -5,
+      "barrel_pct": 14.0
     },
     {
       "id": "jake_burger",
@@ -9437,7 +9711,8 @@
       "sb_pct": 66.7,
       "sprint_speed": 27.3,
       "frp": 1,
-      "oaa": 1
+      "oaa": 1,
+      "barrel_pct": 12.3
     },
     {
       "id": "jake_cronenworth",
@@ -9472,7 +9747,8 @@
       "sb_pct": 81.8,
       "sprint_speed": 28.0,
       "frp": -1,
-      "oaa": -1
+      "oaa": -1,
+      "barrel_pct": 3.9
     },
     {
       "id": "jake_fraley",
@@ -9505,7 +9781,8 @@
       "xwoba": 0.332,
       "pull_pct": 55.9,
       "sb_pct": 100.0,
-      "sprint_speed": 28.3
+      "sprint_speed": 28.3,
+      "barrel_pct": 8.5
     },
     {
       "id": "jake_mangum",
@@ -9542,7 +9819,8 @@
       "sb_pct": 71.9,
       "sprint_speed": 29.6,
       "frp": 1,
-      "oaa": 1
+      "oaa": 1,
+      "barrel_pct": 2.3
     },
     {
       "id": "jake_mccarthy",
@@ -9579,7 +9857,8 @@
       "sb_pct": 84.2,
       "sprint_speed": 30.0,
       "frp": 0,
-      "oaa": 0
+      "oaa": 0,
+      "barrel_pct": 5.4
     },
     {
       "id": "jake_meyers",
@@ -9612,7 +9891,8 @@
       "xwoba": 0.284,
       "pull_pct": 52.3,
       "sb_pct": 33.3,
-      "sprint_speed": 27.9
+      "sprint_speed": 27.9,
+      "barrel_pct": 6.3
     },
     {
       "id": "jake_rogers",
@@ -9647,7 +9927,8 @@
       "xwoba": 0.301,
       "pull_pct": 65.6,
       "sb_pct": 100.0,
-      "sprint_speed": 26.4
+      "sprint_speed": 26.4,
+      "barrel_pct": 9.4
     },
     {
       "id": "jakob_marsee",
@@ -9685,7 +9966,8 @@
       "sb_pct": 65.7,
       "sprint_speed": 27.9,
       "frp": 8,
-      "oaa": 9
+      "oaa": 9,
+      "barrel_pct": 3.8
     },
     {
       "id": "james_mccann",
@@ -9717,7 +9999,8 @@
       "sweet_spot_pct": 38.5,
       "xwoba": 0.39,
       "pull_pct": 43.6,
-      "sprint_speed": 25.2
+      "sprint_speed": 25.2,
+      "barrel_pct": 11.1
     },
     {
       "id": "james_outman",
@@ -9750,7 +10033,8 @@
       "xwoba": 0.338,
       "pull_pct": 67.4,
       "sb_pct": 66.7,
-      "sprint_speed": 28.0
+      "sprint_speed": 28.0,
+      "barrel_pct": 7.0
     },
     {
       "id": "james_triantos",
@@ -9781,7 +10065,8 @@
       "hard_hit_pct": 16.7,
       "sweet_spot_pct": 33.3,
       "xwoba": 0.127,
-      "pull_pct": 33.3
+      "pull_pct": 33.3,
+      "barrel_pct": 0.0
     },
     {
       "id": "james_wood",
@@ -9820,7 +10105,8 @@
       "sb_pct": 84.0,
       "sprint_speed": 27.1,
       "frp": -3,
-      "oaa": -4
+      "oaa": -4,
+      "barrel_pct": 18.6
     },
     {
       "id": "jared_oliva",
@@ -9854,7 +10140,8 @@
       "sweet_spot_pct": 16.7,
       "xwoba": 0.359,
       "pull_pct": 50.0,
-      "sb_pct": 100.0
+      "sb_pct": 100.0,
+      "barrel_pct": 0.0
     },
     {
       "id": "jared_serna",
@@ -9886,7 +10173,8 @@
       "sweet_spot_pct": 28.6,
       "xwoba": 0.249,
       "pull_pct": 57.1,
-      "sprint_speed": 28.7
+      "sprint_speed": 28.7,
+      "barrel_pct": 4.8
     },
     {
       "id": "jared_triolo",
@@ -9921,7 +10209,8 @@
       "sb_pct": 92.9,
       "sprint_speed": 28.3,
       "frp": -1,
-      "oaa": -1
+      "oaa": -1,
+      "barrel_pct": 2.4
     },
     {
       "id": "jared_young",
@@ -9956,7 +10245,8 @@
       "sb_pct": 75.0,
       "sprint_speed": 27.5,
       "frp": 0,
-      "oaa": 0
+      "oaa": 0,
+      "barrel_pct": 7.7
     },
     {
       "id": "jarred_kelenic",
@@ -9991,7 +10281,8 @@
       "xwoba": 0.488,
       "pull_pct": 38.1,
       "sb_pct": 0.0,
-      "sprint_speed": 27.1
+      "sprint_speed": 27.1,
+      "barrel_pct": 19.0
     },
     {
       "id": "jarren_duran",
@@ -10029,7 +10320,8 @@
       "sb_pct": 84.0,
       "sprint_speed": 29.0,
       "frp": 5,
-      "oaa": 5
+      "oaa": 5,
+      "barrel_pct": 9.1
     },
     {
       "id": "jase_bowen",
@@ -10062,7 +10354,8 @@
       "xwoba": 0.381,
       "pull_pct": 54.4,
       "sb_pct": 85.7,
-      "sprint_speed": 29.6
+      "sprint_speed": 29.6,
+      "barrel_pct": 8.9
     },
     {
       "id": "jasson_domínguez",
@@ -10095,7 +10388,8 @@
       "xwoba": 0.344,
       "pull_pct": 60.9,
       "sb_pct": 88.9,
-      "sprint_speed": 28.8
+      "sprint_speed": 28.8,
+      "barrel_pct": 5.6
     },
     {
       "id": "javier_báez",
@@ -10128,7 +10422,8 @@
       "xwoba": 0.317,
       "pull_pct": 60.5,
       "sb_pct": 33.3,
-      "sprint_speed": 27.0
+      "sprint_speed": 27.0,
+      "barrel_pct": 2.7
     },
     {
       "id": "javier_sanoja",
@@ -10165,7 +10460,8 @@
       "sb_pct": 68.8,
       "sprint_speed": 28.6,
       "frp": 4,
-      "oaa": 6
+      "oaa": 6,
+      "barrel_pct": 2.8
     },
     {
       "id": "jazz_chisholm",
@@ -10199,7 +10495,8 @@
       "sweet_spot_pct": 31.2,
       "xwoba": 0.37,
       "pull_pct": 66.0,
-      "sb_pct": 82.0
+      "sb_pct": 82.0,
+      "barrel_pct": 8.2
     },
     {
       "id": "jeferson_quero",
@@ -10232,7 +10529,8 @@
       "hard_hit_pct": 0.0,
       "sweet_spot_pct": 0.0,
       "xwoba": 0.291,
-      "pull_pct": 100.0
+      "pull_pct": 100.0,
+      "barrel_pct": 0.0
     },
     {
       "id": "jeff_mcneil",
@@ -10269,7 +10567,8 @@
       "sb_pct": 80.0,
       "sprint_speed": 26.3,
       "frp": -4,
-      "oaa": -6
+      "oaa": -6,
+      "barrel_pct": 1.7
     },
     {
       "id": "jeimer_candelario",
@@ -10300,7 +10599,8 @@
       "hard_hit_pct": 40.0,
       "sweet_spot_pct": 30.0,
       "xwoba": 0.292,
-      "pull_pct": 70.0
+      "pull_pct": 70.0,
+      "barrel_pct": 0.0
     },
     {
       "id": "jerar_encarnacion",
@@ -10332,7 +10632,8 @@
       "sweet_spot_pct": 38.5,
       "xwoba": 0.256,
       "pull_pct": 46.2,
-      "sprint_speed": 26.7
+      "sprint_speed": 26.7,
+      "barrel_pct": 7.7
     },
     {
       "id": "jeremiah_jackson",
@@ -10367,7 +10668,8 @@
       "sb_pct": 50.0,
       "sprint_speed": 27.2,
       "frp": -2,
-      "oaa": -3
+      "oaa": -3,
+      "barrel_pct": 8.0
     },
     {
       "id": "jeremy_peña",
@@ -10404,7 +10706,8 @@
       "sb_pct": 85.7,
       "sprint_speed": 29.3,
       "frp": -4,
-      "oaa": -6
+      "oaa": -6,
+      "barrel_pct": 7.2
     },
     {
       "id": "jesus_rodriguez",
@@ -10439,7 +10742,8 @@
       "xwoba": 0.319,
       "pull_pct": 45.5,
       "sb_pct": 50.0,
-      "sprint_speed": 28.3
+      "sprint_speed": 28.3,
+      "barrel_pct": 2.3
     },
     {
       "id": "jesús_sánchez",
@@ -10472,7 +10776,8 @@
       "xwoba": 0.388,
       "pull_pct": 47.7,
       "sb_pct": 33.3,
-      "sprint_speed": 26.4
+      "sprint_speed": 26.4,
+      "barrel_pct": 10.8
     },
     {
       "id": "jhonny_pereda",
@@ -10504,7 +10809,8 @@
       "sweet_spot_pct": 47.1,
       "xwoba": 0.388,
       "pull_pct": 48.6,
-      "sprint_speed": 24.6
+      "sprint_speed": 24.6,
+      "barrel_pct": 2.9
     },
     {
       "id": "jhostynxon_garcia",
@@ -10536,7 +10842,8 @@
       "sweet_spot_pct": 40.6,
       "xwoba": 0.336,
       "pull_pct": 56.2,
-      "sprint_speed": 27.7
+      "sprint_speed": 27.7,
+      "barrel_pct": 3.1
     },
     {
       "id": "jihwan_bae",
@@ -10568,7 +10875,8 @@
       "sweet_spot_pct": 0.0,
       "xwoba": 0.354,
       "pull_pct": 100.0,
-      "sb_pct": 100.0
+      "sb_pct": 100.0,
+      "barrel_pct": 0.0
     },
     {
       "id": "jim_jarvis",
@@ -10601,7 +10909,8 @@
       "xwoba": 0.294,
       "pull_pct": 53.3,
       "sb_pct": 0.0,
-      "sprint_speed": 27.9
+      "sprint_speed": 27.9,
+      "barrel_pct": 3.3
     },
     {
       "id": "jimmy_crooks",
@@ -10633,7 +10942,8 @@
       "sweet_spot_pct": 39.5,
       "xwoba": 0.391,
       "pull_pct": 51.7,
-      "sprint_speed": 26.9
+      "sprint_speed": 26.9,
+      "barrel_pct": 11.6
     },
     {
       "id": "jj_bleday",
@@ -10671,7 +10981,8 @@
       "sb_pct": 54.5,
       "sprint_speed": 27.5,
       "frp": -2,
-      "oaa": -2
+      "oaa": -2,
+      "barrel_pct": 9.2
     },
     {
       "id": "jj_wetherholt",
@@ -10706,7 +11017,8 @@
       "sb_pct": 93.3,
       "sprint_speed": 27.6,
       "frp": 19,
-      "oaa": 25
+      "oaa": 25,
+      "barrel_pct": 7.4
     },
     {
       "id": "jo_adell",
@@ -10743,7 +11055,8 @@
       "sb_pct": 100.0,
       "sprint_speed": 28.3,
       "frp": -4,
-      "oaa": -5
+      "oaa": -5,
+      "barrel_pct": 8.7
     },
     {
       "id": "joc_pederson",
@@ -10778,7 +11091,8 @@
       "xwoba": 0.402,
       "pull_pct": 56.7,
       "sb_pct": 100.0,
-      "sprint_speed": 25.0
+      "sprint_speed": 25.0,
+      "barrel_pct": 11.3
     },
     {
       "id": "joe_mack",
@@ -10810,7 +11124,8 @@
       "sweet_spot_pct": 27.8,
       "xwoba": 0.361,
       "pull_pct": 62.4,
-      "sprint_speed": 26.1
+      "sprint_speed": 26.1,
+      "barrel_pct": 8.4
     },
     {
       "id": "joey_bart",
@@ -10842,7 +11157,8 @@
       "sweet_spot_pct": 33.3,
       "xwoba": 0.346,
       "pull_pct": 56.4,
-      "sprint_speed": 26.6
+      "sprint_speed": 26.6,
+      "barrel_pct": 7.7
     },
     {
       "id": "joey_loperfido",
@@ -10875,7 +11191,8 @@
       "xwoba": 0.346,
       "pull_pct": 50.7,
       "sb_pct": 50.0,
-      "sprint_speed": 28.3
+      "sprint_speed": 28.3,
+      "barrel_pct": 6.8
     },
     {
       "id": "joey_meneses",
@@ -10908,7 +11225,8 @@
       "hard_hit_pct": 58.8,
       "sweet_spot_pct": 23.5,
       "xwoba": 0.314,
-      "pull_pct": 76.5
+      "pull_pct": 76.5,
+      "barrel_pct": 0.0
     },
     {
       "id": "joey_ortiz",
@@ -10943,7 +11261,8 @@
       "sb_pct": 64.3,
       "sprint_speed": 29.1,
       "frp": 13,
-      "oaa": 17
+      "oaa": 17,
+      "barrel_pct": 4.0
     },
     {
       "id": "joey_wiemer",
@@ -10978,7 +11297,8 @@
       "xwoba": 0.417,
       "pull_pct": 56.1,
       "sb_pct": 100.0,
-      "sprint_speed": 28.9
+      "sprint_speed": 28.9,
+      "barrel_pct": 10.0
     },
     {
       "id": "john_peck",
@@ -11011,7 +11331,8 @@
       "xwoba": 0.326,
       "pull_pct": 34.6,
       "sb_pct": 83.3,
-      "sprint_speed": 27.6
+      "sprint_speed": 27.6,
+      "barrel_pct": 7.8
     },
     {
       "id": "john_rave",
@@ -11044,7 +11365,8 @@
       "xwoba": 0.368,
       "pull_pct": 63.2,
       "sb_pct": 88.9,
-      "sprint_speed": 28.8
+      "sprint_speed": 28.8,
+      "barrel_pct": 10.5
     },
     {
       "id": "johnathan_rodríguez",
@@ -11077,7 +11399,8 @@
       "hard_hit_pct": 50.0,
       "sweet_spot_pct": 66.7,
       "xwoba": 0.394,
-      "pull_pct": 50.0
+      "pull_pct": 50.0,
+      "barrel_pct": 0.0
     },
     {
       "id": "jonah_bride",
@@ -11110,7 +11433,8 @@
       "hard_hit_pct": 66.7,
       "sweet_spot_pct": 33.3,
       "xwoba": 0.225,
-      "pull_pct": 0.0
+      "pull_pct": 0.0,
+      "barrel_pct": 0.0
     },
     {
       "id": "jonah_cox",
@@ -11145,7 +11469,8 @@
       "xwoba": 0.395,
       "pull_pct": 39.8,
       "sb_pct": 80.0,
-      "sprint_speed": 30.0
+      "sprint_speed": 30.0,
+      "barrel_pct": 5.4
     },
     {
       "id": "jonah_heim",
@@ -11177,7 +11502,8 @@
       "sweet_spot_pct": 34.8,
       "xwoba": 0.312,
       "pull_pct": 56.7,
-      "sprint_speed": 25.1
+      "sprint_speed": 25.1,
+      "barrel_pct": 5.9
     },
     {
       "id": "jonatan_clase",
@@ -11210,7 +11536,8 @@
       "hard_hit_pct": 35.7,
       "sweet_spot_pct": 21.4,
       "xwoba": 0.292,
-      "pull_pct": 85.7
+      "pull_pct": 85.7,
+      "barrel_pct": 0.0
     },
     {
       "id": "jonathan_aranda",
@@ -11247,7 +11574,8 @@
       "sb_pct": 0.0,
       "sprint_speed": 25.7,
       "frp": 1,
-      "oaa": 1
+      "oaa": 1,
+      "barrel_pct": 9.9
     },
     {
       "id": "jonathan_india",
@@ -11281,7 +11609,8 @@
       "sweet_spot_pct": 28.6,
       "xwoba": 0.27,
       "pull_pct": 48.6,
-      "sprint_speed": 27.7
+      "sprint_speed": 27.7,
+      "barrel_pct": 5.7
     },
     {
       "id": "jonathan_ornelas",
@@ -11312,7 +11641,8 @@
       "hard_hit_pct": 50.0,
       "sweet_spot_pct": 30.0,
       "xwoba": 0.318,
-      "pull_pct": 70.0
+      "pull_pct": 70.0,
+      "barrel_pct": 0.0
     },
     {
       "id": "jonny_deluca",
@@ -11349,7 +11679,8 @@
       "sb_pct": 73.9,
       "sprint_speed": 29.2,
       "frp": 12,
-      "oaa": 14
+      "oaa": 14,
+      "barrel_pct": 3.6
     },
     {
       "id": "jorbit_vivas",
@@ -11386,7 +11717,8 @@
       "sb_pct": 66.7,
       "sprint_speed": 27.1,
       "frp": 3,
-      "oaa": 5
+      "oaa": 5,
+      "barrel_pct": 3.0
     },
     {
       "id": "jordan_beck",
@@ -11419,7 +11751,8 @@
       "xwoba": 0.332,
       "pull_pct": 50.5,
       "sb_pct": 66.7,
-      "sprint_speed": 28.0
+      "sprint_speed": 28.0,
+      "barrel_pct": 3.7
     },
     {
       "id": "jordan_lawlar",
@@ -11452,7 +11785,8 @@
       "xwoba": 0.41,
       "pull_pct": 55.8,
       "sb_pct": 85.7,
-      "sprint_speed": 28.7
+      "sprint_speed": 28.7,
+      "barrel_pct": 7.0
     },
     {
       "id": "jordan_walker",
@@ -11490,7 +11824,8 @@
       "sb_pct": 81.5,
       "sprint_speed": 29.1,
       "frp": -7,
-      "oaa": -8
+      "oaa": -8,
+      "barrel_pct": 13.2
     },
     {
       "id": "jorge_barrosa",
@@ -11523,7 +11858,8 @@
       "xwoba": 0.26,
       "pull_pct": 65.1,
       "sb_pct": 100.0,
-      "sprint_speed": 28.4
+      "sprint_speed": 28.4,
+      "barrel_pct": 4.6
     },
     {
       "id": "jorge_mateo",
@@ -11560,7 +11896,8 @@
       "sb_pct": 82.6,
       "sprint_speed": 30.2,
       "frp": 0,
-      "oaa": 0
+      "oaa": 0,
+      "barrel_pct": 7.9
     },
     {
       "id": "jorge_polanco",
@@ -11592,7 +11929,8 @@
       "sweet_spot_pct": 32.0,
       "xwoba": 0.277,
       "pull_pct": 64.0,
-      "sprint_speed": 26.1
+      "sprint_speed": 26.1,
+      "barrel_pct": 4.0
     },
     {
       "id": "jorge_soler",
@@ -11624,7 +11962,8 @@
       "sweet_spot_pct": 36.6,
       "xwoba": 0.383,
       "pull_pct": 64.9,
-      "sprint_speed": 26.0
+      "sprint_speed": 26.0,
+      "barrel_pct": 10.9
     },
     {
       "id": "jose_fernandez",
@@ -11657,7 +11996,8 @@
       "xwoba": 0.338,
       "pull_pct": 57.0,
       "sb_pct": 81.8,
-      "sprint_speed": 29.5
+      "sprint_speed": 29.5,
+      "barrel_pct": 3.8
     },
     {
       "id": "jose_trevino",
@@ -11690,7 +12030,8 @@
       "xwoba": 0.271,
       "pull_pct": 53.2,
       "sb_pct": 0.0,
-      "sprint_speed": 23.4
+      "sprint_speed": 23.4,
+      "barrel_pct": 2.4
     },
     {
       "id": "josh_bell",
@@ -11725,7 +12066,8 @@
       "xwoba": 0.382,
       "pull_pct": 56.4,
       "sb_pct": 100.0,
-      "sprint_speed": 26.0
+      "sprint_speed": 26.0,
+      "barrel_pct": 9.6
     },
     {
       "id": "josh_jung",
@@ -11760,7 +12102,8 @@
       "sb_pct": 50.0,
       "sprint_speed": 25.7,
       "frp": -2,
-      "oaa": -3
+      "oaa": -3,
+      "barrel_pct": 7.2
     },
     {
       "id": "josh_lowe",
@@ -11793,7 +12136,8 @@
       "xwoba": 0.377,
       "pull_pct": 50.0,
       "sb_pct": 90.9,
-      "sprint_speed": 28.1
+      "sprint_speed": 28.1,
+      "barrel_pct": 9.0
     },
     {
       "id": "josh_naylor",
@@ -11831,7 +12175,8 @@
       "sb_pct": 76.9,
       "sprint_speed": 24.3,
       "frp": 1,
-      "oaa": 1
+      "oaa": 1,
+      "barrel_pct": 4.4
     },
     {
       "id": "josh_rojas",
@@ -11866,7 +12211,8 @@
       "xwoba": 0.229,
       "pull_pct": 51.1,
       "sb_pct": 100.0,
-      "sprint_speed": 26.2
+      "sprint_speed": 26.2,
+      "barrel_pct": 1.1
     },
     {
       "id": "josh_smith",
@@ -11901,7 +12247,8 @@
       "sb_pct": 80.0,
       "sprint_speed": 27.9,
       "frp": -1,
-      "oaa": -2
+      "oaa": -2,
+      "barrel_pct": 6.3
     },
     {
       "id": "joshua_báez",
@@ -11934,7 +12281,8 @@
       "xwoba": 0.405,
       "pull_pct": 59.7,
       "sb_pct": 66.7,
-      "sprint_speed": 29.2
+      "sprint_speed": 29.2,
+      "barrel_pct": 11.8
     },
     {
       "id": "joshua_kuroda_grauer",
@@ -11969,7 +12317,8 @@
       "xwoba": 0.341,
       "pull_pct": 56.7,
       "sb_pct": 0.0,
-      "sprint_speed": 27.8
+      "sprint_speed": 27.8,
+      "barrel_pct": 1.7
     },
     {
       "id": "josue_de_paula",
@@ -12005,7 +12354,8 @@
       "xwoba": 0.411,
       "pull_pct": 61.5,
       "sb_pct": 50.0,
-      "sprint_speed": 27.1
+      "sprint_speed": 27.1,
+      "barrel_pct": 11.5
     },
     {
       "id": "josé_altuve",
@@ -12037,7 +12387,8 @@
       "sweet_spot_pct": 32.3,
       "xwoba": 0.302,
       "pull_pct": 64.3,
-      "sb_pct": 55.6
+      "sb_pct": 55.6,
+      "barrel_pct": 4.1
     },
     {
       "id": "josé_azócar",
@@ -12069,7 +12420,8 @@
       "sweet_spot_pct": 38.5,
       "xwoba": 0.359,
       "pull_pct": 69.2,
-      "sb_pct": 100.0
+      "sb_pct": 100.0,
+      "barrel_pct": 0.0
     },
     {
       "id": "josé_barrero",
@@ -12100,7 +12452,8 @@
       "hard_hit_pct": 0.0,
       "sweet_spot_pct": 0.0,
       "xwoba": 0.155,
-      "pull_pct": 100.0
+      "pull_pct": 100.0,
+      "barrel_pct": 0.0
     },
     {
       "id": "josé_caballero",
@@ -12137,7 +12490,8 @@
       "sb_pct": 75.6,
       "sprint_speed": 28.0,
       "frp": 1,
-      "oaa": 1
+      "oaa": 1,
+      "barrel_pct": 4.2
     },
     {
       "id": "josé_fermín",
@@ -12172,7 +12526,8 @@
       "xwoba": 0.296,
       "pull_pct": 63.3,
       "sb_pct": 100.0,
-      "sprint_speed": 27.1
+      "sprint_speed": 27.1,
+      "barrel_pct": 2.1
     },
     {
       "id": "josé_ramírez",
@@ -12210,7 +12565,8 @@
       "sb_pct": 90.2,
       "sprint_speed": 27.9,
       "frp": 2,
-      "oaa": 2
+      "oaa": 2,
+      "barrel_pct": 4.1
     },
     {
       "id": "josé_siri",
@@ -12242,7 +12598,8 @@
       "sweet_spot_pct": 34.2,
       "xwoba": 0.421,
       "pull_pct": 57.2,
-      "sb_pct": 90.0
+      "sb_pct": 90.0,
+      "barrel_pct": 13.2
     },
     {
       "id": "josé_tena",
@@ -12275,7 +12632,8 @@
       "xwoba": 0.374,
       "pull_pct": 52.4,
       "sb_pct": 75.0,
-      "sprint_speed": 27.8
+      "sprint_speed": 27.8,
+      "barrel_pct": 8.3
     },
     {
       "id": "juan_brito",
@@ -12308,7 +12666,8 @@
       "xwoba": 0.339,
       "pull_pct": 70.4,
       "sb_pct": 100.0,
-      "sprint_speed": 27.4
+      "sprint_speed": 27.4,
+      "barrel_pct": 6.2
     },
     {
       "id": "juan_soto",
@@ -12347,7 +12706,8 @@
       "sb_pct": 75.0,
       "sprint_speed": 25.6,
       "frp": -3,
-      "oaa": -3
+      "oaa": -3,
+      "barrel_pct": 14.0
     },
     {
       "id": "julio_rodríguez",
@@ -12385,7 +12745,8 @@
       "sb_pct": 88.0,
       "sprint_speed": 28.7,
       "frp": -3,
-      "oaa": -3
+      "oaa": -3,
+      "barrel_pct": 8.8
     },
     {
       "id": "jung_hoo_lee",
@@ -12422,7 +12783,8 @@
       "sb_pct": 92.3,
       "sprint_speed": 27.5,
       "frp": -3,
-      "oaa": -4
+      "oaa": -4,
+      "barrel_pct": 2.3
     },
     {
       "id": "junior_caminero",
@@ -12459,7 +12821,8 @@
       "sb_pct": 50.0,
       "sprint_speed": 26.7,
       "frp": -7,
-      "oaa": -10
+      "oaa": -10,
+      "barrel_pct": 13.1
     },
     {
       "id": "junior_perez",
@@ -12491,7 +12854,8 @@
       "sweet_spot_pct": 33.3,
       "xwoba": 0.5,
       "pull_pct": 38.1,
-      "sb_pct": 0.0
+      "sb_pct": 0.0,
+      "barrel_pct": 14.3
     },
     {
       "id": "justin_crawford",
@@ -12528,7 +12892,8 @@
       "sb_pct": 81.0,
       "sprint_speed": 29.6,
       "frp": -2,
-      "oaa": -2
+      "oaa": -2,
+      "barrel_pct": 2.0
     },
     {
       "id": "justin_dean",
@@ -12562,7 +12927,8 @@
       "sweet_spot_pct": 50.0,
       "xwoba": 0.509,
       "pull_pct": 75.0,
-      "sb_pct": 100.0
+      "sb_pct": 100.0,
+      "barrel_pct": 0.0
     },
     {
       "id": "justin_foscue",
@@ -12596,7 +12962,8 @@
       "pull_pct": 56.1,
       "sprint_speed": 27.6,
       "frp": 2,
-      "oaa": 3
+      "oaa": 3,
+      "barrel_pct": 10.4
     },
     {
       "id": "kaelen_culpepper",
@@ -12629,7 +12996,8 @@
       "xwoba": 0.329,
       "pull_pct": 66.7,
       "sb_pct": 100.0,
-      "sprint_speed": 27.8
+      "sprint_speed": 27.8,
+      "barrel_pct": 3.4
     },
     {
       "id": "kahlil_watson",
@@ -12662,7 +13030,8 @@
       "xwoba": 0.362,
       "pull_pct": 57.1,
       "sb_pct": 90.0,
-      "sprint_speed": 28.3
+      "sprint_speed": 28.3,
+      "barrel_pct": 7.1
     },
     {
       "id": "kameron_misner",
@@ -12694,7 +13063,8 @@
       "sweet_spot_pct": 28.0,
       "xwoba": 0.315,
       "pull_pct": 52.0,
-      "sb_pct": 75.0
+      "sb_pct": 75.0,
+      "barrel_pct": 0.0
     },
     {
       "id": "kazuma_okamoto",
@@ -12731,7 +13101,8 @@
       "sb_pct": 50.0,
       "sprint_speed": 26.4,
       "frp": -2,
-      "oaa": -2
+      "oaa": -2,
+      "barrel_pct": 13.1
     },
     {
       "id": "ke_bryan_hayes",
@@ -12766,7 +13137,8 @@
       "sb_pct": 100.0,
       "sprint_speed": 26.9,
       "frp": 4,
-      "oaa": 5
+      "oaa": 5,
+      "barrel_pct": 6.9
     },
     {
       "id": "keibert_ruiz",
@@ -12801,7 +13173,8 @@
       "xwoba": 0.299,
       "pull_pct": 74.8,
       "sb_pct": 66.7,
-      "sprint_speed": 25.1
+      "sprint_speed": 25.1,
+      "barrel_pct": 5.0
     },
     {
       "id": "kenny_piper",
@@ -12835,7 +13208,8 @@
       "sweet_spot_pct": 16.7,
       "xwoba": 0.296,
       "pull_pct": 50.0,
-      "sb_pct": 100.0
+      "sb_pct": 100.0,
+      "barrel_pct": 16.7
     },
     {
       "id": "kerry_carpenter",
@@ -12867,7 +13241,8 @@
       "sweet_spot_pct": 37.6,
       "xwoba": 0.376,
       "pull_pct": 57.9,
-      "sprint_speed": 26.9
+      "sprint_speed": 26.9,
+      "barrel_pct": 9.6
     },
     {
       "id": "ketel_marte",
@@ -12905,7 +13280,8 @@
       "sb_pct": 100.0,
       "sprint_speed": 26.8,
       "frp": 3,
-      "oaa": 4
+      "oaa": 4,
+      "barrel_pct": 9.4
     },
     {
       "id": "kevin_alcántara",
@@ -12937,7 +13313,8 @@
       "sweet_spot_pct": 66.7,
       "xwoba": 0.424,
       "pull_pct": 53.3,
-      "sb_pct": 0.0
+      "sb_pct": 0.0,
+      "barrel_pct": 6.7
     },
     {
       "id": "kevin_mcgonigle",
@@ -12975,7 +13352,8 @@
       "sb_pct": 75.0,
       "sprint_speed": 28.2,
       "frp": -3,
-      "oaa": -3
+      "oaa": -3,
+      "barrel_pct": 7.3
     },
     {
       "id": "kody_clemens",
@@ -13012,7 +13390,8 @@
       "sb_pct": 83.3,
       "sprint_speed": 28.0,
       "frp": -2,
-      "oaa": -2
+      "oaa": -2,
+      "barrel_pct": 11.3
     },
     {
       "id": "konnor_griffin",
@@ -13049,7 +13428,8 @@
       "sb_pct": 85.2,
       "sprint_speed": 29.9,
       "frp": -5,
-      "oaa": -7
+      "oaa": -7,
+      "barrel_pct": 7.0
     },
     {
       "id": "kyle_farmer",
@@ -13080,7 +13460,8 @@
       "hard_hit_pct": 28.6,
       "sweet_spot_pct": 42.9,
       "xwoba": 0.319,
-      "pull_pct": 57.1
+      "pull_pct": 57.1,
+      "barrel_pct": 7.1
     },
     {
       "id": "kyle_higashioka",
@@ -13112,7 +13493,8 @@
       "sweet_spot_pct": 38.1,
       "xwoba": 0.341,
       "pull_pct": 54.7,
-      "sprint_speed": 24.6
+      "sprint_speed": 24.6,
+      "barrel_pct": 8.5
     },
     {
       "id": "kyle_isbel",
@@ -13147,7 +13529,8 @@
       "sb_pct": 100.0,
       "sprint_speed": 27.3,
       "frp": 6,
-      "oaa": 7
+      "oaa": 7,
+      "barrel_pct": 2.6
     },
     {
       "id": "kyle_karros",
@@ -13182,7 +13565,8 @@
       "sb_pct": 100.0,
       "sprint_speed": 27.0,
       "frp": 1,
-      "oaa": 1
+      "oaa": 1,
+      "barrel_pct": 8.3
     },
     {
       "id": "kyle_manzardo",
@@ -13216,7 +13600,8 @@
       "pull_pct": 63.6,
       "sprint_speed": 25.4,
       "frp": -4,
-      "oaa": -5
+      "oaa": -5,
+      "barrel_pct": 12.0
     },
     {
       "id": "kyle_schwarber",
@@ -13252,7 +13637,8 @@
       "xwoba": 0.486,
       "pull_pct": 69.9,
       "sb_pct": 75.0,
-      "sprint_speed": 25.6
+      "sprint_speed": 25.6,
+      "barrel_pct": 15.6
     },
     {
       "id": "kyle_stowers",
@@ -13289,7 +13675,8 @@
       "sb_pct": 50.0,
       "sprint_speed": 26.3,
       "frp": -4,
-      "oaa": -5
+      "oaa": -5,
+      "barrel_pct": 12.8
     },
     {
       "id": "kyle_teel",
@@ -13323,7 +13710,8 @@
       "sweet_spot_pct": 41.4,
       "xwoba": 0.431,
       "pull_pct": 55.7,
-      "sprint_speed": 27.1
+      "sprint_speed": 27.1,
+      "barrel_pct": 11.4
     },
     {
       "id": "kyle_tucker",
@@ -13360,7 +13748,8 @@
       "sb_pct": 100.0,
       "sprint_speed": 26.6,
       "frp": -7,
-      "oaa": -8
+      "oaa": -8,
+      "barrel_pct": 6.4
     },
     {
       "id": "kyler_fedko",
@@ -13392,7 +13781,8 @@
       "sweet_spot_pct": 22.2,
       "xwoba": 0.195,
       "pull_pct": 33.3,
-      "sb_pct": 0.0
+      "sb_pct": 0.0,
+      "barrel_pct": 0.0
     },
     {
       "id": "kyren_paris",
@@ -13425,7 +13815,8 @@
       "hard_hit_pct": 57.1,
       "sweet_spot_pct": 0.0,
       "xwoba": 0.223,
-      "pull_pct": 57.1
+      "pull_pct": 57.1,
+      "barrel_pct": 0.0
     },
     {
       "id": "lamonte_wade",
@@ -13458,7 +13849,8 @@
       "hard_hit_pct": 31.9,
       "sweet_spot_pct": 29.7,
       "xwoba": 0.284,
-      "pull_pct": 56.0
+      "pull_pct": 56.0,
+      "barrel_pct": 3.3
     },
     {
       "id": "lane_thomas",
@@ -13493,7 +13885,8 @@
       "sb_pct": 75.0,
       "sprint_speed": 29.1,
       "frp": -6,
-      "oaa": -7
+      "oaa": -7,
+      "barrel_pct": 6.4
     },
     {
       "id": "lars_nootbaar",
@@ -13530,7 +13923,8 @@
       "sb_pct": 66.7,
       "sprint_speed": 27.5,
       "frp": 1,
-      "oaa": 1
+      "oaa": 1,
+      "barrel_pct": 10.1
     },
     {
       "id": "lawrence_butler",
@@ -13565,7 +13959,8 @@
       "sb_pct": 58.8,
       "sprint_speed": 26.7,
       "frp": -3,
-      "oaa": -4
+      "oaa": -4,
+      "barrel_pct": 8.7
     },
     {
       "id": "lazaro_montes",
@@ -13597,7 +13992,8 @@
       "sweet_spot_pct": 35.7,
       "xwoba": 0.504,
       "pull_pct": 51.9,
-      "sprint_speed": 26.3
+      "sprint_speed": 26.3,
+      "barrel_pct": 17.9
     },
     {
       "id": "lenyn_sosa",
@@ -13629,7 +14025,8 @@
       "sweet_spot_pct": 34.4,
       "xwoba": 0.309,
       "pull_pct": 57.8,
-      "sprint_speed": 26.7
+      "sprint_speed": 26.7,
+      "barrel_pct": 5.6
     },
     {
       "id": "leo_bernal",
@@ -13662,7 +14059,8 @@
       "xwoba": 0.436,
       "pull_pct": 62.9,
       "sb_pct": 0.0,
-      "sprint_speed": 26.2
+      "sprint_speed": 26.2,
+      "barrel_pct": 10.0
     },
     {
       "id": "leo_jimenez",
@@ -13694,7 +14092,8 @@
       "sweet_spot_pct": 32.6,
       "xwoba": 0.328,
       "pull_pct": 48.5,
-      "sb_pct": 100.0
+      "sb_pct": 100.0,
+      "barrel_pct": 3.9
     },
     {
       "id": "leo_rivas",
@@ -13727,7 +14126,8 @@
       "xwoba": 0.255,
       "pull_pct": 55.8,
       "sb_pct": 100.0,
-      "sprint_speed": 27.5
+      "sprint_speed": 27.5,
+      "barrel_pct": 1.2
     },
     {
       "id": "leody_taveras",
@@ -13762,7 +14162,8 @@
       "sb_pct": 73.3,
       "sprint_speed": 28.9,
       "frp": -1,
-      "oaa": -2
+      "oaa": -2,
+      "barrel_pct": 4.1
     },
     {
       "id": "liam_hicks",
@@ -13797,7 +14198,8 @@
       "xwoba": 0.303,
       "pull_pct": 60.8,
       "sb_pct": 100.0,
-      "sprint_speed": 25.7
+      "sprint_speed": 25.7,
+      "barrel_pct": 3.7
     },
     {
       "id": "logan_o_hoppe",
@@ -13829,7 +14231,8 @@
       "sweet_spot_pct": 32.6,
       "xwoba": 0.32,
       "pull_pct": 52.4,
-      "sprint_speed": 27.2
+      "sprint_speed": 27.2,
+      "barrel_pct": 9.1
     },
     {
       "id": "logan_porter",
@@ -13862,7 +14265,8 @@
       "hard_hit_pct": 50.0,
       "sweet_spot_pct": 50.0,
       "xwoba": 0.543,
-      "pull_pct": 100.0
+      "pull_pct": 100.0,
+      "barrel_pct": 0.0
     },
     {
       "id": "lourdes_gurriel",
@@ -13894,7 +14298,8 @@
       "sweet_spot_pct": 33.1,
       "xwoba": 0.308,
       "pull_pct": 54.3,
-      "sb_pct": 100.0
+      "sb_pct": 100.0,
+      "barrel_pct": 4.6
     },
     {
       "id": "lucas_spence",
@@ -13927,7 +14332,8 @@
       "xwoba": 0.411,
       "pull_pct": 72.7,
       "sb_pct": 0.0,
-      "sprint_speed": 28.2
+      "sprint_speed": 28.2,
+      "barrel_pct": 12.1
     },
     {
       "id": "luis_arráez",
@@ -13961,7 +14367,8 @@
       "sweet_spot_pct": 40.5,
       "xwoba": 0.298,
       "pull_pct": 45.4,
-      "sb_pct": 90.9
+      "sb_pct": 90.9,
+      "barrel_pct": 1.2
     },
     {
       "id": "luis_campusano",
@@ -13995,7 +14402,8 @@
       "sweet_spot_pct": 39.5,
       "xwoba": 0.355,
       "pull_pct": 59.9,
-      "sprint_speed": 25.5
+      "sprint_speed": 25.5,
+      "barrel_pct": 8.0
     },
     {
       "id": "luis_garcía",
@@ -14029,7 +14437,8 @@
       "sweet_spot_pct": 35.2,
       "xwoba": 0.398,
       "pull_pct": 61.8,
-      "sb_pct": 71.4
+      "sb_pct": 71.4,
+      "barrel_pct": 12.2
     },
     {
       "id": "luis_lara",
@@ -14062,7 +14471,8 @@
       "xwoba": 0.332,
       "pull_pct": 43.5,
       "sb_pct": 60.0,
-      "sprint_speed": 28.4
+      "sprint_speed": 28.4,
+      "barrel_pct": 3.4
     },
     {
       "id": "luis_matos",
@@ -14093,7 +14503,8 @@
       "hard_hit_pct": 23.1,
       "sweet_spot_pct": 7.7,
       "xwoba": 0.156,
-      "pull_pct": 61.5
+      "pull_pct": 61.5,
+      "barrel_pct": 0.0
     },
     {
       "id": "luis_rengifo",
@@ -14130,7 +14541,8 @@
       "sb_pct": 60.0,
       "sprint_speed": 27.1,
       "frp": -1,
-      "oaa": -2
+      "oaa": -2,
+      "barrel_pct": 4.1
     },
     {
       "id": "luis_robert",
@@ -14162,7 +14574,8 @@
       "sweet_spot_pct": 29.8,
       "xwoba": 0.378,
       "pull_pct": 57.6,
-      "sb_pct": 40.0
+      "sb_pct": 40.0,
+      "barrel_pct": 9.9
     },
     {
       "id": "luis_torrens",
@@ -14195,7 +14608,8 @@
       "xwoba": 0.329,
       "pull_pct": 41.5,
       "sb_pct": 100.0,
-      "sprint_speed": 26.6
+      "sprint_speed": 26.6,
+      "barrel_pct": 5.6
     },
     {
       "id": "luis_urías",
@@ -14227,7 +14641,8 @@
       "sweet_spot_pct": 41.9,
       "xwoba": 0.313,
       "pull_pct": 74.4,
-      "sprint_speed": 25.9
+      "sprint_speed": 25.9,
+      "barrel_pct": 7.0
     },
     {
       "id": "luisangel_acuña",
@@ -14264,7 +14679,8 @@
       "sb_pct": 75.0,
       "sprint_speed": 29.8,
       "frp": 1,
-      "oaa": 2
+      "oaa": 2,
+      "barrel_pct": 3.5
     },
     {
       "id": "lujames_groover",
@@ -14296,7 +14712,8 @@
       "sweet_spot_pct": 25.0,
       "xwoba": 0.303,
       "pull_pct": 43.2,
-      "sprint_speed": 26.8
+      "sprint_speed": 26.8,
+      "barrel_pct": 11.1
     },
     {
       "id": "luke_keaschall",
@@ -14334,7 +14751,8 @@
       "sb_pct": 74.1,
       "sprint_speed": 28.8,
       "frp": -6,
-      "oaa": -8
+      "oaa": -8,
+      "barrel_pct": 3.8
     },
     {
       "id": "luke_maile",
@@ -14366,7 +14784,8 @@
       "sweet_spot_pct": 30.0,
       "xwoba": 0.218,
       "pull_pct": 60.0,
-      "sprint_speed": 24.7
+      "sprint_speed": 24.7,
+      "barrel_pct": 3.3
     },
     {
       "id": "luke_raley",
@@ -14401,7 +14820,8 @@
       "sb_pct": 33.3,
       "sprint_speed": 28.6,
       "frp": -3,
-      "oaa": -3
+      "oaa": -3,
+      "barrel_pct": 15.7
     },
     {
       "id": "luke_williams",
@@ -14456,7 +14876,8 @@
       "hard_hit_pct": 50.0,
       "sweet_spot_pct": 0.0,
       "xwoba": 0.307,
-      "pull_pct": 0.0
+      "pull_pct": 0.0,
+      "barrel_pct": 0.0
     },
     {
       "id": "maikel_garcía",
@@ -14490,7 +14911,8 @@
       "sweet_spot_pct": 34.7,
       "xwoba": 0.332,
       "pull_pct": 49.2,
-      "sb_pct": 55.6
+      "sb_pct": 55.6,
+      "barrel_pct": 4.2
     },
     {
       "id": "manny_machado",
@@ -14527,7 +14949,8 @@
       "sb_pct": 55.6,
       "sprint_speed": 25.2,
       "frp": 8,
-      "oaa": 11
+      "oaa": 11,
+      "barrel_pct": 9.7
     },
     {
       "id": "marcell_ozuna",
@@ -14559,7 +14982,8 @@
       "sweet_spot_pct": 41.1,
       "xwoba": 0.382,
       "pull_pct": 49.7,
-      "sprint_speed": 24.7
+      "sprint_speed": 24.7,
+      "barrel_pct": 7.7
     },
     {
       "id": "marcelo_mayer",
@@ -14592,7 +15016,8 @@
       "xwoba": 0.282,
       "pull_pct": 58.7,
       "sb_pct": 100.0,
-      "sprint_speed": 27.3
+      "sprint_speed": 27.3,
+      "barrel_pct": 6.4
     },
     {
       "id": "marcus_semien",
@@ -14627,7 +15052,8 @@
       "sb_pct": 76.9,
       "sprint_speed": 28.3,
       "frp": -6,
-      "oaa": -9
+      "oaa": -9,
+      "barrel_pct": 5.8
     },
     {
       "id": "mark_vientos",
@@ -14661,7 +15087,8 @@
       "pull_pct": 50.0,
       "sprint_speed": 25.8,
       "frp": -7,
-      "oaa": -9
+      "oaa": -9,
+      "barrel_pct": 9.7
     },
     {
       "id": "masataka_yoshida",
@@ -14696,7 +15123,8 @@
       "xwoba": 0.314,
       "pull_pct": 57.5,
       "sb_pct": 100.0,
-      "sprint_speed": 26.1
+      "sprint_speed": 26.1,
+      "barrel_pct": 3.4
     },
     {
       "id": "masyn_winn",
@@ -14731,7 +15159,8 @@
       "sb_pct": 76.9,
       "sprint_speed": 28.5,
       "frp": 14,
-      "oaa": 19
+      "oaa": 19,
+      "barrel_pct": 3.3
     },
     {
       "id": "matt_chapman",
@@ -14766,7 +15195,8 @@
       "sb_pct": 0.0,
       "sprint_speed": 28.1,
       "frp": 3,
-      "oaa": 4
+      "oaa": 4,
+      "barrel_pct": 6.6
     },
     {
       "id": "matt_mclain",
@@ -14803,7 +15233,8 @@
       "sb_pct": 83.3,
       "sprint_speed": 28.7,
       "frp": 3,
-      "oaa": 4
+      "oaa": 4,
+      "barrel_pct": 9.0
     },
     {
       "id": "matt_olson",
@@ -14840,7 +15271,8 @@
       "sb_pct": 100.0,
       "sprint_speed": 25.3,
       "frp": 9,
-      "oaa": 11
+      "oaa": 11,
+      "barrel_pct": 14.2
     },
     {
       "id": "matt_shaw",
@@ -14873,7 +15305,8 @@
       "xwoba": 0.31,
       "pull_pct": 43.4,
       "sb_pct": 66.7,
-      "sprint_speed": 29.1
+      "sprint_speed": 29.1,
+      "barrel_pct": 4.2
     },
     {
       "id": "matt_vierling",
@@ -14908,7 +15341,8 @@
       "sb_pct": 66.7,
       "sprint_speed": 28.3,
       "frp": 3,
-      "oaa": 3
+      "oaa": 3,
+      "barrel_pct": 5.0
     },
     {
       "id": "matt_wallner",
@@ -14941,7 +15375,8 @@
       "xwoba": 0.411,
       "pull_pct": 59.7,
       "sb_pct": 0.0,
-      "sprint_speed": 26.0
+      "sprint_speed": 26.0,
+      "barrel_pct": 10.4
     },
     {
       "id": "matthew_lugo",
@@ -14972,7 +15407,8 @@
       "hard_hit_pct": 12.5,
       "sweet_spot_pct": 12.5,
       "xwoba": 0.148,
-      "pull_pct": 62.5
+      "pull_pct": 62.5,
+      "barrel_pct": 0.0
     },
     {
       "id": "mauricio_dubón",
@@ -15009,7 +15445,8 @@
       "sb_pct": 76.9,
       "sprint_speed": 26.8,
       "frp": 2,
-      "oaa": 3
+      "oaa": 3,
+      "barrel_pct": 4.0
     },
     {
       "id": "maverick_handley",
@@ -15069,7 +15506,8 @@
       "sb_pct": 83.3,
       "sprint_speed": 28.6,
       "frp": 4,
-      "oaa": 5
+      "oaa": 5,
+      "barrel_pct": 2.1
     },
     {
       "id": "max_kepler",
@@ -15103,7 +15541,8 @@
       "pull_pct": 59.8,
       "sprint_speed": 27.2,
       "frp": 1,
-      "oaa": 1
+      "oaa": 1,
+      "barrel_pct": 7.8
     },
     {
       "id": "max_muncy_ath",
@@ -15202,7 +15641,8 @@
       "xwoba": 0.324,
       "pull_pct": 54.9,
       "sb_pct": 60.0,
-      "sprint_speed": 27.7
+      "sprint_speed": 27.7,
+      "barrel_pct": 9.8
     },
     {
       "id": "michael_arroyo",
@@ -15238,7 +15678,8 @@
       "xwoba": 0.394,
       "pull_pct": 60.0,
       "sb_pct": 100.0,
-      "sprint_speed": 28.2
+      "sprint_speed": 28.2,
+      "barrel_pct": 3.3
     },
     {
       "id": "michael_busch",
@@ -15276,7 +15717,8 @@
       "sb_pct": 60.0,
       "sprint_speed": 26.0,
       "frp": 3,
-      "oaa": 4
+      "oaa": 4,
+      "barrel_pct": 9.1
     },
     {
       "id": "michael_conforto",
@@ -15309,7 +15751,8 @@
       "xwoba": 0.399,
       "pull_pct": 64.6,
       "sb_pct": 100.0,
-      "sprint_speed": 25.9
+      "sprint_speed": 25.9,
+      "barrel_pct": 11.9
     },
     {
       "id": "michael_harris",
@@ -15343,7 +15786,8 @@
       "sweet_spot_pct": 33.0,
       "xwoba": 0.41,
       "pull_pct": 54.8,
-      "sb_pct": 80.0
+      "sb_pct": 80.0,
+      "barrel_pct": 10.3
     },
     {
       "id": "michael_helman",
@@ -15374,7 +15818,8 @@
       "hard_hit_pct": 7.7,
       "sweet_spot_pct": 34.6,
       "xwoba": 0.186,
-      "pull_pct": 50.0
+      "pull_pct": 50.0,
+      "barrel_pct": 0.0
     },
     {
       "id": "michael_massey",
@@ -15409,7 +15854,8 @@
       "sb_pct": 100.0,
       "sprint_speed": 26.7,
       "frp": 8,
-      "oaa": 11
+      "oaa": 11,
+      "barrel_pct": 6.2
     },
     {
       "id": "michael_siani",
@@ -15439,7 +15885,8 @@
       "hard_hit_pct": 0.0,
       "sweet_spot_pct": 0.0,
       "xwoba": 0.292,
-      "pull_pct": 100.0
+      "pull_pct": 100.0,
+      "barrel_pct": 0.0
     },
     {
       "id": "michael_stefanic",
@@ -15471,7 +15918,8 @@
       "sweet_spot_pct": 35.0,
       "xwoba": 0.373,
       "pull_pct": 45.0,
-      "sprint_speed": 25.6
+      "sprint_speed": 25.6,
+      "barrel_pct": 0.0
     },
     {
       "id": "michael_toglia",
@@ -15502,7 +15950,8 @@
       "hard_hit_pct": 57.1,
       "sweet_spot_pct": 28.6,
       "xwoba": 0.345,
-      "pull_pct": 42.9
+      "pull_pct": 42.9,
+      "barrel_pct": 0.0
     },
     {
       "id": "mickey_gasper",
@@ -15537,7 +15986,8 @@
       "xwoba": 0.37,
       "pull_pct": 60.4,
       "sb_pct": 0.0,
-      "sprint_speed": 26.7
+      "sprint_speed": 26.7,
+      "barrel_pct": 10.4
     },
     {
       "id": "mickey_moniak",
@@ -15574,7 +16024,8 @@
       "sb_pct": 50.0,
       "sprint_speed": 28.1,
       "frp": 0,
-      "oaa": 0
+      "oaa": 0,
+      "barrel_pct": 9.6
     },
     {
       "id": "miguel_amaya",
@@ -15606,7 +16057,8 @@
       "sweet_spot_pct": 38.2,
       "xwoba": 0.334,
       "pull_pct": 55.9,
-      "sprint_speed": 25.4
+      "sprint_speed": 25.4,
+      "barrel_pct": 7.9
     },
     {
       "id": "miguel_andújar",
@@ -15640,7 +16092,8 @@
       "sweet_spot_pct": 28.4,
       "xwoba": 0.327,
       "pull_pct": 60.7,
-      "sb_pct": 50.0
+      "sb_pct": 50.0,
+      "barrel_pct": 4.5
     },
     {
       "id": "miguel_rojas",
@@ -15675,7 +16128,8 @@
       "xwoba": 0.316,
       "pull_pct": 46.9,
       "sb_pct": 50.0,
-      "sprint_speed": 26.1
+      "sprint_speed": 26.1,
+      "barrel_pct": 4.8
     },
     {
       "id": "miguel_vargas",
@@ -15714,7 +16168,8 @@
       "sb_pct": 91.7,
       "sprint_speed": 28.6,
       "frp": -5,
-      "oaa": -7
+      "oaa": -7,
+      "barrel_pct": 13.0
     },
     {
       "id": "mike_trout",
@@ -15752,7 +16207,8 @@
       "sb_pct": 91.7,
       "sprint_speed": 28.6,
       "frp": -5,
-      "oaa": -5
+      "oaa": -5,
+      "barrel_pct": 16.0
     },
     {
       "id": "mike_yastrzemski",
@@ -15787,7 +16243,8 @@
       "sb_pct": 100.0,
       "sprint_speed": 27.1,
       "frp": -1,
-      "oaa": -1
+      "oaa": -1,
+      "barrel_pct": 6.8
     },
     {
       "id": "miles_mastrobuoni",
@@ -15818,7 +16275,8 @@
       "hard_hit_pct": 22.2,
       "sweet_spot_pct": 33.3,
       "xwoba": 0.232,
-      "pull_pct": 55.6
+      "pull_pct": 55.6,
+      "barrel_pct": 0.0
     },
     {
       "id": "miles_mikolas",
@@ -15850,7 +16308,8 @@
       "avg_ev": 64.9,
       "hard_hit_pct": 0.0,
       "sweet_spot_pct": 0.0,
-      "pull_pct": 0.0
+      "pull_pct": 0.0,
+      "barrel_pct": 0.0
     },
     {
       "id": "mitch_garver",
@@ -15885,7 +16344,8 @@
       "xwoba": 0.373,
       "pull_pct": 66.2,
       "sb_pct": 100.0,
-      "sprint_speed": 25.1
+      "sprint_speed": 25.1,
+      "barrel_pct": 9.1
     },
     {
       "id": "mj_melendez",
@@ -15918,7 +16378,8 @@
       "xwoba": 0.346,
       "pull_pct": 59.7,
       "sb_pct": 0.0,
-      "sprint_speed": 27.2
+      "sprint_speed": 27.2,
+      "barrel_pct": 11.1
     },
     {
       "id": "moisés_ballesteros",
@@ -15951,7 +16412,8 @@
       "xwoba": 0.336,
       "pull_pct": 51.0,
       "sb_pct": 50.0,
-      "sprint_speed": 25.0
+      "sprint_speed": 25.0,
+      "barrel_pct": 8.4
     },
     {
       "id": "mookie_betts",
@@ -15989,7 +16451,8 @@
       "sb_pct": 40.0,
       "sprint_speed": 26.7,
       "frp": 6,
-      "oaa": 7
+      "oaa": 7,
+      "barrel_pct": 7.8
     },
     {
       "id": "munetaka_murakami",
@@ -16027,7 +16490,8 @@
       "sb_pct": 25.0,
       "sprint_speed": 26.8,
       "frp": 0,
-      "oaa": 0
+      "oaa": 0,
+      "barrel_pct": 20.5
     },
     {
       "id": "myles_straw",
@@ -16062,7 +16526,8 @@
       "xwoba": 0.298,
       "pull_pct": 50.0,
       "sb_pct": 77.8,
-      "sprint_speed": 29.7
+      "sprint_speed": 29.7,
+      "barrel_pct": 2.7
     },
     {
       "id": "nasim_nuñez",
@@ -16099,7 +16564,8 @@
       "sb_pct": 83.1,
       "sprint_speed": 29.7,
       "frp": 7,
-      "oaa": 9
+      "oaa": 9,
+      "barrel_pct": 0.9
     },
     {
       "id": "nate_eaton",
@@ -16134,7 +16600,8 @@
       "xwoba": 0.304,
       "pull_pct": 64.7,
       "sb_pct": 100.0,
-      "sprint_speed": 29.5
+      "sprint_speed": 29.5,
+      "barrel_pct": 5.9
     },
     {
       "id": "nate_furman",
@@ -16168,7 +16635,8 @@
       "sweet_spot_pct": 25.0,
       "xwoba": 0.22,
       "pull_pct": 62.5,
-      "sprint_speed": 28.9
+      "sprint_speed": 28.9,
+      "barrel_pct": 0.0
     },
     {
       "id": "nathan_church",
@@ -16203,7 +16671,8 @@
       "sb_pct": 66.7,
       "sprint_speed": 28.5,
       "frp": 3,
-      "oaa": 3
+      "oaa": 3,
+      "barrel_pct": 5.3
     },
     {
       "id": "nathan_lukes",
@@ -16240,7 +16709,8 @@
       "sb_pct": 50.0,
       "sprint_speed": 27.0,
       "frp": 2,
-      "oaa": 2
+      "oaa": 2,
+      "barrel_pct": 2.5
     },
     {
       "id": "nathaniel_lowe",
@@ -16274,7 +16744,8 @@
       "pull_pct": 53.1,
       "sprint_speed": 25.5,
       "frp": -3,
-      "oaa": -4
+      "oaa": -4,
+      "barrel_pct": 8.4
     },
     {
       "id": "nelson_velázquez",
@@ -16306,7 +16777,8 @@
       "sweet_spot_pct": 43.1,
       "xwoba": 0.482,
       "pull_pct": 63.1,
-      "sprint_speed": 27.6
+      "sprint_speed": 27.6,
+      "barrel_pct": 13.8
     },
     {
       "id": "nick_allen",
@@ -16339,7 +16811,8 @@
       "xwoba": 0.271,
       "pull_pct": 57.1,
       "sb_pct": 100.0,
-      "sprint_speed": 26.9
+      "sprint_speed": 26.9,
+      "barrel_pct": 1.7
     },
     {
       "id": "nick_castellanos",
@@ -16372,7 +16845,8 @@
       "xwoba": 0.382,
       "pull_pct": 66.3,
       "sb_pct": 100.0,
-      "sprint_speed": 27.2
+      "sprint_speed": 27.2,
+      "barrel_pct": 8.4
     },
     {
       "id": "nick_fortes",
@@ -16406,7 +16880,8 @@
       "sweet_spot_pct": 26.0,
       "xwoba": 0.288,
       "pull_pct": 61.9,
-      "sprint_speed": 26.9
+      "sprint_speed": 26.9,
+      "barrel_pct": 2.4
     },
     {
       "id": "nick_gonzales",
@@ -16441,7 +16916,8 @@
       "sb_pct": 70.0,
       "sprint_speed": 28.8,
       "frp": -8,
-      "oaa": -11
+      "oaa": -11,
+      "barrel_pct": 3.1
     },
     {
       "id": "nick_kurtz",
@@ -16479,7 +16955,8 @@
       "sb_pct": 87.5,
       "sprint_speed": 26.6,
       "frp": -2,
-      "oaa": -3
+      "oaa": -3,
+      "barrel_pct": 18.1
     },
     {
       "id": "nick_loftin",
@@ -16514,7 +16991,8 @@
       "sb_pct": 80.0,
       "sprint_speed": 28.0,
       "frp": 5,
-      "oaa": 6
+      "oaa": 6,
+      "barrel_pct": 4.2
     },
     {
       "id": "nick_madrigal",
@@ -16549,7 +17027,8 @@
       "xwoba": 0.247,
       "pull_pct": 53.8,
       "sb_pct": 50.0,
-      "sprint_speed": 26.9
+      "sprint_speed": 26.9,
+      "barrel_pct": 0.0
     },
     {
       "id": "nick_morabito",
@@ -16582,7 +17061,8 @@
       "xwoba": 0.393,
       "pull_pct": 60.0,
       "sb_pct": 33.3,
-      "sprint_speed": 29.7
+      "sprint_speed": 29.7,
+      "barrel_pct": 0.0
     },
     {
       "id": "nick_sogard",
@@ -16615,7 +17095,8 @@
       "xwoba": 0.338,
       "pull_pct": 58.2,
       "sb_pct": 50.0,
-      "sprint_speed": 27.6
+      "sprint_speed": 27.6,
+      "barrel_pct": 4.8
     },
     {
       "id": "nick_solak",
@@ -16648,7 +17129,8 @@
       "hard_hit_pct": 50.0,
       "sweet_spot_pct": 37.5,
       "xwoba": 0.288,
-      "pull_pct": 50.0
+      "pull_pct": 50.0,
+      "barrel_pct": 12.5
     },
     {
       "id": "nick_yorke",
@@ -16681,7 +17163,8 @@
       "xwoba": 0.326,
       "pull_pct": 38.8,
       "sb_pct": 100.0,
-      "sprint_speed": 27.7
+      "sprint_speed": 27.7,
+      "barrel_pct": 5.0
     },
     {
       "id": "nicky_lopez",
@@ -16716,7 +17199,8 @@
       "sb_pct": 62.5,
       "sprint_speed": 27.6,
       "frp": 0,
-      "oaa": 0
+      "oaa": 0,
+      "barrel_pct": 0.0
     },
     {
       "id": "nico_hoerner",
@@ -16754,7 +17238,8 @@
       "sb_pct": 82.1,
       "sprint_speed": 28.3,
       "frp": 8,
-      "oaa": 11
+      "oaa": 11,
+      "barrel_pct": 1.4
     },
     {
       "id": "noelvi_marte",
@@ -16789,7 +17274,8 @@
       "sb_pct": 77.8,
       "sprint_speed": 29.1,
       "frp": -2,
-      "oaa": -2
+      "oaa": -2,
+      "barrel_pct": 5.1
     },
     {
       "id": "nolan_arenado",
@@ -16826,7 +17312,8 @@
       "sb_pct": 100.0,
       "sprint_speed": 25.1,
       "frp": 2,
-      "oaa": 2
+      "oaa": 2,
+      "barrel_pct": 7.0
     },
     {
       "id": "nolan_gorman",
@@ -16861,7 +17348,8 @@
       "sb_pct": 0.0,
       "sprint_speed": 25.0,
       "frp": 0,
-      "oaa": 0
+      "oaa": 0,
+      "barrel_pct": 9.9
     },
     {
       "id": "nolan_schanuel",
@@ -16898,7 +17386,8 @@
       "sb_pct": 50.0,
       "sprint_speed": 25.7,
       "frp": 3,
-      "oaa": 4
+      "oaa": 4,
+      "barrel_pct": 2.4
     },
     {
       "id": "oliver_dunn",
@@ -16929,7 +17418,8 @@
       "hard_hit_pct": 25.0,
       "sweet_spot_pct": 0.0,
       "xwoba": 0.223,
-      "pull_pct": 50.0
+      "pull_pct": 50.0,
+      "barrel_pct": 0.0
     },
     {
       "id": "omar_martinez",
@@ -16960,7 +17450,8 @@
       "hard_hit_pct": 50.0,
       "sweet_spot_pct": 0.0,
       "xwoba": 0.167,
-      "pull_pct": 100.0
+      "pull_pct": 100.0,
+      "barrel_pct": 0.0
     },
     {
       "id": "oneil_cruz",
@@ -16998,7 +17489,8 @@
       "sb_pct": 81.1,
       "sprint_speed": 28.5,
       "frp": -1,
-      "oaa": -1
+      "oaa": -1,
+      "barrel_pct": 15.4
     },
     {
       "id": "orlando_arcia",
@@ -17031,7 +17523,8 @@
       "xwoba": 0.271,
       "pull_pct": 57.5,
       "sb_pct": 0.0,
-      "sprint_speed": 25.5
+      "sprint_speed": 25.5,
+      "barrel_pct": 2.5
     },
     {
       "id": "osleivis_basabe",
@@ -17064,7 +17557,8 @@
       "xwoba": 0.316,
       "pull_pct": 59.8,
       "sb_pct": 50.0,
-      "sprint_speed": 27.5
+      "sprint_speed": 27.5,
+      "barrel_pct": 6.9
     },
     {
       "id": "oswald_peraza",
@@ -17099,7 +17593,8 @@
       "sb_pct": 85.7,
       "sprint_speed": 28.6,
       "frp": -2,
-      "oaa": -3
+      "oaa": -3,
+      "barrel_pct": 6.1
     },
     {
       "id": "oswaldo_cabrera",
@@ -17132,7 +17627,8 @@
       "xwoba": 0.27,
       "pull_pct": 53.3,
       "sb_pct": 100.0,
-      "sprint_speed": 27.1
+      "sprint_speed": 27.1,
+      "barrel_pct": 0.0
     },
     {
       "id": "otto_kemp",
@@ -17163,7 +17659,8 @@
       "hard_hit_pct": 13.3,
       "sweet_spot_pct": 33.3,
       "xwoba": 0.274,
-      "pull_pct": 26.7
+      "pull_pct": 26.7,
+      "barrel_pct": 0.0
     },
     {
       "id": "otto_lopez",
@@ -17201,7 +17698,8 @@
       "sb_pct": 87.2,
       "sprint_speed": 28.5,
       "frp": 11,
-      "oaa": 14
+      "oaa": 14,
+      "barrel_pct": 6.0
     },
     {
       "id": "owen_caissie",
@@ -17236,7 +17734,8 @@
       "sb_pct": 83.3,
       "sprint_speed": 28.3,
       "frp": -6,
-      "oaa": -7
+      "oaa": -7,
+      "barrel_pct": 14.2
     },
     {
       "id": "ozzie_albies",
@@ -17273,7 +17772,8 @@
       "sb_pct": 50.0,
       "sprint_speed": 27.1,
       "frp": 0,
-      "oaa": 0
+      "oaa": 0,
+      "barrel_pct": 3.8
     },
     {
       "id": "p_j_higgins",
@@ -17304,7 +17804,8 @@
       "hard_hit_pct": 13.6,
       "sweet_spot_pct": 45.5,
       "xwoba": 0.364,
-      "pull_pct": 40.9
+      "pull_pct": 40.9,
+      "barrel_pct": 0.0
     },
     {
       "id": "parker_meadows",
@@ -17337,7 +17838,8 @@
       "xwoba": 0.293,
       "pull_pct": 46.2,
       "sb_pct": 100.0,
-      "sprint_speed": 28.3
+      "sprint_speed": 28.3,
+      "barrel_pct": 3.8
     },
     {
       "id": "patrick_bailey",
@@ -17370,7 +17872,8 @@
       "xwoba": 0.385,
       "pull_pct": 53.1,
       "sb_pct": 100.0,
-      "sprint_speed": 25.3
+      "sprint_speed": 25.3,
+      "barrel_pct": 7.7
     },
     {
       "id": "patrick_wisdom",
@@ -17401,7 +17904,8 @@
       "hard_hit_pct": 42.3,
       "sweet_spot_pct": 26.9,
       "xwoba": 0.391,
-      "pull_pct": 38.5
+      "pull_pct": 38.5,
+      "barrel_pct": 19.2
     },
     {
       "id": "paul_goldschmidt",
@@ -17436,7 +17940,8 @@
       "sb_pct": 100.0,
       "sprint_speed": 25.5,
       "frp": 4,
-      "oaa": 5
+      "oaa": 5,
+      "barrel_pct": 9.9
     },
     {
       "id": "pavin_smith",
@@ -17469,7 +17974,8 @@
       "xwoba": 0.305,
       "pull_pct": 56.5,
       "sb_pct": 100.0,
-      "sprint_speed": 25.1
+      "sprint_speed": 25.1,
+      "barrel_pct": 4.7
     },
     {
       "id": "pedro_pagés",
@@ -17502,7 +18008,8 @@
       "xwoba": 0.336,
       "pull_pct": 52.9,
       "sb_pct": 100.0,
-      "sprint_speed": 25.5
+      "sprint_speed": 25.5,
+      "barrel_pct": 4.4
     },
     {
       "id": "pedro_ramírez",
@@ -17535,7 +18042,8 @@
       "xwoba": 0.312,
       "pull_pct": 60.5,
       "sb_pct": 90.0,
-      "sprint_speed": 28.3
+      "sprint_speed": 28.3,
+      "barrel_pct": 4.1
     },
     {
       "id": "pete_alonso",
@@ -17572,7 +18080,8 @@
       "sb_pct": 83.3,
       "sprint_speed": 24.9,
       "frp": 1,
-      "oaa": 1
+      "oaa": 1,
+      "barrel_pct": 15.3
     },
     {
       "id": "pete_crow_armstrong",
@@ -17610,7 +18119,8 @@
       "sb_pct": 85.4,
       "sprint_speed": 29.5,
       "frp": 23,
-      "oaa": 25
+      "oaa": 25,
+      "barrel_pct": 13.3
     },
     {
       "id": "petey_halpin",
@@ -17645,7 +18155,8 @@
       "sb_pct": 83.3,
       "sprint_speed": 28.5,
       "frp": -1,
-      "oaa": -1
+      "oaa": -1,
+      "barrel_pct": 5.4
     },
     {
       "id": "rafael_devers",
@@ -17681,7 +18192,8 @@
       "pull_pct": 54.0,
       "sprint_speed": 26.1,
       "frp": -2,
-      "oaa": -2
+      "oaa": -2,
+      "barrel_pct": 12.5
     },
     {
       "id": "rafael_flores",
@@ -17712,7 +18224,8 @@
       "hard_hit_pct": 45.6,
       "sweet_spot_pct": 37.9,
       "xwoba": 0.451,
-      "pull_pct": 61.2
+      "pull_pct": 61.2,
+      "barrel_pct": 14.6
     },
     {
       "id": "rafael_marchán",
@@ -17744,7 +18257,8 @@
       "sweet_spot_pct": 31.6,
       "xwoba": 0.215,
       "pull_pct": 64.5,
-      "sprint_speed": 26.2
+      "sprint_speed": 26.2,
+      "barrel_pct": 2.6
     },
     {
       "id": "ramón_laureano",
@@ -17779,7 +18293,8 @@
       "sb_pct": 77.8,
       "sprint_speed": 28.0,
       "frp": 1,
-      "oaa": 1
+      "oaa": 1,
+      "barrel_pct": 14.3
     },
     {
       "id": "ramón_urías",
@@ -17812,7 +18327,8 @@
       "xwoba": 0.304,
       "pull_pct": 52.2,
       "sb_pct": 0.0,
-      "sprint_speed": 26.8
+      "sprint_speed": 26.8,
+      "barrel_pct": 10.1
     },
     {
       "id": "randal_grichuk",
@@ -17844,7 +18360,8 @@
       "sweet_spot_pct": 39.8,
       "xwoba": 0.416,
       "pull_pct": 58.3,
-      "sprint_speed": 27.3
+      "sprint_speed": 27.3,
+      "barrel_pct": 11.2
     },
     {
       "id": "randy_arozarena",
@@ -17882,7 +18399,8 @@
       "sb_pct": 76.5,
       "sprint_speed": 27.1,
       "frp": -4,
-      "oaa": -5
+      "oaa": -5,
+      "barrel_pct": 8.1
     },
     {
       "id": "raynel_delgado",
@@ -17914,7 +18432,8 @@
       "sweet_spot_pct": 35.5,
       "xwoba": 0.284,
       "pull_pct": 64.5,
-      "sprint_speed": 27.2
+      "sprint_speed": 27.2,
+      "barrel_pct": 3.2
     },
     {
       "id": "rece_hinds",
@@ -17946,7 +18465,8 @@
       "sweet_spot_pct": 29.0,
       "xwoba": 0.274,
       "pull_pct": 45.5,
-      "sprint_speed": 28.8
+      "sprint_speed": 28.8,
+      "barrel_pct": 0.0
     },
     {
       "id": "reese_mcguire",
@@ -17977,7 +18497,8 @@
       "hard_hit_pct": 9.5,
       "sweet_spot_pct": 33.3,
       "xwoba": 0.257,
-      "pull_pct": 38.1
+      "pull_pct": 38.1,
+      "barrel_pct": 0.0
     },
     {
       "id": "rhys_hoskins",
@@ -18014,7 +18535,8 @@
       "sb_pct": 100.0,
       "sprint_speed": 24.8,
       "frp": -4,
-      "oaa": -6
+      "oaa": -6,
+      "barrel_pct": 12.6
     },
     {
       "id": "richie_palacios",
@@ -18051,7 +18573,8 @@
       "sb_pct": 70.8,
       "sprint_speed": 26.6,
       "frp": -6,
-      "oaa": -7
+      "oaa": -7,
+      "barrel_pct": 3.6
     },
     {
       "id": "rikuu_nishida",
@@ -18083,7 +18606,8 @@
       "sweet_spot_pct": 40.0,
       "xwoba": 0.294,
       "pull_pct": 36.0,
-      "sprint_speed": 28.0
+      "sprint_speed": 28.0,
+      "barrel_pct": 0.0
     },
     {
       "id": "riley_greene",
@@ -18121,7 +18645,8 @@
       "sb_pct": 75.0,
       "sprint_speed": 26.6,
       "frp": -4,
-      "oaa": -5
+      "oaa": -5,
+      "barrel_pct": 14.8
     },
     {
       "id": "rob_refsnyder",
@@ -18153,7 +18678,8 @@
       "sweet_spot_pct": 27.2,
       "xwoba": 0.316,
       "pull_pct": 58.0,
-      "sprint_speed": 27.0
+      "sprint_speed": 27.0,
+      "barrel_pct": 8.6
     },
     {
       "id": "rodolfo_durán",
@@ -18185,7 +18711,8 @@
       "sweet_spot_pct": 22.0,
       "xwoba": 0.303,
       "pull_pct": 55.9,
-      "sprint_speed": 27.5
+      "sprint_speed": 27.5,
+      "barrel_pct": 8.5
     },
     {
       "id": "roman_anthony",
@@ -18220,7 +18747,8 @@
       "xwoba": 0.424,
       "pull_pct": 56.8,
       "sb_pct": 100.0,
-      "sprint_speed": 27.6
+      "sprint_speed": 27.6,
+      "barrel_pct": 11.7
     },
     {
       "id": "romy_gonzalez",
@@ -18253,7 +18781,8 @@
       "xwoba": 0.36,
       "pull_pct": 31.1,
       "sb_pct": 50.0,
-      "sprint_speed": 26.9
+      "sprint_speed": 26.9,
+      "barrel_pct": 4.4
     },
     {
       "id": "ronald_acuña",
@@ -18288,7 +18817,8 @@
       "sweet_spot_pct": 35.7,
       "xwoba": 0.428,
       "pull_pct": 50.0,
-      "sb_pct": 72.4
+      "sb_pct": 72.4,
+      "barrel_pct": 13.0
     },
     {
       "id": "ronny_mauricio",
@@ -18320,7 +18850,8 @@
       "sweet_spot_pct": 30.8,
       "xwoba": 0.405,
       "pull_pct": 69.2,
-      "sprint_speed": 25.9
+      "sprint_speed": 25.9,
+      "barrel_pct": 15.4
     },
     {
       "id": "ronny_simon",
@@ -18353,7 +18884,8 @@
       "xwoba": 0.33,
       "pull_pct": 50.9,
       "sb_pct": 100.0,
-      "sprint_speed": 28.7
+      "sprint_speed": 28.7,
+      "barrel_pct": 3.8
     },
     {
       "id": "rowdy_tellez",
@@ -18384,7 +18916,8 @@
       "hard_hit_pct": 42.9,
       "sweet_spot_pct": 57.1,
       "xwoba": 0.696,
-      "pull_pct": 42.9
+      "pull_pct": 42.9,
+      "barrel_pct": 28.6
     },
     {
       "id": "royce_lewis",
@@ -18421,7 +18954,8 @@
       "sb_pct": 94.1,
       "sprint_speed": 27.7,
       "frp": -2,
-      "oaa": -3
+      "oaa": -3,
+      "barrel_pct": 10.7
     },
     {
       "id": "rudy_martin",
@@ -18454,7 +18988,8 @@
       "hard_hit_pct": 0.0,
       "sweet_spot_pct": 0.0,
       "xwoba": 0.092,
-      "pull_pct": 0.0
+      "pull_pct": 0.0,
+      "barrel_pct": 0.0
     },
     {
       "id": "ryan_bliss",
@@ -18485,7 +19020,8 @@
       "hard_hit_pct": 66.7,
       "sweet_spot_pct": 50.0,
       "xwoba": 0.333,
-      "pull_pct": 33.3
+      "pull_pct": 33.3,
+      "barrel_pct": 0.0
     },
     {
       "id": "ryan_jeffers",
@@ -18520,7 +19056,8 @@
       "xwoba": 0.368,
       "pull_pct": 56.7,
       "sb_pct": 100.0,
-      "sprint_speed": 26.3
+      "sprint_speed": 26.3,
+      "barrel_pct": 10.2
     },
     {
       "id": "ryan_kreidler",
@@ -18553,7 +19090,8 @@
       "xwoba": 0.343,
       "pull_pct": 59.6,
       "sb_pct": 50.0,
-      "sprint_speed": 27.8
+      "sprint_speed": 27.8,
+      "barrel_pct": 8.2
     },
     {
       "id": "ryan_mcmahon",
@@ -18588,7 +19126,8 @@
       "sb_pct": 60.0,
       "sprint_speed": 25.9,
       "frp": 0,
-      "oaa": 0
+      "oaa": 0,
+      "barrel_pct": 9.0
     },
     {
       "id": "ryan_mountcastle",
@@ -18621,7 +19160,8 @@
       "hard_hit_pct": 41.7,
       "sweet_spot_pct": 33.3,
       "xwoba": 0.318,
-      "pull_pct": 41.7
+      "pull_pct": 41.7,
+      "barrel_pct": 0.0
     },
     {
       "id": "ryan_o_hearn",
@@ -18656,7 +19196,8 @@
       "sb_pct": 100.0,
       "sprint_speed": 26.7,
       "frp": 1,
-      "oaa": 1
+      "oaa": 1,
+      "barrel_pct": 6.8
     },
     {
       "id": "ryan_ritter",
@@ -18687,7 +19228,8 @@
       "hard_hit_pct": 33.3,
       "sweet_spot_pct": 33.3,
       "xwoba": 0.318,
-      "pull_pct": 66.7
+      "pull_pct": 66.7,
+      "barrel_pct": 0.0
     },
     {
       "id": "ryan_vilade",
@@ -18720,7 +19262,8 @@
       "xwoba": 0.386,
       "pull_pct": 55.7,
       "sb_pct": 75.0,
-      "sprint_speed": 28.5
+      "sprint_speed": 28.5,
+      "barrel_pct": 7.1
     },
     {
       "id": "ryan_waldschmidt",
@@ -18755,7 +19298,8 @@
       "sb_pct": 77.8,
       "sprint_speed": 29.1,
       "frp": 1,
-      "oaa": 1
+      "oaa": 1,
+      "barrel_pct": 6.5
     },
     {
       "id": "ryan_ward",
@@ -18787,7 +19331,8 @@
       "sweet_spot_pct": 40.5,
       "xwoba": 0.411,
       "pull_pct": 68.4,
-      "sprint_speed": 26.7
+      "sprint_speed": 26.7,
+      "barrel_pct": 10.8
     },
     {
       "id": "sal_frelick",
@@ -18824,7 +19369,8 @@
       "sb_pct": 70.0,
       "sprint_speed": 28.7,
       "frp": 1,
-      "oaa": 1
+      "oaa": 1,
+      "barrel_pct": 2.3
     },
     {
       "id": "sal_stewart",
@@ -18862,7 +19408,8 @@
       "sb_pct": 65.2,
       "sprint_speed": 26.6,
       "frp": -1,
-      "oaa": -2
+      "oaa": -2,
+      "barrel_pct": 12.0
     },
     {
       "id": "salvador_pérez",
@@ -18896,7 +19443,8 @@
       "sweet_spot_pct": 37.0,
       "xwoba": 0.367,
       "pull_pct": 54.7,
-      "sb_pct": 100.0
+      "sb_pct": 100.0,
+      "barrel_pct": 10.7
     },
     {
       "id": "sam_antonacci",
@@ -18934,7 +19482,8 @@
       "sb_pct": 71.4,
       "sprint_speed": 28.2,
       "frp": -6,
-      "oaa": -7
+      "oaa": -7,
+      "barrel_pct": 5.0
     },
     {
       "id": "sam_haggerty",
@@ -18967,7 +19516,8 @@
       "xwoba": 0.23,
       "pull_pct": 50.0,
       "sb_pct": 100.0,
-      "sprint_speed": 28.2
+      "sprint_speed": 28.2,
+      "barrel_pct": 0.0
     },
     {
       "id": "sam_huff",
@@ -18998,7 +19548,8 @@
       "hard_hit_pct": 57.1,
       "sweet_spot_pct": 28.6,
       "xwoba": 0.283,
-      "pull_pct": 92.9
+      "pull_pct": 92.9,
+      "barrel_pct": 14.3
     },
     {
       "id": "samad_taylor",
@@ -19031,7 +19582,8 @@
       "xwoba": 0.37,
       "pull_pct": 53.2,
       "sb_pct": 81.2,
-      "sprint_speed": 29.2
+      "sprint_speed": 29.2,
+      "barrel_pct": 3.6
     },
     {
       "id": "samuel_basallo",
@@ -19063,7 +19615,8 @@
       "sweet_spot_pct": 32.0,
       "xwoba": 0.4,
       "pull_pct": 61.5,
-      "sprint_speed": 24.7
+      "sprint_speed": 24.7,
+      "barrel_pct": 12.1
     },
     {
       "id": "sandy_león",
@@ -19095,7 +19648,8 @@
       "sweet_spot_pct": 23.1,
       "xwoba": 0.224,
       "pull_pct": 76.9,
-      "sprint_speed": 22.1
+      "sprint_speed": 22.1,
+      "barrel_pct": 0.0
     },
     {
       "id": "santiago_espinal",
@@ -19129,7 +19683,8 @@
       "sweet_spot_pct": 47.1,
       "xwoba": 0.329,
       "pull_pct": 45.1,
-      "sprint_speed": 26.4
+      "sprint_speed": 26.4,
+      "barrel_pct": 2.0
     },
     {
       "id": "scott_bandura",
@@ -19161,7 +19716,8 @@
       "sweet_spot_pct": 50.0,
       "xwoba": 0.281,
       "pull_pct": 91.7,
-      "sb_pct": 50.0
+      "sb_pct": 50.0,
+      "barrel_pct": 0.0
     },
     {
       "id": "scott_kingery",
@@ -19195,7 +19751,8 @@
       "sweet_spot_pct": 0.0,
       "xwoba": 0.156,
       "pull_pct": 50.0,
-      "sb_pct": 100.0
+      "sb_pct": 100.0,
+      "barrel_pct": 0.0
     },
     {
       "id": "sean_keys",
@@ -19227,7 +19784,8 @@
       "sweet_spot_pct": 42.5,
       "xwoba": 0.367,
       "pull_pct": 62.5,
-      "sprint_speed": 27.0
+      "sprint_speed": 27.0,
+      "barrel_pct": 10.0
     },
     {
       "id": "sean_murphy",
@@ -19259,7 +19817,8 @@
       "sweet_spot_pct": 27.4,
       "xwoba": 0.347,
       "pull_pct": 56.2,
-      "sprint_speed": 25.6
+      "sprint_speed": 25.6,
+      "barrel_pct": 8.2
     },
     {
       "id": "sebastián_rivero",
@@ -19291,7 +19850,8 @@
       "sweet_spot_pct": 28.6,
       "xwoba": 0.314,
       "pull_pct": 45.2,
-      "sprint_speed": 25.5
+      "sprint_speed": 25.5,
+      "barrel_pct": 0.0
     },
     {
       "id": "seiya_suzuki",
@@ -19329,7 +19889,8 @@
       "sb_pct": 100.0,
       "sprint_speed": 27.9,
       "frp": 4,
-      "oaa": 5
+      "oaa": 5,
+      "barrel_pct": 10.7
     },
     {
       "id": "shawn_ross",
@@ -19360,7 +19921,8 @@
       "hard_hit_pct": 33.3,
       "sweet_spot_pct": 33.3,
       "xwoba": 0.713,
-      "pull_pct": 66.7
+      "pull_pct": 66.7,
+      "barrel_pct": 33.3
     },
     {
       "id": "shay_whitcomb",
@@ -19393,7 +19955,8 @@
       "xwoba": 0.358,
       "pull_pct": 49.4,
       "sb_pct": 66.7,
-      "sprint_speed": 27.3
+      "sprint_speed": 27.3,
+      "barrel_pct": 10.8
     },
     {
       "id": "shea_langeliers",
@@ -19428,7 +19991,8 @@
       "xwoba": 0.429,
       "pull_pct": 55.6,
       "sb_pct": 75.0,
-      "sprint_speed": 28.4
+      "sprint_speed": 28.4,
+      "barrel_pct": 13.3
     },
     {
       "id": "shohei_ohtani",
@@ -19464,7 +20028,8 @@
       "xwoba": 0.5,
       "pull_pct": 61.4,
       "sb_pct": 78.6,
-      "sprint_speed": 27.7
+      "sprint_speed": 27.7,
+      "barrel_pct": 16.4
     },
     {
       "id": "spencer_horwitz",
@@ -19501,7 +20066,8 @@
       "sb_pct": 100.0,
       "sprint_speed": 24.7,
       "frp": -3,
-      "oaa": -5
+      "oaa": -5,
+      "barrel_pct": 5.7
     },
     {
       "id": "spencer_jones",
@@ -19534,7 +20100,8 @@
       "xwoba": 0.487,
       "pull_pct": 51.3,
       "sb_pct": 76.9,
-      "sprint_speed": 28.9
+      "sprint_speed": 28.9,
+      "barrel_pct": 15.4
     },
     {
       "id": "spencer_steer",
@@ -19567,7 +20134,8 @@
       "xwoba": 0.402,
       "pull_pct": 58.6,
       "sb_pct": 100.0,
-      "sprint_speed": 28.5
+      "sprint_speed": 28.5,
+      "barrel_pct": 12.0
     },
     {
       "id": "spencer_torkelson",
@@ -19604,7 +20172,8 @@
       "sb_pct": 50.0,
       "sprint_speed": 26.5,
       "frp": -9,
-      "oaa": -12
+      "oaa": -12,
+      "barrel_pct": 12.2
     },
     {
       "id": "starling_marte",
@@ -19637,7 +20206,8 @@
       "xwoba": 0.348,
       "pull_pct": 44.2,
       "sb_pct": 50.0,
-      "sprint_speed": 25.6
+      "sprint_speed": 25.6,
+      "barrel_pct": 9.6
     },
     {
       "id": "sterlin_thompson",
@@ -19669,7 +20239,8 @@
       "sweet_spot_pct": 31.2,
       "xwoba": 0.35,
       "pull_pct": 52.1,
-      "sprint_speed": 27.6
+      "sprint_speed": 27.6,
+      "barrel_pct": 6.2
     },
     {
       "id": "steven_kwan",
@@ -19707,7 +20278,8 @@
       "sb_pct": 76.9,
       "sprint_speed": 27.4,
       "frp": 6,
-      "oaa": 8
+      "oaa": 8,
+      "barrel_pct": 0.4
     },
     {
       "id": "steward_berroa",
@@ -19738,7 +20310,8 @@
       "hard_hit_pct": 0.0,
       "sweet_spot_pct": 66.7,
       "xwoba": 0.493,
-      "pull_pct": 66.7
+      "pull_pct": 66.7,
+      "barrel_pct": 0.0
     },
     {
       "id": "stuart_fairchild",
@@ -19772,7 +20345,8 @@
       "sweet_spot_pct": 40.0,
       "xwoba": 0.389,
       "pull_pct": 40.0,
-      "sb_pct": 100.0
+      "sb_pct": 100.0,
+      "barrel_pct": 0.0
     },
     {
       "id": "sung_mun_song",
@@ -19806,7 +20380,8 @@
       "sweet_spot_pct": 26.9,
       "xwoba": 0.252,
       "pull_pct": 51.9,
-      "sb_pct": 76.5
+      "sb_pct": 76.5,
+      "barrel_pct": 3.8
     },
     {
       "id": "tanner_murray",
@@ -19838,7 +20413,8 @@
       "sweet_spot_pct": 26.1,
       "xwoba": 0.323,
       "pull_pct": 52.2,
-      "sprint_speed": 26.9
+      "sprint_speed": 26.9,
+      "barrel_pct": 8.7
     },
     {
       "id": "taylor_trammell",
@@ -19873,7 +20449,8 @@
       "sb_pct": 57.1,
       "sprint_speed": 27.4,
       "frp": 2,
-      "oaa": 3
+      "oaa": 3,
+      "barrel_pct": 12.3
     },
     {
       "id": "taylor_walls",
@@ -19910,7 +20487,8 @@
       "sb_pct": 87.5,
       "sprint_speed": 27.9,
       "frp": -2,
-      "oaa": -3
+      "oaa": -3,
+      "barrel_pct": 2.2
     },
     {
       "id": "taylor_ward",
@@ -19947,7 +20525,8 @@
       "sb_pct": 50.0,
       "sprint_speed": 27.5,
       "frp": 0,
-      "oaa": -1
+      "oaa": -1,
+      "barrel_pct": 5.1
     },
     {
       "id": "teoscar_hernández",
@@ -19982,7 +20561,8 @@
       "sb_pct": 83.3,
       "sprint_speed": 28.3,
       "frp": -5,
-      "oaa": -6
+      "oaa": -6,
+      "barrel_pct": 10.7
     },
     {
       "id": "thomas_saggese",
@@ -20015,7 +20595,8 @@
       "xwoba": 0.389,
       "pull_pct": 42.2,
       "sb_pct": 66.7,
-      "sprint_speed": 28.2
+      "sprint_speed": 28.2,
+      "barrel_pct": 9.6
     },
     {
       "id": "tim_tawa",
@@ -20050,7 +20631,8 @@
       "sb_pct": 66.7,
       "sprint_speed": 27.6,
       "frp": 0,
-      "oaa": 1
+      "oaa": 1,
+      "barrel_pct": 10.5
     },
     {
       "id": "tj_friedl",
@@ -20085,7 +20667,8 @@
       "sb_pct": 83.3,
       "sprint_speed": 26.7,
       "frp": 4,
-      "oaa": 5
+      "oaa": 5,
+      "barrel_pct": 2.9
     },
     {
       "id": "tj_rumfield",
@@ -20121,7 +20704,8 @@
       "pull_pct": 55.6,
       "sprint_speed": 24.9,
       "frp": 2,
-      "oaa": 2
+      "oaa": 2,
+      "barrel_pct": 5.0
     },
     {
       "id": "tommy_edman",
@@ -20156,7 +20740,8 @@
       "sb_pct": 70.0,
       "sprint_speed": 28.0,
       "frp": 5,
-      "oaa": 7
+      "oaa": 7,
+      "barrel_pct": 5.3
     },
     {
       "id": "tommy_pham",
@@ -20189,7 +20774,8 @@
       "hard_hit_pct": 52.6,
       "sweet_spot_pct": 26.3,
       "xwoba": 0.4,
-      "pull_pct": 68.4
+      "pull_pct": 68.4,
+      "barrel_pct": 5.3
     },
     {
       "id": "tommy_troy",
@@ -20222,7 +20808,8 @@
       "xwoba": 0.357,
       "pull_pct": 47.9,
       "sb_pct": 100.0,
-      "sprint_speed": 30.1
+      "sprint_speed": 30.1,
+      "barrel_pct": 9.4
     },
     {
       "id": "tommy_white",
@@ -20255,7 +20842,8 @@
       "xwoba": 0.344,
       "pull_pct": 47.7,
       "sb_pct": 0.0,
-      "sprint_speed": 26.7
+      "sprint_speed": 26.7,
+      "barrel_pct": 7.1
     },
     {
       "id": "travis_bazzana",
@@ -20292,7 +20880,8 @@
       "sb_pct": 76.0,
       "sprint_speed": 28.3,
       "frp": 0,
-      "oaa": -1
+      "oaa": -1,
+      "barrel_pct": 4.9
     },
     {
       "id": "travis_d_arnaud",
@@ -20324,7 +20913,8 @@
       "sweet_spot_pct": 32.7,
       "xwoba": 0.27,
       "pull_pct": 48.1,
-      "sprint_speed": 24.9
+      "sprint_speed": 24.9,
+      "barrel_pct": 9.6
     },
     {
       "id": "trea_turner",
@@ -20361,7 +20951,8 @@
       "sb_pct": 84.0,
       "sprint_speed": 29.9,
       "frp": -6,
-      "oaa": -8
+      "oaa": -8,
+      "barrel_pct": 6.0
     },
     {
       "id": "trei_cruz",
@@ -20392,7 +20983,8 @@
       "hard_hit_pct": 50.0,
       "sweet_spot_pct": 0.0,
       "xwoba": 0.242,
-      "pull_pct": 50.0
+      "pull_pct": 50.0,
+      "barrel_pct": 0.0
     },
     {
       "id": "trent_grisham",
@@ -20429,7 +21021,8 @@
       "sb_pct": 75.0,
       "sprint_speed": 26.8,
       "frp": -5,
-      "oaa": -6
+      "oaa": -6,
+      "barrel_pct": 9.6
     },
     {
       "id": "trevor_larnach",
@@ -20464,7 +21057,8 @@
       "sb_pct": 50.0,
       "sprint_speed": 26.7,
       "frp": -4,
-      "oaa": -5
+      "oaa": -5,
+      "barrel_pct": 7.5
     },
     {
       "id": "trevor_story",
@@ -20499,7 +21093,8 @@
       "sb_pct": 100.0,
       "sprint_speed": 27.8,
       "frp": 0,
-      "oaa": -1
+      "oaa": -1,
+      "barrel_pct": 5.4
     },
     {
       "id": "trey_mancini",
@@ -20530,7 +21125,8 @@
       "hard_hit_pct": 45.5,
       "sweet_spot_pct": 9.1,
       "xwoba": 0.359,
-      "pull_pct": 63.6
+      "pull_pct": 63.6,
+      "barrel_pct": 18.2
     },
     {
       "id": "tristan_gray",
@@ -20563,7 +21159,8 @@
       "xwoba": 0.358,
       "pull_pct": 57.3,
       "sb_pct": 100.0,
-      "sprint_speed": 26.2
+      "sprint_speed": 26.2,
+      "barrel_pct": 6.0
     },
     {
       "id": "tristan_peters",
@@ -20598,7 +21195,8 @@
       "sb_pct": 80.0,
       "sprint_speed": 28.6,
       "frp": 8,
-      "oaa": 9
+      "oaa": 9,
+      "barrel_pct": 5.4
     },
     {
       "id": "troy_johnston",
@@ -20633,7 +21231,8 @@
       "sb_pct": 44.4,
       "sprint_speed": 26.2,
       "frp": -3,
-      "oaa": -3
+      "oaa": -3,
+      "barrel_pct": 2.2
     },
     {
       "id": "tsung_che_cheng",
@@ -20666,7 +21265,8 @@
       "xwoba": 0.403,
       "pull_pct": 57.7,
       "sb_pct": 0.0,
-      "sprint_speed": 29.0
+      "sprint_speed": 29.0,
+      "barrel_pct": 7.7
     },
     {
       "id": "turner_hill",
@@ -20699,7 +21299,8 @@
       "xwoba": 0.326,
       "pull_pct": 53.4,
       "sb_pct": 66.7,
-      "sprint_speed": 28.4
+      "sprint_speed": 28.4,
+      "barrel_pct": 4.5
     },
     {
       "id": "ty_france",
@@ -20736,7 +21337,8 @@
       "sb_pct": 50.0,
       "sprint_speed": 24.7,
       "frp": 5,
-      "oaa": 7
+      "oaa": 7,
+      "barrel_pct": 9.1
     },
     {
       "id": "tyler_black",
@@ -20768,7 +21370,8 @@
       "sweet_spot_pct": 25.0,
       "xwoba": 0.233,
       "pull_pct": 50.0,
-      "sprint_speed": 28.0
+      "sprint_speed": 28.0,
+      "barrel_pct": 0.0
     },
     {
       "id": "tyler_callihan",
@@ -20801,7 +21404,8 @@
       "xwoba": 0.339,
       "pull_pct": 55.9,
       "sb_pct": 100.0,
-      "sprint_speed": 28.0
+      "sprint_speed": 28.0,
+      "barrel_pct": 6.8
     },
     {
       "id": "tyler_freeman",
@@ -20838,7 +21442,8 @@
       "sb_pct": 60.0,
       "sprint_speed": 27.7,
       "frp": -6,
-      "oaa": -6
+      "oaa": -6,
+      "barrel_pct": 1.3
     },
     {
       "id": "tyler_heineman",
@@ -20873,7 +21478,8 @@
       "xwoba": 0.248,
       "pull_pct": 62.9,
       "sb_pct": 100.0,
-      "sprint_speed": 26.0
+      "sprint_speed": 26.0,
+      "barrel_pct": 0.6
     },
     {
       "id": "tyler_locklear",
@@ -20906,7 +21512,8 @@
       "xwoba": 0.376,
       "pull_pct": 53.6,
       "sb_pct": 100.0,
-      "sprint_speed": 26.3
+      "sprint_speed": 26.3,
+      "barrel_pct": 14.3
     },
     {
       "id": "tyler_o_neill",
@@ -20941,7 +21548,8 @@
       "sb_pct": 100.0,
       "sprint_speed": 28.0,
       "frp": -2,
-      "oaa": -2
+      "oaa": -2,
+      "barrel_pct": 8.8
     },
     {
       "id": "tyler_soderstrom",
@@ -20976,7 +21584,8 @@
       "sb_pct": 66.7,
       "sprint_speed": 27.1,
       "frp": -7,
-      "oaa": -8
+      "oaa": -8,
+      "barrel_pct": 9.5
     },
     {
       "id": "tyler_stephenson",
@@ -21009,7 +21618,8 @@
       "xwoba": 0.403,
       "pull_pct": 49.3,
       "sb_pct": 0.0,
-      "sprint_speed": 27.0
+      "sprint_speed": 27.0,
+      "barrel_pct": 12.4
     },
     {
       "id": "tyler_tolbert",
@@ -21044,7 +21654,8 @@
       "xwoba": 0.322,
       "pull_pct": 55.8,
       "sb_pct": 84.6,
-      "sprint_speed": 29.3
+      "sprint_speed": 29.3,
+      "barrel_pct": 2.9
     },
     {
       "id": "tyrone_taylor",
@@ -21077,7 +21688,8 @@
       "xwoba": 0.344,
       "pull_pct": 66.8,
       "sb_pct": 60.0,
-      "sprint_speed": 29.2
+      "sprint_speed": 29.2,
+      "barrel_pct": 8.7
     },
     {
       "id": "vaughn_grissom",
@@ -21112,7 +21724,8 @@
       "sb_pct": 100.0,
       "sprint_speed": 26.9,
       "frp": -6,
-      "oaa": -8
+      "oaa": -8,
+      "barrel_pct": 6.7
     },
     {
       "id": "victor_bericoto",
@@ -21145,7 +21758,8 @@
       "xwoba": 0.398,
       "pull_pct": 43.8,
       "sb_pct": 33.3,
-      "sprint_speed": 27.1
+      "sprint_speed": 27.1,
+      "barrel_pct": 13.8
     },
     {
       "id": "victor_mesa",
@@ -21177,7 +21791,8 @@
       "sweet_spot_pct": 33.0,
       "xwoba": 0.376,
       "pull_pct": 53.0,
-      "sb_pct": 69.2
+      "sb_pct": 69.2,
+      "barrel_pct": 10.8
     },
     {
       "id": "victor_scott",
@@ -21209,7 +21824,8 @@
       "sweet_spot_pct": 32.0,
       "xwoba": 0.311,
       "pull_pct": 58.0,
-      "sb_pct": 70.6
+      "sb_pct": 70.6,
+      "barrel_pct": 1.6
     },
     {
       "id": "vidal_bruján",
@@ -21243,7 +21859,8 @@
       "sweet_spot_pct": 9.1,
       "xwoba": 0.186,
       "pull_pct": 45.5,
-      "sb_pct": 0.0
+      "sb_pct": 0.0,
+      "barrel_pct": 0.0
     },
     {
       "id": "vimael_machín",
@@ -21274,7 +21891,8 @@
       "hard_hit_pct": 50.0,
       "sweet_spot_pct": 50.0,
       "xwoba": 0.625,
-      "pull_pct": 75.0
+      "pull_pct": 75.0,
+      "barrel_pct": 0.0
     },
     {
       "id": "vinnie_pasquantino",
@@ -21309,7 +21927,8 @@
       "sb_pct": 100.0,
       "sprint_speed": 25.8,
       "frp": 1,
-      "oaa": 1
+      "oaa": 1,
+      "barrel_pct": 9.5
     },
     {
       "id": "vladimir_guerrero",
@@ -21343,7 +21962,8 @@
       "sweet_spot_pct": 29.3,
       "xwoba": 0.344,
       "pull_pct": 48.6,
-      "sb_pct": 63.6
+      "sb_pct": 63.6,
+      "barrel_pct": 6.9
     },
     {
       "id": "víctor_caratini",
@@ -21374,7 +21994,8 @@
       "hard_hit_pct": 38.0,
       "sweet_spot_pct": 38.0,
       "xwoba": 0.328,
-      "pull_pct": 51.4
+      "pull_pct": 51.4,
+      "barrel_pct": 6.3
     },
     {
       "id": "víctor_robles",
@@ -21408,7 +22029,8 @@
       "sweet_spot_pct": 33.0,
       "xwoba": 0.29,
       "pull_pct": 60.0,
-      "sb_pct": 83.3
+      "sb_pct": 83.3,
+      "barrel_pct": 1.7
     },
     {
       "id": "wade_meckler",
@@ -21443,7 +22065,8 @@
       "sb_pct": 100.0,
       "sprint_speed": 28.8,
       "frp": 0,
-      "oaa": -1
+      "oaa": -1,
+      "barrel_pct": 2.9
     },
     {
       "id": "walker_jenkins",
@@ -21476,7 +22099,8 @@
       "xwoba": 0.348,
       "pull_pct": 54.5,
       "sb_pct": 50.0,
-      "sprint_speed": 27.7
+      "sprint_speed": 27.7,
+      "barrel_pct": 7.6
     },
     {
       "id": "wenceel_pérez",
@@ -21509,7 +22133,8 @@
       "xwoba": 0.286,
       "pull_pct": 58.3,
       "sb_pct": 75.0,
-      "sprint_speed": 28.2
+      "sprint_speed": 28.2,
+      "barrel_pct": 7.6
     },
     {
       "id": "weston_wilson",
@@ -21544,7 +22169,8 @@
       "sb_pct": 87.5,
       "sprint_speed": 27.8,
       "frp": -6,
-      "oaa": -7
+      "oaa": -7,
+      "barrel_pct": 3.8
     },
     {
       "id": "will_banfield",
@@ -21575,7 +22201,8 @@
       "hard_hit_pct": 14.3,
       "sweet_spot_pct": 21.4,
       "xwoba": 0.227,
-      "pull_pct": 42.9
+      "pull_pct": 42.9,
+      "barrel_pct": 0.0
     },
     {
       "id": "will_benson",
@@ -21610,7 +22237,8 @@
       "xwoba": 0.39,
       "pull_pct": 58.6,
       "sb_pct": 50.0,
-      "sprint_speed": 28.8
+      "sprint_speed": 28.8,
+      "barrel_pct": 12.7
     },
     {
       "id": "will_brennan",
@@ -21643,7 +22271,8 @@
       "hard_hit_pct": 26.3,
       "sweet_spot_pct": 21.1,
       "xwoba": 0.206,
-      "pull_pct": 35.0
+      "pull_pct": 35.0,
+      "barrel_pct": 0.0
     },
     {
       "id": "will_smith",
@@ -21677,7 +22306,8 @@
       "sweet_spot_pct": 45.4,
       "xwoba": 0.419,
       "pull_pct": 42.8,
-      "sprint_speed": 27.1
+      "sprint_speed": 27.1,
+      "barrel_pct": 12.4
     },
     {
       "id": "will_wagner",
@@ -21711,7 +22341,8 @@
       "sweet_spot_pct": 29.6,
       "xwoba": 0.291,
       "pull_pct": 35.7,
-      "sprint_speed": 26.1
+      "sprint_speed": 26.1,
+      "barrel_pct": 0.0
     },
     {
       "id": "will_wilson",
@@ -21744,7 +22375,8 @@
       "hard_hit_pct": 25.0,
       "sweet_spot_pct": 50.0,
       "xwoba": 0.502,
-      "pull_pct": 75.0
+      "pull_pct": 75.0,
+      "barrel_pct": 25.0
     },
     {
       "id": "willi_castro",
@@ -21779,7 +22411,8 @@
       "sb_pct": 62.5,
       "sprint_speed": 28.1,
       "frp": -3,
-      "oaa": -5
+      "oaa": -5,
+      "barrel_pct": 8.0
     },
     {
       "id": "william_contreras",
@@ -21814,7 +22447,8 @@
       "xwoba": 0.355,
       "pull_pct": 49.7,
       "sb_pct": 33.3,
-      "sprint_speed": 26.0
+      "sprint_speed": 26.0,
+      "barrel_pct": 8.5
     },
     {
       "id": "willson_contreras",
@@ -21851,7 +22485,8 @@
       "sb_pct": 50.0,
       "sprint_speed": 27.3,
       "frp": 1,
-      "oaa": 1
+      "oaa": 1,
+      "barrel_pct": 13.3
     },
     {
       "id": "willy_adames",
@@ -21888,7 +22523,8 @@
       "sb_pct": 71.4,
       "sprint_speed": 27.8,
       "frp": -13,
-      "oaa": -17
+      "oaa": -17,
+      "barrel_pct": 8.9
     },
     {
       "id": "wilyer_abreu",
@@ -21925,7 +22561,8 @@
       "sb_pct": 66.7,
       "sprint_speed": 28.0,
       "frp": 2,
-      "oaa": 2
+      "oaa": 2,
+      "barrel_pct": 12.5
     },
     {
       "id": "wyatt_langford",
@@ -21962,7 +22599,8 @@
       "sb_pct": 78.9,
       "sprint_speed": 28.2,
       "frp": 5,
-      "oaa": 5
+      "oaa": 5,
+      "barrel_pct": 7.9
     },
     {
       "id": "xander_bogaerts",
@@ -22000,7 +22638,8 @@
       "sb_pct": 95.7,
       "sprint_speed": 27.1,
       "frp": 2,
-      "oaa": 2
+      "oaa": 2,
+      "barrel_pct": 5.5
     },
     {
       "id": "xavier_edwards",
@@ -22038,7 +22677,8 @@
       "sb_pct": 80.8,
       "sprint_speed": 28.3,
       "frp": -2,
-      "oaa": -2
+      "oaa": -2,
+      "barrel_pct": 3.2
     },
     {
       "id": "yainer_diaz",
@@ -22071,7 +22711,8 @@
       "xwoba": 0.354,
       "pull_pct": 53.6,
       "sb_pct": 0.0,
-      "sprint_speed": 26.0
+      "sprint_speed": 26.0,
+      "barrel_pct": 6.9
     },
     {
       "id": "yandy_díaz",
@@ -22107,7 +22748,8 @@
       "xwoba": 0.371,
       "pull_pct": 37.9,
       "sb_pct": 75.0,
-      "sprint_speed": 26.0
+      "sprint_speed": 26.0,
+      "barrel_pct": 7.1
     },
     {
       "id": "yohandy_morales",
@@ -22140,7 +22782,8 @@
       "xwoba": 0.464,
       "pull_pct": 53.1,
       "sb_pct": 100.0,
-      "sprint_speed": 28.7
+      "sprint_speed": 28.7,
+      "barrel_pct": 15.6
     },
     {
       "id": "yohel_pozo",
@@ -22175,7 +22818,8 @@
       "xwoba": 0.287,
       "pull_pct": 44.2,
       "sb_pct": 100.0,
-      "sprint_speed": 24.5
+      "sprint_speed": 24.5,
+      "barrel_pct": 1.9
     },
     {
       "id": "yohendrick_pinango",
@@ -22206,7 +22850,8 @@
       "hard_hit_pct": 45.6,
       "sweet_spot_pct": 35.2,
       "xwoba": 0.382,
-      "pull_pct": 44.8
+      "pull_pct": 44.8,
+      "barrel_pct": 8.0
     },
     {
       "id": "yordan_álvarez",
@@ -22241,7 +22886,8 @@
       "sweet_spot_pct": 41.6,
       "xwoba": 0.508,
       "pull_pct": 54.8,
-      "sb_pct": 100.0
+      "sb_pct": 100.0,
+      "barrel_pct": 15.8
     },
     {
       "id": "yoán_moncada",
@@ -22276,7 +22922,8 @@
       "xwoba": 0.33,
       "pull_pct": 60.6,
       "sb_pct": 100.0,
-      "sprint_speed": 26.4
+      "sprint_speed": 26.4,
+      "barrel_pct": 7.7
     },
     {
       "id": "zac_veen",
@@ -22309,7 +22956,8 @@
       "xwoba": 0.409,
       "pull_pct": 59.0,
       "sb_pct": 100.0,
-      "sprint_speed": 28.4
+      "sprint_speed": 28.4,
+      "barrel_pct": 7.5
     },
     {
       "id": "zach_cole",
@@ -22341,7 +22989,8 @@
       "sweet_spot_pct": 33.3,
       "xwoba": 0.462,
       "pull_pct": 70.0,
-      "sprint_speed": 28.0
+      "sprint_speed": 28.0,
+      "barrel_pct": 16.7
     },
     {
       "id": "zach_dezenzo",
@@ -22374,7 +23023,8 @@
       "xwoba": 0.358,
       "pull_pct": 52.3,
       "sb_pct": 100.0,
-      "sprint_speed": 27.9
+      "sprint_speed": 27.9,
+      "barrel_pct": 9.1
     },
     {
       "id": "zach_mckinstry",
@@ -22409,7 +23059,8 @@
       "sb_pct": 37.5,
       "sprint_speed": 27.9,
       "frp": 2,
-      "oaa": 2
+      "oaa": 2,
+      "barrel_pct": 2.0
     },
     {
       "id": "zach_neto",
@@ -22447,7 +23098,8 @@
       "sb_pct": 66.7,
       "sprint_speed": 27.9,
       "frp": -5,
-      "oaa": -7
+      "oaa": -7,
+      "barrel_pct": 11.9
     },
     {
       "id": "zack_gelof",
@@ -22485,7 +23137,8 @@
       "sb_pct": 84.2,
       "sprint_speed": 28.8,
       "frp": 0,
-      "oaa": 1
+      "oaa": 1,
+      "barrel_pct": 10.8
     },
     {
       "id": "zack_short",
@@ -22519,7 +23172,8 @@
       "sweet_spot_pct": 32.4,
       "xwoba": 0.282,
       "pull_pct": 58.8,
-      "sprint_speed": 27.2
+      "sprint_speed": 27.2,
+      "barrel_pct": 5.9
     }
   ]
 }

@@ -12,6 +12,9 @@
   .app{ display:flex; flex-direction:column; height:100vh; }
   header{ padding:20px 24px 14px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; flex-shrink:0; }
   header h1{ font-size:17px; margin:0; font-weight:700; color:var(--text-bright); letter-spacing:0.01em; }
+  .xnav{ display:flex; gap:6px; align-items:center; }
+  .xnav a{ font-size:11px; font-weight:700; color:var(--text-dim); text-decoration:none; border:1px solid var(--panel-alt); border-radius:6px; padding:4px 8px; white-space:nowrap; }
+
   .league-toggle{ display:flex; gap:6px; background:var(--panel); border-radius:8px; padding:3px; }
   .league-toggle button{ border:none; background:transparent; color:var(--text-dim); font-size:12px; font-weight:700; padding:6px 14px; border-radius:6px; cursor:pointer; }
   .league-toggle button.active{ background:var(--panel-alt); color:var(--text-bright); }
@@ -200,6 +203,7 @@
   .pmix-table.pmix-cmp tbody tr.cnt-pick{ cursor:pointer; }
   .pmix-table.pmix-cmp tr.cnt-sel > td.cnt-name{ box-shadow:inset 3px 0 0 var(--blue) !important; }
   .ss-name-cell{ white-space:normal !important; min-width:120px; font-size:11px; line-height:1.35; text-align:left; }
+  .pv-axis-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
   /* 年度ごとの色（年度セル・チップ・ラベルの識別用） */
   [data-yr="2026"], .yr-dot[data-yrc="2026"]{ --yc:#60A5FA; }
   [data-yr="2025"], .yr-dot[data-yrc="2025"]{ --yc:#FBBF24; }
@@ -1393,6 +1397,7 @@
 <div class="app">
   <header>
     <h1>投手 AI解釈カード</h1>
+    <div class="xnav"><a href="index.html">試合分析</a><a href="../lab/">ドラフト・育成ラボ</a></div>
     <div class="header-controls">
       <div class="mode-switch" role="tablist" aria-label="表示モード">
         <button type="button" data-mode="pitcher" class="active">投手</button>
@@ -1476,6 +1481,7 @@
 <div class="app">
   <header>
     <h1>打者 AI解釈カード</h1>
+    <div class="xnav"><a href="index.html">試合分析</a><a href="../lab/">ドラフト・育成ラボ</a></div>
     <div class="header-controls">
       <div class="mode-switch" role="tablist" aria-label="表示モード">
         <button type="button" data-mode="pitcher">投手</button>
@@ -1638,7 +1644,7 @@ function liveRanksFor(pop, year, selfName, specs, meets, byRole){
 const BAT_LIVE_SPECS = [["avg", true], ["obp", true], ["slg", true], ["ops", true], ["hr", true], ["rbi", true], ["sb", true], ["k_pct", false], ["bb_pct", true],
                         // 向きは export_llm_input_batter.py の _RANK_SPECS_EN と同じ（打者にとって良い方向）。index.json に値がある年度・選手だけ対象
                         ["war", true], ["whiff_pct", false], ["chase_pct", false], ["contact_pct", true], ["z_swing_pct", true], ["z_contact_pct", true],
-                        ["gb_pct", false], ["hr_pct", true], ["avg_ev", true], ["hard_hit_pct", true], ["sweet_spot_pct", true], ["xwoba", true], ["pull_pct", true],
+                        ["gb_pct", false], ["hr_pct", true], ["avg_ev", true], ["hard_hit_pct", true], ["barrel_pct", true], ["sweet_spot_pct", true], ["xwoba", true], ["pull_pct", true],
                         ["sb_pct", true], ["sprint_speed", true], ["frp", true], ["oaa", true]];
 const PIT_LIVE_SPECS = [["war", true], ["era", false], ["k_bb_pct", true], ["k_pct", true], ["bb_pct", false], ["gb_pct", true], ["swstr_pct", true],
                         ["chase_pct", true], ["strike_pct", true], ["zone_pct", true], ["hit_pct", false], ["xbh_pct", false]];
@@ -5680,7 +5686,7 @@ const CZ_METRICS = [
 // MLB独自の打球質指標（NPBには元データが無く常に値が出せないため、NPB表示時は
 // これらの指標そのものをボタン・列から取り除く。単に値が「-」になるだけだと選手を
 // 切り替えるたびに無意味な列が残り続けて見づらいため）。
-const MLB_ONLY_METRIC_KEYS = new Set(["hard_hit_pct", "avg_ev", "sweet_spot_pct", "xwoba", "pull_pct", "war", "oaa", "frp", "sb_pct", "sprint_speed"]);
+const MLB_ONLY_METRIC_KEYS = new Set(["hard_hit_pct", "barrel_pct", "avg_ev", "sweet_spot_pct", "xwoba", "pull_pct", "war", "oaa", "frp", "sb_pct", "sprint_speed"]);
 function czMetricsFor(){
   return currentLeague === "npb" ? CZ_METRICS.filter(([k]) => !MLB_ONLY_METRIC_KEYS.has(k)) : CZ_METRICS;
 }
@@ -6498,13 +6504,36 @@ const PV_EXT_WAR = ["war", "WAR"];
 const PV_EXT_TAIL = [];   // OAA以降（守備・走塁）は「シーズン守備・走塁成績」に移した
 function pvFullColumnsFor(activeAxes, ext){
   let cols = currentLeague === "npb" ? PV_FULL_COLUMNS.filter(([k]) => !MLB_ONLY_METRIC_KEYS.has(k)) : PV_FULL_COLUMNS;
-  if(ext && currentLeague !== "npb") cols = [cols[0], PV_EXT_WAR, ...cols.slice(1), ...PV_EXT_TAIL];
+  if(ext && currentLeague !== "npb"){
+    cols = [cols[0], PV_EXT_WAR, ...cols.slice(1), ...PV_EXT_TAIL];
+    // Barrel%はシーズン全体の値だけ（球種別・対左右の内訳は元データが無い）なので、年度ごとの表のHR%の右にだけ出す
+    const hi = cols.findIndex(([k]) => k === "hr_pct");
+    if(hi >= 0) cols.splice(hi + 1, 0, ["barrel_pct", "Barrel%"]);
+  }
   if(currentLeague === "npb" && activeAxes && activeAxes.some(a => PV_PITCH_COUNT_DIMS.has(a))){
     cols = cols.filter(([k]) => k !== "rbi");
   }
   return cols;
 }
 
+// 対左右・球種カテゴリ・球速帯の行ラベルを色分けする（色ドット＋文字色）。年度のドット(yrDot)と同じ発想で、行を見分けやすくする
+const PV_AXIS_COLORS = {
+  hand: { "対右投手": "#38bdf8", "対左投手": "#fb923c", "全体": "#94a3b8" },
+  mid: { "ストレート系": "#f87171", "スライダー系": "#facc15", "カーブ系": "#a78bfa", "フォーク系": "#34d399", "シンカー系": "#f472b6", "チェンジアップ系": "#2dd4bf", "その他": "#94a3b8" },
+  band: { "速い": "#f87171", "中間": "#facc15", "遅い": "#60a5fa" },
+};
+function pvAxisColor(dim, label){
+  const m = PV_AXIS_COLORS[dim];
+  if(!m || label == null) return null;
+  if(m[label]) return m[label];
+  if(dim === "mid"){ const k = Object.keys(m).find(k => k !== "その他" && String(label).startsWith(k.replace(/系$/, ""))); return k ? m[k] : m["その他"]; }
+  return null;
+}
+function pvAxisLabelHtml(dim, label){
+  const text = escapeHtml(label ?? "-");
+  const c = pvAxisColor(dim, label);
+  return c ? `<span class="pv-axis-dot" style="background:${c}"></span><span style="color:${c};font-weight:700">${text}</span>` : text;
+}
 function pvHandLabel(h){ return h === "vsR" ? "対右投手" : h === "vsL" ? "対左投手" : "全体"; }
 function pvLabelFor(dim, v){ return dim === "hand" ? pvHandLabel(v) : (dim === "year" && /^\d{4}$/.test(String(v)) ? `${v}年` : v); }
 
@@ -6592,6 +6621,7 @@ function pvStatFields(s){
     // 常に「-」になるバグの原因だったため、新指標を追加した際は必ずここにも追加すること。
     hard_hit_pct: n.hard_hit_pct ?? null, avg_ev: n.avg_ev ?? null,
     sweet_spot_pct: n.sweet_spot_pct ?? null, xwoba: n.xwoba ?? null, pull_pct: n.pull_pct ?? null,
+    barrel_pct: n.barrel_pct ?? null,
     // 年度ごとのシーズン成績表だけで使う指標（overallにのみ入っている。無ければ「-」）
     war: n.war ?? null, oaa: n.oaa ?? null, frp: n.frp ?? null, sb: n.sb ?? null,
     sb_pct: n.sb_pct ?? null, sprint_speed: n.sprint_speed ?? null,
@@ -6599,7 +6629,7 @@ function pvStatFields(s){
 }
 const PV_EMPTY_ROW = { pa: null, count: null, avg: null, hr: null, rbi: null, obp: null, slg: null, ops: null,
   k_pct: null, bb_pct: null, hr_pct: null, z_swing_pct: null, z_contact_pct: null, whiff_pct: null, chase_pct: null,
-  gb_pct: null, hard_hit_pct: null, avg_ev: null, sweet_spot_pct: null, xwoba: null, pull_pct: null, _rk: null };
+  gb_pct: null, hard_hit_pct: null, barrel_pct: null, avg_ev: null, sweet_spot_pct: null, xwoba: null, pull_pct: null, _rk: null };
 
 // ── シーズン成績ピボット表：球種カテゴリ・球速帯の複数選択／組み合わせ軸の順位 ──
 // 球種カテゴリ・球速帯を複数選択（マルチセレクト）したり、両方を軸にしたりすると、
@@ -6858,9 +6888,9 @@ function renderPivotTable(rows0, activeAxes, sortState, ext){
         if(ri > 0 && prefixSame(rows[ri - 1], r, i)) return "";
         let span = 1;
         while(ri + span < rows.length && prefixSame(rows[ri + span], r, i)) span++;
-        return `<td${axisColStyle(i)}${span > 1 ? ` rowspan="${span}"` : ""}>${escapeHtml(r[`_label${i + 1}`] ?? "-")}</td>`;
+        return `<td${axisColStyle(i)}${span > 1 ? ` rowspan="${span}"` : ""}>${pvAxisLabelHtml(activeAxes[i], r[`_label${i + 1}`])}</td>`;
       }
-      return `<td${axisColStyle(i)}${activeAxes[i] === "year" ? yrAttr(r[`_label${i + 1}`]) : ""}>${activeAxes[i] === "year" ? yrDot(r[`_label${i + 1}`]) : ""}${escapeHtml(r[`_label${i + 1}`] ?? "-")}</td>`;
+      return `<td${axisColStyle(i)}${activeAxes[i] === "year" ? yrAttr(r[`_label${i + 1}`]) : ""}>${activeAxes[i] === "year" ? yrDot(r[`_label${i + 1}`]) : ""}${activeAxes[i] === "year" ? escapeHtml(r[`_label${i + 1}`] ?? "-") : pvAxisLabelHtml(activeAxes[i], r[`_label${i + 1}`])}</td>`;
     });
     const statCells = cols.map(([key]) => {
       if(key === "pa" || key === "count") return `<td class="pv-num-col">${r[key] ?? "-"}</td>`;  // 打席・球数は順位・カラースケール対象外
@@ -6873,7 +6903,7 @@ function renderPivotTable(rows0, activeAxes, sortState, ext){
       else if(key === "sb_pct") text = fmt(v, 1, "%");
       else if(key === "k_pct" || key === "bb_pct" || key === "z_swing_pct" || key === "z_contact_pct"
         || key === "whiff_pct" || key === "chase_pct" || key === "gb_pct" || key === "hr_pct"
-        || key === "hard_hit_pct" || key === "sweet_spot_pct" || key === "pull_pct") text = fmt(v, 1, "%");
+        || key === "hard_hit_pct" || key === "barrel_pct" || key === "sweet_spot_pct" || key === "pull_pct") text = fmt(v, 1, "%");
       else text = v ?? "-";
       // 値自体は常にそのまま表示し、資格打席未満で順位が付いていない場合は
       // rankedTd側が順位部分だけを「-」にする（pitcher-cards.htmlと同じ仕様）。
