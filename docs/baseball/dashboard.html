@@ -16,34 +16,32 @@ body{display:flex;flex-direction:column;height:100dvh}
 .tabs::-webkit-scrollbar{display:none}
 .tab{flex:none;border:0;background:transparent;color:var(--dim);font:700 13px inherit;padding:8px 14px;border-radius:8px;cursor:pointer;white-space:nowrap}
 .tab[aria-selected=true]{background:var(--blue);color:#fff}
-.bar{flex-wrap:wrap}
-.tabs.sub{margin-left:8px;padding-left:10px;border-left:1px solid var(--line)}
-.tab.s{padding:8px 11px;font-size:12px;font-weight:600}
-.tab.s[aria-selected=true]{background:#1e3a6e;color:#fff}
-.tabs[hidden]{display:none}
-@media(max-width:900px){.tabs.sub{order:5;width:100%;margin-left:0;padding-left:0;border-left:0;padding-top:2px}.tab.s{flex:1}}
 .stage{position:relative;flex:1;min-height:0}
 iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg);display:none}
 iframe.on{display:block}
-@media(max-width:520px){.brand{display:none}.tab{flex:1;text-align:center;padding:8px 8px}.tabs{flex:1}}
+@media(max-width:700px){.brand{display:none}.tabs{flex:1}.tab{padding:8px 11px;font-size:12px}}
 </style></head>
 <body>
 <div class="bar"><div class="brand">⚾ <em>野球</em>ダッシュボード</div>
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" data-t="games">試合分析</button>
     <button class="tab" role="tab" data-t="cards">選手カード</button>
-    <button class="tab" role="tab" data-t="lab">ドラフト</button>
-  </div>
-  <div class="tabs sub" id="sub" role="tablist" hidden>
-    <button class="tab s" role="tab" data-v="cum">通算成績</button>
-    <button class="tab s" role="tab" data-v="young">ドラフト世代</button>
-    <button class="tab s" role="tab" data-v="vid">名シーン</button>
+    <button class="tab" role="tab" data-t="lab" data-v="cum">通算成績</button>
+    <button class="tab" role="tab" data-t="lab" data-v="young">ドラフト世代</button>
+    <button class="tab" role="tab" data-t="lab" data-v="vid">名シーン</button>
   </div></div>
 <div class="stage" id="stage"></div>
 <script>
 (function () {
   var SRC = {games: 'index.html', cards: 'cards.html', lab: 'draft-npb.html'};
-  var stage = document.getElementById('stage'), frames = {}, cur = null;
+  var stage = document.getElementById('stage'), frames = {}, want = 'cum', seen = null;
+  try { want = localStorage.getItem('labView') || 'cum'; } catch (e) {}
+  function sendView() { if (frames.lab && frames.lab.contentWindow) frames.lab.contentWindow.postMessage({type: 'view', v: want}, location.origin); }
+  function mark(t) {
+    document.querySelectorAll('.tab').forEach(function (b) {
+      b.setAttribute('aria-selected', b.dataset.t === t && (t !== 'lab' || b.dataset.v === want));
+    });
+  }
   function show(t, hash) {
     if (!SRC[t]) t = 'games';
     if (!frames[t]) {                     // 初めて開いたときだけ読み込む（開かないタブは通信しない）
@@ -52,27 +50,20 @@ iframe.on{display:block}
       try { frames[t].contentWindow.location.hash = hash; } catch (e) { frames[t].src = SRC[t] + hash; }
     }
     Object.keys(frames).forEach(function (k) { frames[k].classList.toggle('on', k === t); });
-    document.querySelectorAll('.tab').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.t === t); });
-    document.getElementById('sub').hidden = (t !== 'lab');
-    cur = t; try { localStorage.setItem('dashTab', t); } catch (e) {}
+    mark(t); try { localStorage.setItem('dashTab', t); } catch (e) {}
   }
-  var want = 'cum', seen = null; try { want = localStorage.getItem('labView') || 'cum'; } catch (e) {}
-  function sendView() { if (frames.lab && frames.lab.contentWindow) frames.lab.contentWindow.postMessage({type: 'view', v: want}, location.origin); }
-  function markSub(v) { document.querySelectorAll('.tab.s').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.v === v); }); }
-  document.getElementById('sub').addEventListener('click', function (e) {
-    var b = e.target.closest('.tab.s'); if (!b) return;
-    want = b.dataset.v; try { localStorage.setItem('labView', want); } catch (x) {} markSub(want); sendView();
+  document.querySelector('.tabs').addEventListener('click', function (e) {
+    var b = e.target.closest('.tab'); if (!b) return;
+    if (b.dataset.t === 'lab') { want = b.dataset.v; try { localStorage.setItem('labView', want); } catch (x) {} show('lab'); sendView(); }
+    else show(b.dataset.t);
   });
-  markSub(want);
-  document.querySelector('.tabs').addEventListener('click', function (e) { var b = e.target.closest('.tab'); if (b) show(b.dataset.t); });
-  window.addEventListener('message', function (e) {      // 各ページからの「別のタブを開く」依頼（例: ラボの選手 → 選手カード）
+  window.addEventListener('message', function (e) {
     if (e.origin !== location.origin || !e.data) return;
     if (e.data.type === 'viewState') {       // ラボが表示した画面を受け取る（読み込み直した直後は、選んでいた画面に戻す）
-      if (e.data.v !== want && seen !== e.data.v) { seen = e.data.v; sendView(); } else { seen = e.data.v; markSub(e.data.v); }
+      if (e.data.v !== want && seen !== e.data.v) { seen = e.data.v; sendView(); } else { seen = e.data.v; }
       return;
     }
-    if (e.data.type !== 'goto') return;
-    show(e.data.tab, e.data.hash || '');
+    if (e.data.type === 'goto') show(e.data.tab, e.data.hash || '');
   });
   var first = (location.hash || '').replace(/^#/, '').split('/')[0], saved = null;
   try { saved = localStorage.getItem('dashTab'); } catch (e) {}
