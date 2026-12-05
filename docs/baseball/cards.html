@@ -343,7 +343,7 @@
   }
   td.rs-hl{ background-image:linear-gradient(rgba(255,255,255,0.09), rgba(255,255,255,0.09)) !important; }
   .ctitle, .hm-canvas-title{ min-height:12px; line-height:12px !important; margin-bottom:5px !important; }
-  .emb .xnav{display:none !important}
+  .emb .xnav,.emb .league-toggle,.emb .mode-switch{display:none !important}
 </style>
 <!-- 各モード固有のCSS。表示中のモードだけ media="all"、もう一方は media="not all" で無効化する -->
 <style id="css-pitcher" media="not all">
@@ -7448,6 +7448,14 @@ let currentMode = null;
 const controllers = {};
 const scrollPos = {};
 let backOrigin = null;   // { mode, hash, name }
+// ダッシュボード(dashboard.html)の上のボタンからの操作: リーグ（NPB/MLB）と 打者/投手 の切り替え
+window.addEventListener("message", (e) => {
+  if(e.origin !== location.origin || !e.data || e.data.type !== "ctl") return;
+  const { league, kind } = e.data;
+  const click = (sel) => { const b = document.querySelector(sel); if(b && !b.classList.contains("active")) b.click(); };
+  if(kind === "p" || kind === "b") click(`.mode-switch button[data-mode="${kind === "p" ? "pitcher" : "batter"}"]`);
+  if(league === "npb" || league === "mlb") setTimeout(() => click(`.league-toggle button[data-league="${league}"]`), 30);
+});
 const cardsShell = {
   register(mode, ctrl){ controllers[mode] = ctrl; },
   goto(mode, target){ return gotoPlayer(mode, target); },

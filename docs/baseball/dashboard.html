@@ -16,6 +16,13 @@ body{display:flex;flex-direction:column;height:100dvh}
 .tabs::-webkit-scrollbar{display:none}
 .tab{flex:none;border:0;background:transparent;color:var(--dim);font:700 13px inherit;padding:8px 14px;border-radius:8px;cursor:pointer;white-space:nowrap}
 .tab[aria-selected=true]{background:var(--blue);color:#fff}
+.bar{flex-wrap:wrap}
+.ctl{margin-left:auto;display:flex;gap:8px;align-items:center}
+.grp{display:flex;gap:2px;background:#0a1327;border-radius:9px;padding:3px}
+.grp button{border:0;background:transparent;color:var(--dim);font:700 12px inherit;padding:6px 12px;border-radius:7px;cursor:pointer}
+.grp button[aria-pressed=true]{background:var(--blue);color:#fff}
+.grp[hidden]{display:none}
+@media(max-width:900px){.ctl{order:5;width:100%;margin-left:0;padding:2px 0 4px}}
 .stage{position:relative;flex:1;min-height:0}
 iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg);display:none}
 iframe.on{display:block}
@@ -29,45 +36,73 @@ iframe.on{display:block}
     <button class="tab" role="tab" data-t="lab" data-v="cum">通算成績</button>
     <button class="tab" role="tab" data-t="lab" data-v="young">ドラフト世代</button>
     <button class="tab" role="tab" data-t="lab" data-v="vid">名シーン</button>
+  </div>
+  <div class="ctl">
+    <div class="grp" id="g-league" role="group" aria-label="リーグ"><button data-l="npb">NPB</button><button data-l="mlb">MLB</button></div>
+    <div class="grp" id="g-kind" role="group" aria-label="打者・投手"><button data-k="b">打者</button><button data-k="p">投手</button><button data-k="a" id="k-both">両方</button></div>
   </div></div>
 <div class="stage" id="stage"></div>
 <script>
 (function () {
-  var VER = '20261205c';      // 画面を更新したら、この値も変える（古い表示がブラウザに残るのを防ぐ）
-  var SRC = {games: 'index.html', cards: 'cards.html', lab: 'draft-npb.html'};
-  var stage = document.getElementById('stage'), frames = {}, want = 'cum', seen = null;
-  try { want = localStorage.getItem('labView') || 'cum'; } catch (e) {}
-  function sendView() { if (frames.lab && frames.lab.contentWindow) frames.lab.contentWindow.postMessage({type: 'view', v: want}, location.origin); }
-  function mark(t) {
-    document.querySelectorAll('.tab').forEach(function (b) {
-      b.setAttribute('aria-selected', b.dataset.t === t && (t !== 'lab' || b.dataset.v === want));
-    });
+  var VER = '20261205d';      // 画面を更新したら、この値も変える（古い表示がブラウザに残るのを防ぐ）
+  var SRC = {games: 'index.html', cards: 'cards.html', 'lab-npb': 'draft-npb.html', 'lab-mlb': 'draft-mlb.html'};
+  var stage = document.getElementById('stage'), frames = {};
+  var st = {tab: 'games', view: 'cum', league: 'npb', kind: 'b'}, fixed = new WeakSet();
+  try { var sv = JSON.parse(localStorage.getItem('dashState') || '{}'); ['view', 'league', 'kind'].forEach(function (k) { if (sv[k]) st[k] = sv[k]; }); if (sv.tab) st.tab = sv.tab; } catch (e) {}
+  function frameKey() { return st.tab === 'lab' ? 'lab-' + st.league : st.tab; }
+  function post(key, msg) { var f = frames[key]; if (f && f.contentWindow) f.contentWindow.postMessage(msg, location.origin); }
+  function apply() {      // 今の設定（リーグ・打者/投手・画面）を、表示中のページに伝える
+    var k = frameKey();
+    if (st.tab === 'lab') { post(k, {type: 'view', v: st.view}); post(k, {type: 'ctl', kind: st.kind}); }
+    else if (st.tab === 'cards') post(k, {type: 'ctl', league: st.league, kind: st.kind === 'a' ? 'b' : st.kind});
+    else post(k, {type: 'ctl', league: st.league});
   }
-  function show(t, hash) {
-    if (!SRC[t]) t = 'games';
-    if (!frames[t]) {                     // 初めて開いたときだけ読み込む（開かないタブは通信しない）
-      var f = document.createElement('iframe'); f.title = t; f.src = SRC[t] + '?v=' + VER + (hash || ''); stage.appendChild(f); frames[t] = f;
+  function ui() {
+    var both = st.tab === 'lab' && st.view !== 'vid';      // 「両方」は 通算成績・ドラフト世代 だけ
+    var hasKind = st.tab === 'cards' || both;
+    if (st.kind === 'a' && !both) st.kind = 'b';
+    document.querySelectorAll('.tab').forEach(function (b) {
+      b.setAttribute('aria-selected', b.dataset.t === st.tab && (st.tab !== 'lab' || b.dataset.v === st.view));
+    });
+    document.querySelectorAll('#g-league button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.l === st.league); });
+    document.querySelectorAll('#g-kind button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.k === st.kind); });
+    document.getElementById('g-kind').hidden = !hasKind;
+    document.getElementById('k-both').hidden = !both;
+  }
+  function show(hash) {
+    var key = frameKey();
+    if (!frames[key]) {                     // 初めて開いたときだけ読み込む（開かないタブは通信しない）
+      var f = document.createElement('iframe'); f.title = key; f.src = SRC[key] + '?v=' + VER + (hash || '');
+      f.addEventListener('load', function () { apply(); setTimeout(apply, 1500); });
+      stage.appendChild(f); frames[key] = f;
     } else if (hash) {
-      try { frames[t].contentWindow.location.hash = hash; } catch (e) { frames[t].src = SRC[t] + hash; }
+      try { frames[key].contentWindow.location.hash = hash; } catch (e) { frames[key].src = SRC[key] + '?v=' + VER + hash; }
     }
-    Object.keys(frames).forEach(function (k) { frames[k].classList.toggle('on', k === t); });
-    mark(t); try { localStorage.setItem('dashTab', t); } catch (e) {}
+    Object.keys(frames).forEach(function (k) { frames[k].classList.toggle('on', k === key); });
+    ui(); apply();
+    try { localStorage.setItem('dashState', JSON.stringify(st)); } catch (e) {}
   }
   document.querySelector('.tabs').addEventListener('click', function (e) {
     var b = e.target.closest('.tab'); if (!b) return;
-    if (b.dataset.t === 'lab') { want = b.dataset.v; try { localStorage.setItem('labView', want); } catch (x) {} show('lab'); sendView(); }
-    else show(b.dataset.t);
+    st.tab = b.dataset.t; if (b.dataset.v) st.view = b.dataset.v; show();
   });
+  document.getElementById('g-league').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { st.league = b.dataset.l; show(); } });
+  document.getElementById('g-kind').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { st.kind = b.dataset.k; ui(); apply(); try { localStorage.setItem('dashState', JSON.stringify(st)); } catch (x) {} } });
   window.addEventListener('message', function (e) {
     if (e.origin !== location.origin || !e.data) return;
-    if (e.data.type === 'viewState') {       // ラボが表示した画面を受け取る（読み込み直した直後は、選んでいた画面に戻す）
-      if (e.data.v !== want && seen !== e.data.v) { seen = e.data.v; sendView(); } else { seen = e.data.v; }
+    if (e.data.type === 'viewState') {       // ラボが読み込み直されたとき、選んでいた画面に戻す（ページごとに1回だけ）
+      if (e.data.v !== st.view && e.source && !fixed.has(e.source)) { fixed.add(e.source); apply(); }
       return;
     }
-    if (e.data.type === 'goto') show(e.data.tab, e.data.hash || '');
+    if (e.data.type === 'goto' && e.data.tab === 'cards') {      // ラボの「選手カード →」: #batter/mlb/ID の形から 打者/投手・リーグ を合わせる
+      var m = String(e.data.hash || '').match(/^#(batter|pitcher)\/(npb|mlb)\//);
+      if (m) { st.kind = m[1] === 'pitcher' ? 'p' : 'b'; st.league = m[2]; }
+      st.tab = 'cards'; show(e.data.hash || '');
+    }
   });
-  var first = (location.hash || '').replace(/^#/, '').split('/')[0], saved = null;
-  try { saved = localStorage.getItem('dashTab'); } catch (e) {}
-  show(SRC[first] ? first : (SRC[saved] ? saved : 'games'));
+  var first = (location.hash || '').replace(/^#/, '').split('/')[0];
+  if (SRC[first] || first === 'cards' || first === 'games') st.tab = first === 'games' || first === 'cards' ? first : st.tab;
+  if (['games', 'cards', 'lab'].indexOf(st.tab) < 0) st.tab = 'games';
+  show();
 })();
 </script></body></html>
