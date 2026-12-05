@@ -619,7 +619,25 @@ def build_season_batted_quality_extra_mlb(appearances: list[dict], hand_filter: 
             if hand_filter and e.get("h") != hand_filter:
                 continue
             entries.append(e)
-    return _agg_batted_quality_extra(entries)
+    out = _agg_batted_quality_extra(entries)
+    # Barrel%は試合ごとの値しか元データに無いので、試合ごとに「Barrel% × 打球数(lan)」でバレル数に戻して積み上げる
+    # （1試合の打球数はごく小さく、Barrel%が丸め込まれても整数に戻せる）。対左右の内訳は出せないので全体だけ。
+    out["barrel_pct"] = None if hand_filter else barrel_pct_from_appearances(appearances)
+    return out
+
+
+def barrel_pct_from_appearances(appearances: list[dict]):
+    barrels = balls = 0.0
+    for ap in appearances:
+        p = ap.get("player")
+        if not isinstance(p, dict) or p.get("barrelPct") is None:
+            continue
+        lan = sum((e.get("lan", 0) or 0) for e in (p.get("courseSplits") or []))
+        if lan <= 0:
+            continue
+        barrels += round(p["barrelPct"] * lan / 100)
+        balls += lan
+    return round(barrels / balls * 100, 1) if balls > 0 else None
 
 
 def build_course_zone_breakdown(appearances: list[dict]) -> dict:

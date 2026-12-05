@@ -47,6 +47,9 @@ header{background:rgba(6,16,30,0.97);border-bottom:1px solid var(--border);backd
 .year-tab:hover:not(.active):not(:disabled){color:var(--text);background:rgba(255,255,255,0.08);}
 .year-tab:disabled{opacity:0.28;cursor:not-allowed;}
 .h-brand{display:flex;align-items:center;gap:10px;}
+.xnav{display:flex;gap:6px;align-items:center}.xnav a{font-size:11px;font-weight:700;color:var(--text2,#9aa6bd);text-decoration:none;border:1px solid var(--border2,#2a3550);border-radius:6px;padding:4px 8px;white-space:nowrap}.xnav a:hover{color:var(--text,#fff)}
+@media(max-width:640px){header{flex-wrap:wrap}.xnav{order:5;width:100%;padding:2px 0 6px}}
+
 .h-logo{width:36px;height:36px;border-radius:9px;background:linear-gradient(135deg,#1D3461,#3B82F6);display:flex;align-items:center;justify-content:center;font-family:'Oswald',sans-serif;font-size:9px;font-weight:700;color:#fff;box-shadow:0 0 12px rgba(59,130,246,0.35);text-align:center;line-height:1.3;}
 .h-title{font-family:'Oswald',sans-serif;font-size:17px;font-weight:600;letter-spacing:0.04em;}
 .h-title em{font-style:normal;color:var(--blue);}
@@ -594,6 +597,7 @@ input[type=date]::-webkit-calendar-picker-indicator { filter:invert(0.8); cursor
     <div class="h-logo" id="headerLogo">GAME<br>RPT</div>
     <div class="h-title" id="headerTitle">NPB <em>試合分析</em> ダッシュボード</div>
   </div>
+  <div class="xnav"><a href="cards.html">選手カード</a><a href="../lab/">ドラフト・育成ラボ</a></div>
   <div class="league-tabs-wrap">
     <div class="sport-tabs">
       <button class="sport-tab active" id="sportTabNpb" onclick="switchSport('npb')">プロ野球</button>

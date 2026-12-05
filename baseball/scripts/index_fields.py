@@ -9,7 +9,7 @@ from __future__ import annotations
 
 BATTER_INDEX_EXTRA = [
     "hr_pct", "chase_pct", "contact_pct", "z_swing_pct", "whiff_pct", "z_contact_pct", "gb_pct",
-    "avg_ev", "hard_hit_pct", "sweet_spot_pct", "xwoba", "pull_pct",
+    "avg_ev", "hard_hit_pct", "barrel_pct", "sweet_spot_pct", "xwoba", "pull_pct",
     "sb_pct", "sprint_speed", "frp", "oaa",
 ]
 
