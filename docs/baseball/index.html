@@ -530,9 +530,10 @@ header{background:rgba(6,16,30,0.97);border-bottom:1px solid var(--border);backd
   .rnk-data-row [style*="padding:7px 8px 7px 16px"]{padding:4px 4px 4px 6px !important;}
   .rnk-col-hdr [style*="padding:6px 8px 8px 16px"]{padding:6px 4px 8px 8px !important;}
   .rnk-data-row [style*="color:#94a3b8;font-weight:600;white-space:nowrap"]{white-space:normal !important;font-size:10px !important;line-height:1.25;padding:3px 4px !important;}
-  .rnk-tbl th:first-child,.rnk-tbl td:first-child{position:sticky;left:0;z-index:3;background:var(--bg3);width:112px;min-width:112px;max-width:112px;padding-left:6px !important;padding-right:4px !important;}
+  .rnk-tbl th:first-child,.rnk-tbl td:first-child{position:sticky;left:0;z-index:3;background:var(--bg3);width:128px;min-width:128px;max-width:128px;padding-left:6px !important;padding-right:4px !important;}
+  .rnk-data-row span[style*="margin-left:3px"] ,.rnk-tbl td span[style*="margin-left:3px"]{font-size:9px !important;}
   .rnk-data-row span[style*="margin-left:4px"],.rnk-tbl td span[style*="margin-left:4px"]{white-space:nowrap;display:inline-block;}
-  .rnk-tbl th[style*="min-width:180px"],.rnk-tbl td[style*="min-width:180px"]{min-width:112px !important;width:112px !important;max-width:112px !important;}
+  .rnk-tbl th[style*="min-width:180px"],.rnk-tbl td[style*="min-width:180px"]{min-width:128px !important;width:128px !important;max-width:128px !important;}
   .rnk-tbl td[style*="min-width:180px"] [style*="font-size:13px"]{font-size:11px !important;white-space:nowrap;}
   .rnk-tbl td:first-child{background:var(--bg3) !important;}
   .rnk-tbl tbody tr:hover td:first-child{background:var(--bg3) !important;}
@@ -2750,7 +2751,7 @@ function rnkSort(tableId, key, headerEl) {
   const dispRkMap = allRkMaps[key] || new Map();
 
   const SHOW = 5;
-  const COL_W=80, NAME_W=(window.innerWidth<=768?112:200);
+  const COL_W=80, NAME_W=(window.innerWidth<=768?146:200);
   const isOverall = colEls.some(el => el.dataset.key === 'kbbpct');
 
   const makeRowHtml = r => {
@@ -2827,7 +2828,7 @@ function abbrTeam(t){
   return M[t]||String(t).slice(0,3);
 }
 function rankTableHeader(cols, tableId, defaultKey, isOverall=false){
-  const COL_W=80; const NAME_COL_W=(window.innerWidth<=768?112:200);
+  const COL_W=80; const NAME_COL_W=(window.innerWidth<=768?146:200);
   const pitchColW = isOverall ? 0 : (window.innerWidth<=768?96:90);
   const pitchColHtml = isOverall ? '' : `<div style="display:table-cell;width:${pitchColW}px;min-width:${pitchColW}px;padding:6px 8px 8px 8px;border-bottom:1px solid var(--border2)"><span style="font-size:10px;font-weight:700;color:#94a3b8;font-family:'DM Mono'">球種(球数)</span></div>`;
   return`<div class="rnk-col-hdr" style="display:table;table-layout:fixed;width:100%;min-width:${NAME_COL_W+pitchColW+(cols.length*COL_W)}px;background:var(--bg3);">
@@ -2840,7 +2841,7 @@ function rankTableHeader(cols, tableId, defaultKey, isOverall=false){
 }
 
 function rankRowDouble(rank, name, team, pitchName, vals, isOverall=false){
-  const COL_W=80; const NAME_COL_W=(window.innerWidth<=768?112:200);
+  const COL_W=80; const NAME_COL_W=(window.innerWidth<=768?146:200);
   const displayVals=Array.isArray(vals)?vals:vals.filter(v=>v&&v.value!==undefined);
   const teamColor=TC[team]||'var(--text3)';
   const pitchColW = isOverall ? 0 : (window.innerWidth<=768?96:90);
