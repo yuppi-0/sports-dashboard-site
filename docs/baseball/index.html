@@ -525,15 +525,18 @@ header{background:rgba(6,16,30,0.97);border-bottom:1px solid var(--border);backd
   /* ランキング表: 選手名の列を狭くして、横スクロールしても左に固定する */
   .rnk-data-row > div > div:first-child,
   .rnk-col-hdr > div > div:first-child{position:sticky;left:0;z-index:3;background:var(--bg3);}
-  .rnk-data-row [style*="text-overflow:ellipsis"]{white-space:normal !important;line-height:1.25;}
+  .rnk-data-row [style*="text-overflow:ellipsis"]{white-space:nowrap !important;}
   .rnk-data-row [style*="font-size:12px;font-weight:700"]{font-size:11px !important;}
   .rnk-data-row [style*="padding:7px 8px 7px 16px"]{padding:4px 4px 4px 6px !important;}
   .rnk-col-hdr [style*="padding:6px 8px 8px 16px"]{padding:6px 4px 8px 8px !important;}
   .rnk-data-row [style*="color:#94a3b8;font-weight:600;white-space:nowrap"]{white-space:normal !important;font-size:10px !important;line-height:1.25;padding:3px 4px !important;}
-  .rnk-tbl th:first-child,.rnk-tbl td:first-child{position:sticky;left:0;z-index:3;background:var(--bg3);width:124px;min-width:124px;max-width:124px;white-space:normal;padding-left:6px !important;padding-right:4px !important;}
+  .rnk-tbl th:first-child,.rnk-tbl td:first-child{position:sticky;left:0;z-index:3;background:var(--bg3);width:112px;min-width:112px;max-width:112px;padding-left:6px !important;padding-right:4px !important;}
   .rnk-data-row span[style*="margin-left:4px"],.rnk-tbl td span[style*="margin-left:4px"]{white-space:nowrap;display:inline-block;}
-  .rnk-tbl th[style*="min-width:180px"],.rnk-tbl td[style*="min-width:180px"]{min-width:124px !important;width:124px !important;max-width:124px !important;}
-  .rnk-tbl td[style*="min-width:180px"] [style*="font-size:13px"]{font-size:11px !important;}
+  .rnk-tbl th[style*="min-width:180px"],.rnk-tbl td[style*="min-width:180px"]{min-width:112px !important;width:112px !important;max-width:112px !important;}
+  .rnk-tbl td[style*="min-width:180px"] [style*="font-size:13px"]{font-size:11px !important;white-space:nowrap;}
+  .rnk-tbl td:first-child{background:var(--bg3) !important;}
+  .rnk-tbl tbody tr:hover td:first-child{background:var(--bg3) !important;}
+  .rnk-tbl td:first-child,.rnk-tbl th:first-child{box-shadow:2px 0 0 rgba(0,0,0,0.25);}
   .rnk-tbl th[style*="min-width:70px"]{min-width:58px !important;}
   .rnk-tbl td:first-child [style*="font-size:14px"],.rnk-tbl td:first-child [style*="font-size:15px"]{font-size:12px !important;}
 
@@ -2747,7 +2750,7 @@ function rnkSort(tableId, key, headerEl) {
   const dispRkMap = allRkMaps[key] || new Map();
 
   const SHOW = 5;
-  const COL_W=80, NAME_W=(window.innerWidth<=768?118:200);
+  const COL_W=80, NAME_W=(window.innerWidth<=768?112:200);
   const isOverall = colEls.some(el => el.dataset.key === 'kbbpct');
 
   const makeRowHtml = r => {
@@ -2784,7 +2787,7 @@ function rnkSort(tableId, key, headerEl) {
             <div style="flex:1;min-width:0;">
               <div style="font-size:12px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
                 <span style="cursor:pointer;border-bottom:1px solid rgba(59,130,246,0.35)" onclick="openPlayerPageAuto('${r.name}','${r.team}')">${r.name}</span>
-                <span style="font-size:10px;color:${tc};margin-left:4px">${r.team}</span>
+                <span style="font-size:10px;color:${tc};margin-left:3px">${abbrTeam(r.team)}</span>
               </div>
               <div style="font-family:'DM Mono';font-size:9px;color:var(--text2);margin-top:2px;">${r._stat||''}</div>
             </div>
@@ -2816,8 +2819,15 @@ function _rkBg(rk, total, loIsBest=false){
   return 'rgba(238,122,151,0.38)';
 }
 
+
+// スマホでは長いチーム名を3文字以内に略す
+function abbrTeam(t){
+  if(!t||window.innerWidth>768) return t;
+  const M={'ソフトバンク':'ソフト','オリックス':'オリ','ヤクルト':'ヤク','日本ハム':'日ハム','DeNA':'De','ベイスターズ':'De'};
+  return M[t]||String(t).slice(0,3);
+}
 function rankTableHeader(cols, tableId, defaultKey, isOverall=false){
-  const COL_W=80; const NAME_COL_W=(window.innerWidth<=768?118:200);
+  const COL_W=80; const NAME_COL_W=(window.innerWidth<=768?112:200);
   const pitchColW = isOverall ? 0 : (window.innerWidth<=768?96:90);
   const pitchColHtml = isOverall ? '' : `<div style="display:table-cell;width:${pitchColW}px;min-width:${pitchColW}px;padding:6px 8px 8px 8px;border-bottom:1px solid var(--border2)"><span style="font-size:10px;font-weight:700;color:#94a3b8;font-family:'DM Mono'">球種(球数)</span></div>`;
   return`<div class="rnk-col-hdr" style="display:table;table-layout:fixed;width:100%;min-width:${NAME_COL_W+pitchColW+(cols.length*COL_W)}px;background:var(--bg3);">
@@ -2830,7 +2840,7 @@ function rankTableHeader(cols, tableId, defaultKey, isOverall=false){
 }
 
 function rankRowDouble(rank, name, team, pitchName, vals, isOverall=false){
-  const COL_W=80; const NAME_COL_W=(window.innerWidth<=768?118:200);
+  const COL_W=80; const NAME_COL_W=(window.innerWidth<=768?112:200);
   const displayVals=Array.isArray(vals)?vals:vals.filter(v=>v&&v.value!==undefined);
   const teamColor=TC[team]||'var(--text3)';
   const pitchColW = isOverall ? 0 : (window.innerWidth<=768?96:90);
@@ -2845,7 +2855,7 @@ function rankRowDouble(rank, name, team, pitchName, vals, isOverall=false){
           <div style="flex:1;min-width:0;">
             <div style="font-size:12px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
               <span style="cursor:pointer;border-bottom:1px solid rgba(59,130,246,0.35)" onclick="openPlayerPageAuto('${name}','${team}')">${name}</span>
-              <span style="font-size:10px;color:${teamColor};margin-left:4px">${team}</span>
+              <span style="font-size:10px;color:${teamColor};margin-left:3px">${abbrTeam(team)}</span>
             </div>
             <div style="font-family:'DM Mono';font-size:9px;color:var(--text2);margin-top:2px;">${vals._stat||''}</div>
           </div>
@@ -2978,7 +2988,7 @@ window._batBuildSection = function(sortKeyOverride, ascOverride) {
         <div style="display:flex;align-items:flex-start;gap:6px;">
           <span style="font-family:'DM Mono';font-size:14px;font-weight:700;color:var(--gold);width:20px;text-align:right;flex-shrink:0;margin-top:2px">${rnk}</span>
           <div>
-            <div style="font-size:13px;font-weight:700;"><span style="cursor:pointer;border-bottom:1px solid rgba(59,130,246,0.35)" onclick="openPlayerPageAuto('${r.name}','${r.team}')" onmouseover="this.style.color='var(--blue)'" onmouseout="this.style.color=''">${r.name}</span> <span style="font-size:10px;color:${tc};margin-left:4px">${r.team}</span></div>
+            <div style="font-size:13px;font-weight:700;"><span style="cursor:pointer;border-bottom:1px solid rgba(59,130,246,0.35)" onclick="openPlayerPageAuto('${r.name}','${r.team}')" onmouseover="this.style.color='var(--blue)'" onmouseout="this.style.color=''">${r.name}</span> <span style="font-size:10px;color:${tc};margin-left:3px">${abbrTeam(r.team)}</span></div>
             <div style="margin-top:3px;">${buildAbBadges(r.abs||[])}</div>
           </div>
         </div>
