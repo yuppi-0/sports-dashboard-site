@@ -490,6 +490,29 @@ header{background:rgba(6,16,30,0.97);border-bottom:1px solid var(--border);backd
   .emb .h-brand{display:none;}
   .emb header{padding:6px 12px;}
   .emb .league-tabs-wrap{width:100%;}
+  /* スマホ全体をコンパクトに */
+  .emb header{padding:2px 10px !important;}
+  .section-hdr{padding:6px 12px 5px;gap:7px;top:34px;}
+  .section-hdr-title{font-size:12px;}
+  .section-hdr-icon{font-size:13px;}
+  .section-hdr-accent{height:12px;}
+  .section-body{padding:10px 12px;}
+  .date-nav-bar{margin-bottom:8px;}
+  .date-nav-arrow{min-width:50px;padding:5px 4px;gap:1px;}
+  .date-nav-center{padding:5px 4px;}
+  .date-nav-date{font-size:16px;}
+  .date-nav-wd{font-size:11px;}
+  .score-grid{gap:6px;padding:8px 10px;}
+  .sc-inner{padding:7px 9px 6px;}
+  .sc-stadium{margin-bottom:4px;font-size:9px;}
+  .sc-team{font-size:13px;}
+  .sc-score{font-size:16px;}
+  .sc-team-row{margin-bottom:1px;}
+  .sc-divider{margin:5px 0;}
+  .card{padding:9px 11px;margin-bottom:8px;border-radius:9px;}
+  .card-title{margin-bottom:7px;font-size:11px;}
+  .game-card{padding:8px 11px;}
+  .star-row{padding:6px 0;}
   .emb #leagueTab1,.emb #leagueTab2{display:none;}
   /* ランキング表を、選手カードの表くらいの高さにそろえる */
   .rank-num-col{font-size:15px !important;width:20px !important;min-width:20px !important;}
@@ -1077,7 +1100,7 @@ function initSwipe(){
     const dx=e.changedTouches[0].clientX-touchStartX;
     const dy=e.changedTouches[0].clientY-touchStartY;
     const dt=Date.now()-touchStartTime;
-    if(!swipeBlocked&&Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&dt<400){
+    if(false&&!swipeBlocked&&Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&dt<400){
       if(viewMode==='daily' || (viewMode==='ranking' && rankState.scope==='today')){
         if(dx>0) navigateDate(-1);
         else navigateDate(1);
