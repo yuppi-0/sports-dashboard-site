@@ -490,6 +490,14 @@ header{background:rgba(6,16,30,0.97);border-bottom:1px solid var(--border);backd
   .emb .h-brand{display:none;}
   .emb header{padding:6px 12px;}
   .emb .league-tabs-wrap{width:100%;}
+  /* ランキング表を、選手カードの表くらいの高さにそろえる */
+  .rank-num-col{font-size:15px !important;width:20px !important;min-width:20px !important;}
+  .rnk-data-row [style*="padding:7px 4px"]{padding:3px 4px !important;}
+  .rnk-data-row [style*="padding:7px 8px 7px 16px"]{padding:4px 6px 4px 10px !important;}
+  .rnk-data-row [style*="font-size:13px"]{font-size:12px !important;}
+  .rnk-data-row [style*="font-size:10px"]{font-size:9px !important;}
+  .rnk-tbl tbody td{padding:5px 6px;}
+  .rnk-tbl thead th{padding:6px;}
 
   .main-body{display:block;}
   .game-sidebar{
@@ -602,6 +610,13 @@ input[type=date]:focus-visible { outline:none !important; }
 input[type=date]::-webkit-calendar-picker-indicator { filter:invert(0.8); cursor:pointer; opacity:0.6; margin-left:2px; }
 
 .emb .xnav,.emb .sport-tabs{display:none !important}
+/* ダッシュボードの中では、選手カードと同じ見た目・大きさのトグル（1軍/2軍・年度）にそろえる */
+.emb header{background:#05080F;border-bottom:1px solid rgba(59,130,246,0.16);padding:6px 12px;position:static}
+.emb .league-tabs{border:none;background:#0F1B2E;border-radius:6px;padding:2px;gap:3px;width:fit-content}
+.emb .league-tab{font-size:10px;font-weight:700;padding:3px 9px;border-radius:5px;background:transparent;color:#94A3B8;box-shadow:none}
+.emb .league-tab.active,.emb .league-tab.active.mlb{background:#111F33;color:#F1F5F9;box-shadow:none}
+.emb .year-tabs{border-left:none;margin-left:6px;padding-left:0}
+.emb .year-sel{font-size:10px;padding:3px 8px;border-radius:6px;background:#0F1B2E;border:none;color:#F1F5F9}
 </style>
 </head>
 <body>
@@ -1044,7 +1059,15 @@ function navigateDate(dir){
 let touchStartX=0,touchStartY=0,touchStartTime=0;
 function initSwipe(){
   const panel=document.getElementById('detailPanel');
+  const inHScroll=(t)=>{      // 表などの横スクロール中は、日付を切り替えない
+    for(let el=t;el&&el!==panel;el=el.parentElement){
+      if(el.nodeType===1&&el.scrollWidth>el.clientWidth+2){const ox=getComputedStyle(el).overflowX;if(ox==='auto'||ox==='scroll')return true;}
+    }
+    return false;
+  };
+  let swipeBlocked=false;
   panel.addEventListener('touchstart',e=>{
+    swipeBlocked=inHScroll(e.target);
     touchStartX=e.touches[0].clientX;
     touchStartY=e.touches[0].clientY;
     touchStartTime=Date.now();
@@ -1053,7 +1076,7 @@ function initSwipe(){
     const dx=e.changedTouches[0].clientX-touchStartX;
     const dy=e.changedTouches[0].clientY-touchStartY;
     const dt=Date.now()-touchStartTime;
-    if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&dt<400){
+    if(!swipeBlocked&&Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&dt<400){
       if(viewMode==='daily' || (viewMode==='ranking' && rankState.scope==='today')){
         if(dx>0) navigateDate(-1);
         else navigateDate(1);
