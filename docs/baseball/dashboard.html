@@ -21,8 +21,11 @@ body{display:flex;flex-direction:column;height:100dvh}
 .grp{display:flex;gap:2px;background:#0a1327;border-radius:9px;padding:3px}
 .grp button{border:0;background:transparent;color:var(--dim);font:700 12px inherit;padding:6px 12px;border-radius:7px;cursor:pointer}
 .grp button[aria-pressed=true]{background:var(--blue);color:#fff}
+#g-league{background:#0b1f24}
+#g-league button[aria-pressed=true]{background:#0d9488}
+#g-kind button[aria-pressed=true]{background:#4f46e5}
 .grp[hidden]{display:none}
-@media(max-width:900px){.ctl{order:5;width:100%;margin-left:0;padding:2px 0 4px}}
+@media(max-width:900px){.ctl{order:5;width:100%;margin-left:0;padding:2px 0 4px;justify-content:space-between}}
 .stage{position:relative;flex:1;min-height:0}
 iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg);display:none}
 iframe.on{display:block}
@@ -44,7 +47,7 @@ iframe.on{display:block}
 <div class="stage" id="stage"></div>
 <script>
 (function () {
-  var VER = '20261205g';      // 画面を更新したら、この値も変える（古い表示がブラウザに残るのを防ぐ）
+  var VER = '20261206a';      // 画面を更新したら、この値も変える（古い表示がブラウザに残るのを防ぐ）
   var SRC = {games: 'index.html', cards: 'cards.html', 'lab-npb': 'draft-npb.html', 'lab-mlb': 'draft-mlb.html'};
   var stage = document.getElementById('stage'), frames = {};
   var st = {tab: 'games', view: 'cum', league: 'npb', kind: 'b'}, fixed = new WeakSet();

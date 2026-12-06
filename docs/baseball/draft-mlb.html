@@ -414,7 +414,7 @@ html.emb .fg:has(#c-kind,#g-kind,#d-kind,#y-kind){display:none !important}
   </section>
 
   <section class="card sec" id="main"></section>
-  <p class="note foot">データ更新: 2026-12-05。評価は、活躍・普通・やや・だめ（判定中は集計に入れません）。点数の係数は、2026年の公開された32人の点数に合わせたもので、過去の選手の結果から作ったものではありません（なので、過去の選手の結果との関係は、そのまま「未知のデータでの当たり具合」です）。人数が少ない区分は、数字が大きくぶれます。</p>
+  <p class="note foot">データ更新: 2026-12-06。評価は、活躍・普通・やや・だめ（判定中は集計に入れません）。点数の係数は、2026年の公開された32人の点数に合わせたもので、過去の選手の結果から作ったものではありません（なので、過去の選手の結果との関係は、そのまま「未知のデータでの当たり具合」です）。人数が少ない区分は、数字が大きくぶれます。</p>
 </div>
 <dialog id="dlg"></dialog>
 <script>
@@ -2013,6 +2013,7 @@ function tidyFilters() {
     if (FL_REMOVE.includes(name)) { g.remove(); return; }
     if (FL_RENAME[name]) { name = FL_RENAME[name]; l.textContent = name; }
     g.dataset.fl = name;
+    if (document.documentElement.classList.contains('emb') && name === '野手・投手') g.style.setProperty('display', 'none', 'important');      // 上のバーに「打者・投手・両方」があるので不要
     g.querySelectorAll('select option').forEach((o) => { let x = o.textContent; OPT_RENAME.forEach(([re, to]) => { if (re.test(x)) x = x.replace(re, to); }); if (x !== o.textContent) o.textContent = x; });
   });
   const ORD = S.view === 'gen' ? ['野手・投手', 'MLB・マイナー', '球団', '見方', '年齢', '世代', '世代の範囲', '出身', '対象年度', '初めて活躍した年', 'キャリアハイの年'] : S.view === 'dy' ? ['野手・投手', 'MLB・マイナー', 'ドラフト年度', '指名球団', '出身', '対象年度', '初めて活躍した年', 'キャリアハイの年'] : FL_ORDER;
