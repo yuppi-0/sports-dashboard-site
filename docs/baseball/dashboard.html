@@ -24,6 +24,7 @@ body{display:flex;flex-direction:column;height:100dvh}
 #g-league{background:#0b1f24}
 #g-league button[aria-pressed=true]{background:#0d9488}
 #g-kind button[aria-pressed=true]{background:#4f46e5}
+#g-farm button[aria-pressed=true]{background:#d97706}
 .grp[hidden]{display:none}
 @media(max-width:900px){.ctl{order:5;width:100%;margin-left:0;padding:2px 0 4px;justify-content:space-between}}
 .stage{position:relative;flex:1;min-height:0}
@@ -42,23 +43,24 @@ iframe.on{display:block}
   </div>
   <div class="ctl">
     <div class="grp" id="g-league" role="group" aria-label="リーグ"><button data-l="npb">NPB</button><button data-l="mlb">MLB</button></div>
+    <div class="grp" id="g-farm" role="group" aria-label="1軍・2軍"><button data-f="ichi">1軍</button><button data-f="ni">2軍</button></div>
     <div class="grp" id="g-kind" role="group" aria-label="打者・投手"><button data-k="b">打者</button><button data-k="p">投手</button><button data-k="a" id="k-both">両方</button></div>
   </div></div>
 <div class="stage" id="stage"></div>
 <script>
 (function () {
-  var VER = '20261206b';      // 画面を更新したら、この値も変える（古い表示がブラウザに残るのを防ぐ）
+  var VER = '20261206c';      // 画面を更新したら、この値も変える（古い表示がブラウザに残るのを防ぐ）
   var SRC = {games: 'index.html', cards: 'cards.html', 'lab-npb': 'draft-npb.html', 'lab-mlb': 'draft-mlb.html'};
   var stage = document.getElementById('stage'), frames = {};
-  var st = {tab: 'games', view: 'cum', league: 'npb', kind: 'b'}, fixed = new WeakSet();
-  try { var sv = JSON.parse(localStorage.getItem('dashState') || '{}'); ['view', 'league', 'kind'].forEach(function (k) { if (sv[k]) st[k] = sv[k]; }); if (sv.tab) st.tab = sv.tab; } catch (e) {}
+  var st = {tab: 'games', view: 'cum', league: 'npb', kind: 'b', farm: 'ichi'}, fixed = new WeakSet();
+  try { var sv = JSON.parse(localStorage.getItem('dashState') || '{}'); ['view', 'league', 'kind', 'farm'].forEach(function (k) { if (sv[k]) st[k] = sv[k]; }); if (sv.tab) st.tab = sv.tab; } catch (e) {}
   function frameKey() { return st.tab === 'lab' ? 'lab-' + st.league : st.tab; }
   function post(key, msg) { var f = frames[key]; if (f && f.contentWindow) f.contentWindow.postMessage(msg, location.origin); }
   function apply() {      // 今の設定（リーグ・打者/投手・画面）を、表示中のページに伝える
     var k = frameKey();
     if (st.tab === 'lab') { post(k, {type: 'view', v: st.view}); post(k, {type: 'ctl', kind: st.kind}); }
     else if (st.tab === 'cards') post(k, {type: 'ctl', league: st.league, kind: st.kind === 'a' ? 'b' : st.kind});
-    else post(k, {type: 'ctl', league: st.league});
+    else post(k, {type: 'ctl', league: st.league, farm: st.farm});
   }
   function ui() {
     var both = st.tab === 'lab' && st.view !== 'vid';      // 「両方」は 通算成績・ドラフト世代 だけ
@@ -70,6 +72,8 @@ iframe.on{display:block}
     document.querySelectorAll('#g-league button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.l === st.league); });
     document.querySelectorAll('#g-kind button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.k === st.kind); });
     document.getElementById('g-kind').hidden = !hasKind;
+    document.getElementById('g-farm').hidden = !(st.tab === 'games' && st.league === 'npb');
+    document.querySelectorAll('#g-farm button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.f === st.farm); });
     document.getElementById('k-both').hidden = !both;
   }
   function show(hash) {
@@ -90,6 +94,7 @@ iframe.on{display:block}
     st.tab = b.dataset.t; if (b.dataset.v) st.view = b.dataset.v; show();
   });
   document.getElementById('g-league').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { st.league = b.dataset.l; show(); } });
+  document.getElementById('g-farm').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { st.farm = b.dataset.f; ui(); apply(); try { localStorage.setItem('dashState', JSON.stringify(st)); } catch (x) {} } });
   document.getElementById('g-kind').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { st.kind = b.dataset.k; ui(); apply(); try { localStorage.setItem('dashState', JSON.stringify(st)); } catch (x) {} } });
   window.addEventListener('message', function (e) {
     if (e.origin !== location.origin || !e.data) return;
