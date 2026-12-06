@@ -490,6 +490,7 @@ header{background:rgba(6,16,30,0.97);border-bottom:1px solid var(--border);backd
   .emb .h-brand{display:none;}
   .emb header{padding:6px 12px;}
   .emb .league-tabs-wrap{width:100%;}
+  .emb #leagueTab1,.emb #leagueTab2{display:none;}
   /* ランキング表を、選手カードの表くらいの高さにそろえる */
   .rank-num-col{font-size:15px !important;width:20px !important;min-width:20px !important;}
   .rnk-data-row [style*="padding:7px 4px"]{padding:3px 4px !important;}
@@ -7237,6 +7238,7 @@ function pitchRowClick(idx, force) {
   window.addEventListener('message', function(e){      // ダッシュボードの上のボタン（NPB/MLB）から
     if(e.origin !== location.origin || !e.data || e.data.type !== 'ctl') return;
     if((e.data.league === 'npb' || e.data.league === 'mlb') && e.data.league !== currentSport) switchSport(e.data.league);
+    if(currentSport === 'npb' && (e.data.farm === 'ichi' || e.data.farm === 'ni')) switchLeague(e.data.farm);
   });
   function switchSport(sport) {
     if (sport === currentSport) return;
