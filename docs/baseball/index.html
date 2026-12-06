@@ -2823,7 +2823,7 @@ function _rkBg(rk, total, loIsBest=false){
 // スマホでは長いチーム名を3文字以内に略す
 function abbrTeam(t){
   if(!t||window.innerWidth>768) return t;
-  const M={'ソフトバンク':'ソフト','オリックス':'オリ','ヤクルト':'ヤク','日本ハム':'日ハム','DeNA':'De','ベイスターズ':'De'};
+  const M={'ソフトバンク':'SB','オリックス':'オリ','ヤクルト':'ヤク','日本ハム':'日ハム','DeNA':'De','ベイスターズ':'De'};
   return M[t]||String(t).slice(0,3);
 }
 function rankTableHeader(cols, tableId, defaultKey, isOverall=false){
