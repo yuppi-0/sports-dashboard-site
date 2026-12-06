@@ -344,6 +344,22 @@
   td.rs-hl{ background-image:linear-gradient(rgba(255,255,255,0.09), rgba(255,255,255,0.09)) !important; }
   .ctitle, .hm-canvas-title{ min-height:12px; line-height:12px !important; margin-bottom:5px !important; }
   .emb .xnav,.emb .league-toggle,.emb .mode-switch{display:none !important}
+
+  /* ダッシュボードの中（スマホ）：上の固定部分をコンパクトに */
+  @media (max-width:720px){
+    .emb .app > header{ padding:3px 12px !important; }
+    .emb .app > header .header-change-player-btn{ padding:4px 11px !important; font-size:11px !important; margin-left:auto; }
+    .emb .p-avatar{ display:none !important; }
+    .emb .p-sticky-header{ padding:4px 0 !important; }
+    .emb .p-header{ gap:0 !important; }
+    .emb .p-name-row{ gap:4px 8px !important; }
+    .emb .p-meta-row{ margin-top:1px !important; }
+    .emb .stat-grid{ gap:4px !important; margin-top:5px !important; }
+    .emb .stat-box{ padding:3px 2px !important; border-radius:6px !important; }
+    .emb .stat-box .label{ font-size:9px !important; min-height:0 !important; margin-bottom:0 !important; line-height:1.15 !important; }
+    .emb .stat-box .value{ font-size:13px !important; min-height:0 !important; line-height:1.15 !important; }
+    .emb .stat-box .rank{ font-size:8px !important; min-height:0 !important; margin-top:0 !important; line-height:1.15 !important; }
+  }
 </style>
 <!-- 各モード固有のCSS。表示中のモードだけ media="all"、もう一方は media="not all" で無効化する -->
 <style id="css-pitcher" media="not all">
@@ -3050,14 +3066,14 @@ function renderCard(d){
             <div class="p-name-row">
               <div class="p-name">${escapeHtml(d.name)}</div>
               ${d._availableYears && d._availableYears.length > 1 ? yearMselHtml(d._availableYears, selectedYearsOf(d)) : ""}
-            </div>
-            <div class="p-meta-row">
-              <span class="p-meta">${escapeHtml(d.team || "")}・${escapeHtml(d.throws_bats || "")}・${escapeHtml(d.role || "")}・${escapeHtml(formatSeasonResult(d))}</span>
               ${d._farmData ? `
               <div class="farm-toggle">
                 <button type="button" class="farm-toggle-btn ${!d._isFarm ? "active" : ""}" data-farm="0">1軍</button>
                 <button type="button" class="farm-toggle-btn ${d._isFarm ? "active" : ""}" data-farm="1">2軍</button>
               </div>` : ""}
+            </div>
+            <div class="p-meta-row">
+              <span class="p-meta">${escapeHtml(d.team || "")}・${escapeHtml(d.throws_bats || "")}・${escapeHtml(d.role || "")}・${escapeHtml(formatSeasonResult(d))}</span>
             </div>
           </div>
         </div>
@@ -7227,14 +7243,14 @@ function renderPlayerCard(card, llm){
             <div class="p-name-row">
               <div class="p-name">${escapeHtml(card.name)}</div>
               ${renderSeasonTabs(years, currentSeasonYear)}
-            </div>
-            <div class="p-meta-row">
-              ${countLineHtml}
               ${card._farmData ? `
               <div class="farm-toggle">
                 <button type="button" class="farm-toggle-btn ${!card._isFarm ? "active" : ""}" data-farm="0">1軍</button>
                 <button type="button" class="farm-toggle-btn ${card._isFarm ? "active" : ""}" data-farm="1">2軍</button>
               </div>` : ""}
+            </div>
+            <div class="p-meta-row">
+              ${countLineHtml}
             </div>
           </div>
         </div>
