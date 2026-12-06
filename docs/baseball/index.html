@@ -522,6 +522,21 @@ header{background:rgba(6,16,30,0.97);border-bottom:1px solid var(--border);backd
   .rnk-data-row [style*="font-size:10px"]{font-size:9px !important;}
   .rnk-tbl tbody td{padding:5px 6px;}
   .rnk-tbl thead th{padding:6px;}
+  /* ランキング表: 選手名の列を狭くして、横スクロールしても左に固定する */
+  .rnk-data-row > div > div:first-child,
+  .rnk-col-hdr > div > div:first-child{position:sticky;left:0;z-index:3;background:var(--bg3);}
+  .rnk-data-row [style*="text-overflow:ellipsis"]{white-space:normal !important;line-height:1.25;}
+  .rnk-data-row [style*="font-size:12px;font-weight:700"]{font-size:11px !important;}
+  .rnk-data-row [style*="padding:7px 8px 7px 16px"]{padding:4px 4px 4px 6px !important;}
+  .rnk-col-hdr [style*="padding:6px 8px 8px 16px"]{padding:6px 4px 8px 8px !important;}
+  .rnk-data-row [style*="color:#94a3b8;font-weight:600;white-space:nowrap"]{white-space:normal !important;font-size:10px !important;line-height:1.25;padding:3px 4px !important;}
+  .rnk-tbl th:first-child,.rnk-tbl td:first-child{position:sticky;left:0;z-index:3;background:var(--bg3);width:124px;min-width:124px;max-width:124px;white-space:normal;padding-left:6px !important;padding-right:4px !important;}
+  .rnk-data-row span[style*="margin-left:4px"],.rnk-tbl td span[style*="margin-left:4px"]{white-space:nowrap;display:inline-block;}
+  .rnk-tbl th[style*="min-width:180px"],.rnk-tbl td[style*="min-width:180px"]{min-width:124px !important;width:124px !important;max-width:124px !important;}
+  .rnk-tbl td[style*="min-width:180px"] [style*="font-size:13px"]{font-size:11px !important;}
+  .rnk-tbl th[style*="min-width:70px"]{min-width:58px !important;}
+  .rnk-tbl td:first-child [style*="font-size:14px"],.rnk-tbl td:first-child [style*="font-size:15px"]{font-size:12px !important;}
+
 
   .main-body{display:block;}
   .game-sidebar{
@@ -2732,14 +2747,14 @@ function rnkSort(tableId, key, headerEl) {
   const dispRkMap = allRkMaps[key] || new Map();
 
   const SHOW = 5;
-  const COL_W=80, NAME_W=200;
+  const COL_W=80, NAME_W=(window.innerWidth<=768?118:200);
   const isOverall = colEls.some(el => el.dataset.key === 'kbbpct');
 
   const makeRowHtml = r => {
     const tc = TC[r.team]||'var(--text3)';
     const displayRank = dispRkMap.get(r)||1;
     const pitchBadge = r.pitchName ? `${r.pitchName}${r.pitchCount?' ('+r.pitchCount+'球)':''}` : '';
-    const pitchColW = (!isOverall && r.pitchName) ? 90 : 0;
+    const pitchColW = (!isOverall && r.pitchName) ? (window.innerWidth<=768?96:90) : 0;
     const pitchHtml = pitchColW
       ? `<div style="display:table-cell;width:${pitchColW}px;min-width:${pitchColW}px;padding:7px 8px;vertical-align:middle;font-family:'DM Mono';font-size:11px;color:#94a3b8;font-weight:600;white-space:nowrap;">${pitchBadge}</div>` : '';
     const minW = NAME_W + pitchColW + colEls.length * COL_W;
@@ -2802,8 +2817,8 @@ function _rkBg(rk, total, loIsBest=false){
 }
 
 function rankTableHeader(cols, tableId, defaultKey, isOverall=false){
-  const COL_W=80; const NAME_COL_W=200;
-  const pitchColW = isOverall ? 0 : 90;
+  const COL_W=80; const NAME_COL_W=(window.innerWidth<=768?118:200);
+  const pitchColW = isOverall ? 0 : (window.innerWidth<=768?96:90);
   const pitchColHtml = isOverall ? '' : `<div style="display:table-cell;width:${pitchColW}px;min-width:${pitchColW}px;padding:6px 8px 8px 8px;border-bottom:1px solid var(--border2)"><span style="font-size:10px;font-weight:700;color:#94a3b8;font-family:'DM Mono'">球種(球数)</span></div>`;
   return`<div class="rnk-col-hdr" style="display:table;table-layout:fixed;width:100%;min-width:${NAME_COL_W+pitchColW+(cols.length*COL_W)}px;background:var(--bg3);">
     <div style="display:table-row">
@@ -2815,10 +2830,10 @@ function rankTableHeader(cols, tableId, defaultKey, isOverall=false){
 }
 
 function rankRowDouble(rank, name, team, pitchName, vals, isOverall=false){
-  const COL_W=80; const NAME_COL_W=200;
+  const COL_W=80; const NAME_COL_W=(window.innerWidth<=768?118:200);
   const displayVals=Array.isArray(vals)?vals:vals.filter(v=>v&&v.value!==undefined);
   const teamColor=TC[team]||'var(--text3)';
-  const pitchColW = isOverall ? 0 : 90;
+  const pitchColW = isOverall ? 0 : (window.innerWidth<=768?96:90);
   const pitchBadgeText = pitchName ? `${pitchName}${vals._pitchCount?' ('+vals._pitchCount+'球)':''}` : '';
   const pitchColHtml = isOverall ? '' : `<div style="display:table-cell;width:${pitchColW}px;min-width:${pitchColW}px;padding:7px 8px;vertical-align:middle;font-family:'DM Mono';font-size:11px;color:#94a3b8;font-weight:600;white-space:nowrap;">${pitchBadgeText}</div>`;
 
