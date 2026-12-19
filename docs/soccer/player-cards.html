@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>サッカー選手AI解釈カード</title>
+<script>try{if(window.top!==window)document.documentElement.classList.add('emb')}catch(e){document.documentElement.classList.add('emb')}</script>
 <style>
   :root{
     --bg:#05080F; --panel:#0F1B2E; --panel-alt:#111F33; --border:rgba(59,130,246,0.16);
@@ -179,6 +180,33 @@
     .kpi .v{ font-size:13.5px; }
     .kpi .v .u{ font-size:8px; margin-left:1px; }
   }
+
+  /* ── ダッシュボード内（iframe）: リーグ・年度は上のバーで選ぶので、このページ側のは隠す ── */
+  .emb header, .emb #leagueSelect{ display:none !important; }
+  .emb .filter-panel-row:has(#leagueSelect){ display:none; }
+  .emb .filter-panel-label:nth-of-type(2){ display:none; }
+  #fToggle{ display:none; }
+  @media (max-width:720px){
+    /* 絞り込みを閉じられるように（野球のダッシュボードと同じ） */
+    #fToggle{ display:inline-flex; align-items:center; background:var(--panel); border:1px solid rgba(148,163,184,0.2); color:var(--text);
+      border-radius:8px; font-size:12px; padding:6px 12px; cursor:pointer; white-space:nowrap; }
+    .filter-panel.fclosed > :not(.fhead){ display:none; }
+    .fhead{ display:flex; gap:6px; align-items:center; }
+    .fhead .search-input{ flex:1; min-width:0; }
+    .filter-panel{ padding:6px 10px; gap:5px; }
+    .filter-panel-label{ display:none; }
+    .player-item{ padding:6px 10px; }
+    .player-item .name{ font-size:13px; }
+    .player-item .meta{ font-size:10.5px; margin-top:0; }
+    .player-list{ padding:4px 6px 16px; }
+    .emb .p-sticky-top, .emb .back-btn{ margin-top:4px; padding:4px 10px; font-size:11px; }
+    .emb .p-head{ padding:6px 12px; }
+    .emb .p-name{ font-size:16px; }
+    .emb .p-sub{ font-size:11px; }
+    .kpi{ padding:3px 3px; }
+    .kpi .v{ font-size:12.5px; }
+    .card{ padding:10px 12px; margin-bottom:8px; }
+  }
 </style>
 </head>
 <body>
@@ -193,7 +221,7 @@
   <div class="body-layout" id="bodyLayout">
     <aside class="sidebar">
       <div class="filter-panel">
-        <input id="searchInput" type="text" class="search-input" placeholder="選手名で検索">
+        <div class="fhead"><input id="searchInput" type="text" class="search-input" placeholder="選手名で検索"><button type="button" id="fToggle">絞り込み ▲</button></div>
         <div class="filter-panel-label">並び替え</div>
         <div class="filter-panel-row">
           <select id="sortField" class="filter-select"></select>
@@ -479,6 +507,7 @@ async function init(){
   leagueEl.innerHTML = `<option value="all">全リーグ</option>` + leagues.map(k => `<option value="${esc(k)}">${esc(manifest.leagues[k].label)}</option>`).join("");
   leagueEl.value = league;
   fillSeasonSelect();
+  if(ctlMsg){ const m = ctlMsg; ctlMsg = null; applyCtl(m); return; }
   loadPlayers();
 }
 function fillSeasonSelect(){
@@ -579,6 +608,7 @@ async function loadPlayers(){
   if(my !== loadToken) return;
   aiOnlyEl.disabled = !years.some(y => llmCache[y] && llmCache[y].byTeamName.size > 0);
   renderList();
+  trySelectPending();
 }
 
 function applyFilters(){
@@ -943,6 +973,33 @@ mainEl.addEventListener("click", (e) => {
   }
 });
 mainEl.addEventListener("toggle", (e) => { const k = e.target.dataset && e.target.dataset.k; if(k) openState[k] = e.target.open; }, true);
+
+// ── ダッシュボード（上のバー）との連携 ──
+let ctlMsg = null, pendingSelect = null;
+function applyCtl(m){
+  if(!manifest){ ctlMsg = m; return; }
+  const lg = m.league && (m.league === "all" || manifest.leagues[m.league]) ? m.league : league;
+  const changed = lg !== league;
+  league = lg; leagueEl.value = lg; fillSeasonSelect();
+  const ss = m.season && (m.season === "all" || seasonsUnion().some(x => String(x.year) === String(m.season))) ? String(m.season) : seasonSel;
+  const sChanged = ss !== seasonSel;
+  seasonSel = ss; seasonEl.value = ss;
+  if(changed || sChanged || !allPlayers.length) loadPlayers();
+  else trySelectPending();
+}
+function trySelectPending(){
+  if(!pendingSelect || !allPlayers.length) return;
+  const q = nk(pendingSelect.name), p = allPlayers.find(x => nk(x.name) === q && (!pendingSelect.team || nk(x.team) === nk(pendingSelect.team))) || allPlayers.find(x => nk(x.name) === q);
+  pendingSelect = null;
+  if(p) selectPlayer(p.key);
+}
+window.addEventListener("message", (e) => {
+  if(e.origin !== location.origin || !e.data) return;
+  if(e.data.type === "ctl") applyCtl(e.data);
+  else if(e.data.type === "select"){ pendingSelect = { name: e.data.name, team: e.data.team }; trySelectPending(); }
+});
+const fToggle = document.getElementById("fToggle"), fPanel = document.querySelector(".filter-panel");
+fToggle.addEventListener("click", () => { const c = fPanel.classList.toggle("fclosed"); fToggle.textContent = c ? "絞り込み ▼" : "絞り込み ▲"; });
 
 init();
 </script>

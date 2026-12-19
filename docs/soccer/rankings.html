@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>サッカー選手ランキング</title>
+<script>try{if(window.top!==window)document.documentElement.classList.add('emb')}catch(e){document.documentElement.classList.add('emb')}</script>
+<style>
+  :root{
+    --bg:#05080F; --panel:#0F1B2E; --panel-alt:#111F33; --border:rgba(59,130,246,0.16);
+    --text:#E2E8F0; --text-dim:#94A3B8; --text-bright:#F1F5F9; --blue:#3B82F6; --blue-text:#93C5FD; --gold:#F59E0B;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; margin:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,"Hiragino Sans","Helvetica Neue",Arial,sans-serif; -webkit-text-size-adjust:100%; }
+  .app{ display:flex; flex-direction:column; height:100dvh; }
+  header{ padding:12px 16px 8px; border-bottom:1px solid var(--border); flex-shrink:0; }
+  .emb header{ display:none; }
+  header h1{ font-size:16px; margin:0; color:var(--text-bright); }
+  .filters{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding:8px 14px; border-bottom:1px solid var(--border); flex-shrink:0; }
+  .seg{ display:flex; gap:3px; background:var(--panel); border-radius:6px; padding:2px; overflow-x:auto; scrollbar-width:none; max-width:100%; }
+  .seg::-webkit-scrollbar{ display:none; }
+  .seg button{ border:none; background:transparent; color:var(--text-dim); font-size:11px; font-weight:700; padding:4px 10px; border-radius:5px; cursor:pointer; white-space:nowrap; }
+  .seg button.on{ background:var(--blue); color:#fff; }
+  .filters input[type=search], .filters select{ background:var(--panel); border:1px solid rgba(148,163,184,0.2); border-radius:6px; color:var(--text); font-size:12px; padding:5px 8px; outline:none; }
+  .filters input[type=search]{ width:130px; font-size:16px; padding:3px 8px; }
+  .note{ font-size:10.5px; color:var(--text-dim); padding:6px 14px 0; }
+  .wrap{ flex:1; overflow:auto; -webkit-overflow-scrolling:touch; }
+  table{ border-collapse:separate; border-spacing:0; width:max-content; min-width:100%; }
+  th, td{ padding:5px 8px; font-size:12px; white-space:nowrap; border-bottom:1px solid rgba(255,255,255,0.05); }
+  thead th{ position:sticky; top:0; z-index:5; background:var(--panel); color:var(--text-dim); font-size:10px; font-weight:700; text-align:right; cursor:pointer; user-select:none; border-bottom:1px solid var(--border); }
+  thead th.on{ color:var(--blue-text); }
+  th:first-child, td:first-child{ position:sticky; left:0; z-index:4; background:var(--bg) !important; width:128px; min-width:128px; max-width:128px; text-align:left; padding-left:8px; }
+  thead th:first-child{ z-index:6; background:var(--panel) !important; cursor:default; }
+  td.num{ text-align:right; font-family:ui-monospace,"DM Mono",monospace; }
+  .rk{ display:inline-block; width:20px; text-align:right; color:var(--gold); font-weight:700; font-size:13px; margin-right:6px; vertical-align:top; }
+  .nm{ display:inline-block; max-width:92px; vertical-align:top; }
+  .nm b{ display:block; font-size:11.5px; color:var(--text-bright); overflow:hidden; text-overflow:ellipsis; cursor:pointer; border-bottom:1px solid rgba(59,130,246,0.35); width:fit-content; max-width:100%; }
+  .nm span{ display:block; font-size:9px; color:var(--text-dim); overflow:hidden; text-overflow:ellipsis; }
+  .more{ display:block; margin:10px auto 24px; background:var(--panel); border:1px solid rgba(148,163,184,0.2); color:var(--text); border-radius:8px; padding:6px 18px; font-size:12px; cursor:pointer; }
+  .empty{ padding:40px 10px; text-align:center; color:var(--text-dim); font-size:13px; }
+  @media (max-width:720px){ .filters{ padding:6px 10px; gap:6px; } th, td{ padding:4px 6px; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header><h1>サッカー選手ランキング</h1></header>
+  <div class="filters">
+    <div class="seg" id="posSeg"></div>
+    <select id="minSel" aria-label="出場時間">
+      <option value="0">出場時間 指定なし</option><option value="450">450分以上</option><option value="900" selected>900分以上</option><option value="1500">1500分以上</option><option value="2200">2200分以上</option>
+    </select>
+    <input id="q" type="search" placeholder="選手名">
+  </div>
+  <div class="note" id="note"></div>
+  <div class="wrap" id="wrap"><div class="empty">読み込み中…</div></div>
+</div>
+<script>
+const COLS = [
+  ["rating_avg", "平均評価", 2],
+  ["matches", "出場", 0],
+  ["minutes", "出場分", 0],
+  ["goals", "ゴール", 0],
+  ["assists", "アシスト", 0],
+  ["goals_p90", "G/90", 2],
+  ["assists_p90", "A/90", 2],
+  ["key_passes_p90", "キーパス/90", 2],
+  ["big_chances_created_p90", "BC創出/90", 2],
+  ["progressive_passes_p90", "前進パス/90", 1],
+  ["tackles_p90", "タックル/90", 2],
+  ["interceptions_p90", "インターセプト/90", 2],
+];
+const POS = [["", "全"], ["FW", "FW"], ["WG", "WG"], ["MF", "MF"], ["CB", "CB"], ["SB", "SB"], ["GK", "GK"]];
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+let manifest = null, league = "all", season = "all", players = [], pos = "", sortKey = "rating_avg", sortDir = -1, show = 50, loadTok = 0, ctlMsg = null, curSeason = "";
+
+async function getJson(url){ const r = await fetch(url + (url.includes("?") ? "&" : "?") + "_=" + Date.now(), { cache: "no-store" }); if(!r.ok) throw new Error(r.status); return r.json(); }
+const seasonsOf = (lg) => ((manifest.leagues[lg] || {}).seasons || []);
+function resolveSeason(){      // 「すべて」のときは、試合数が十分ある最新の年度を使う
+  const lgs = league === "all" ? Object.keys(manifest.leagues) : [league];
+  if(season !== "all" && lgs.some(lg => seasonsOf(lg).some(s => String(s.year) === String(season)))) return String(season);
+  const ys = new Set(); lgs.forEach(lg => seasonsOf(lg).forEach(s => { if((s.games ?? 99) >= 10) ys.add(Number(s.year)); }));
+  return String([...ys].sort((a, b) => b - a)[0] || Object.values(manifest.leagues)[0].seasons[0].year);
+}
+async function load(){
+  if(!manifest) return;
+  const my = ++loadTok, y = resolveSeason(); curSeason = y;
+  $("#wrap").innerHTML = '<div class="empty">読み込み中…</div>';
+  const lgs = league === "all" ? Object.keys(manifest.leagues) : [league];
+  const res = await Promise.all(lgs.filter(lg => seasonsOf(lg).some(s => String(s.year) === y)).map(lg =>
+    getJson(`data/games/${y}/${lg}/index.json`).then(idx => ({ lg, idx })).catch(() => null)));
+  if(my !== loadTok) return;
+  players = [];
+  res.filter(Boolean).forEach(({ lg, idx }) => (idx.players || []).forEach(p => {
+    const m = p.minutes || 0;
+    players.push({ ...p, lg, goals: p.goals_p90 != null ? Math.round(p.goals_p90 * m / 90) : null, assists: p.assists_p90 != null ? Math.round(p.assists_p90 * m / 90) : null });
+  }));
+  const lab = ((manifest.leagues[lgs[0]].seasons || []).find(s => String(s.year) === y) || {}).label || y;
+  $("#note").textContent = `${lab}シーズン ・ 列の見出しをタップで並べ替え ・ 選手名をタップで選手カードへ`;
+  show = 50; render();
+}
+function render(){
+  const q = $("#q").value.trim().toLowerCase(), minM = Number($("#minSel").value);
+  const list = players.filter(p => (!pos || p.group === pos) && (p.minutes || 0) >= minM && (!q || p.name.toLowerCase().includes(q)));
+  if(!list.length){ $("#wrap").innerHTML = '<div class="empty">該当する選手がいません（出場時間の条件をゆるめてみてください）</div>'; return; }
+  const get = (p) => p[sortKey];
+  list.sort((a, b) => { const x = get(a), y = get(b); if(x == null && y == null) return 0; if(x == null) return 1; if(y == null) return -1; return sortDir * (x - y) || (b.minutes - a.minutes); });
+  // 各列の中での相対位置で色を付ける（上位=青緑、下位=ピンク）
+  const sorted = {};
+  COLS.forEach(([k]) => { sorted[k] = list.map(p => p[k]).filter(v => v != null).sort((a, b) => a - b); });
+  const bg = (k, v) => {
+    if(v == null) return "";
+    const arr = sorted[k]; if(arr.length < 8) return "";
+    let lo = 0, hi = arr.length; while(lo < hi){ const m = (lo + hi) >> 1; if(arr[m] < v) lo = m + 1; else hi = m; }
+    const pct = lo / (arr.length - 1);
+    return pct >= 0.85 ? "rgba(18,165,178,0.40)" : pct >= 0.7 ? "rgba(18,165,178,0.25)" : pct >= 0.6 ? "rgba(18,165,178,0.12)" : pct <= 0.15 ? "rgba(238,122,151,0.38)" : pct <= 0.3 ? "rgba(238,122,151,0.18)" : pct <= 0.4 ? "rgba(238,122,151,0.10)" : "";
+  };
+  let rank = 0, prev = null, shown = 0;
+  const rows = list.slice(0, show).map((p, i) => {
+    const v = get(p); if(v !== prev){ rank = i + 1; prev = v; }
+    const cells = COLS.map(([k, , d]) => `<td class="num" style="background:${bg(k, p[k])}${k === sortKey ? ";font-weight:700;color:var(--text-bright)" : ""}">${p[k] == null ? "—" : Number(p[k]).toFixed(d)}</td>`).join("");
+    return `<tr><td><span class="rk">${rank}</span><span class="nm"><b data-id="${esc(p.id)}" data-name="${esc(p.name)}" data-team="${esc(p.team)}" data-lg="${esc(p.lg)}">${esc(p.name)}</b><span>${esc(p.team)} ・ ${esc(p.group)}</span></span></td>${cells}</tr>`;
+  }).join("");
+  const head = COLS.map(([k, l]) => `<th data-k="${k}" class="${k === sortKey ? "on" : ""}">${l}${k === sortKey ? (sortDir < 0 ? " ↓" : " ↑") : ""}</th>`).join("");
+  $("#wrap").innerHTML = `<table><thead><tr><th>選手</th>${head}</tr></thead><tbody>${rows}</tbody></table>` +
+    (list.length > show ? `<button class="more" id="more">もっと見る（残り${list.length - show}人）</button>` : "");
+}
+$("#posSeg").innerHTML = POS.map(([k, l]) => `<button data-p="${k}" class="${k === pos ? "on" : ""}">${l}</button>`).join("");
+$("#posSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if(!b) return; pos = b.dataset.p; document.querySelectorAll("#posSeg button").forEach(x => x.classList.toggle("on", x === b)); show = 50; render(); });
+$("#minSel").addEventListener("change", () => { show = 50; render(); });
+$("#q").addEventListener("input", () => { show = 50; render(); });
+$("#wrap").addEventListener("click", (e) => {
+  const th = e.target.closest("th[data-k]");
+  if(th){ const k = th.dataset.k; if(sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = -1; } render(); return; }
+  if(e.target.id === "more"){ show += 50; render(); return; }
+  const b = e.target.closest("b[data-name]");
+  if(b) parent.postMessage({ type: "goto", tab: "cards", name: b.dataset.name, team: b.dataset.team, league: b.dataset.lg, season: curSeason }, location.origin);
+});
+window.addEventListener("message", (e) => {
+  if(e.origin !== location.origin || !e.data || e.data.type !== "ctl") return;
+  if(!manifest){ ctlMsg = e.data; return; }
+  const lg = e.data.league, s = e.data.season;
+  const ch = (lg && lg !== league) || (s && String(s) !== String(season));
+  if(lg) league = lg; if(s) season = String(s);
+  if(ch || !players.length) load();
+});
+(async () => {
+  try{ manifest = await getJson("data/manifest.json"); }catch(e){ $("#wrap").innerHTML = '<div class="empty">データがありません</div>'; return; }
+  if(ctlMsg){ if(ctlMsg.league) league = ctlMsg.league; if(ctlMsg.season) season = String(ctlMsg.season); ctlMsg = null; }
+  load();
+})();
+</script>
+</body>
+</html>
