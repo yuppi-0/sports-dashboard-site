@@ -7,7 +7,7 @@ name: soccer-update
 # （WhoScoredはCAPTCHAが出るため、取得そのものは GitHub Actions では行わない）
 on:
   schedule:
-    - cron: "30 21 * * *"   # 毎日 JST 6:30（PC側が前日までにデータをpushしておく想定）。変更がなければ何もしない
+    - cron: "0 3 * * 2"   # 毎週火曜 JST 12:00（月曜夜のリーグ戦まで終わったあと。PC側は火曜 JST 10:00 に取得してpushしておく想定）。変更がなければ何もしない
   workflow_dispatch:
     inputs:
       leagues:
