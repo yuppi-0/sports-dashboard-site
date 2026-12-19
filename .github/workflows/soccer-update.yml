@@ -6,6 +6,8 @@ name: soccer-update
 # matches は1ファイルが25MiBを超えるため、run.py --split-by-league でリーグ別（all_leagues_matches_<年>_<League>.xlsx）に分けて置く。
 # （WhoScoredはCAPTCHAが出るため、取得そのものは GitHub Actions では行わない）
 on:
+  schedule:
+    - cron: "30 21 * * *"   # 毎日 JST 6:30（PC側が前日までにデータをpushしておく想定）。変更がなければ何もしない
   workflow_dispatch:
     inputs:
       leagues:
@@ -54,7 +56,13 @@ jobs:
           LEAGUES: ${{ inputs.leagues }}
           SEASONS: ${{ inputs.seasons }}
           MIN_MINUTES: ${{ inputs.min_minutes }}
+          EVENT: ${{ github.event_name }}
         run: |
+          # 定期実行のときは、いま進行中のシーズン（7月以降はその年、1〜6月は前年が開幕年）だけを作り直す
+          if [ "$EVENT" = "schedule" ] && [ -z "$SEASONS" ]; then
+            m=$(date -u +%-m); y=$(date -u +%Y)
+            if [ "$m" -ge 7 ]; then SEASONS=$y; else SEASONS=$((y-1)); fi
+          fi
           args=()
           if [ -n "$LEAGUES" ]; then args+=(--leagues $LEAGUES); fi
           if [ -n "$SEASONS" ]; then args+=(--seasons $SEASONS); fi
