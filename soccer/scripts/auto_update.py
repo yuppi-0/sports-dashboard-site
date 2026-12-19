@@ -1,5 +1,5 @@
 """PC上で、WhoScoredの取得 → 結合xlsx → データリポジトリへpush までを1本で行う。
-push後は、GitHub Actions の soccer-update（毎日 JST 6:30）が、サイトのカードJSONを作り直す。
+push後は、GitHub Actions の soccer-update（毎週火曜 JST 12:00）が、サイトのカードJSONを作り直す。
 
 使い方（例）:
     python soccer/scripts/auto_update.py --data-repo ~/sports-dashboard-data
@@ -7,8 +7,8 @@ push後は、GitHub Actions の soccer-update（毎日 JST 6:30）が、サイ�
     --leagues Premier LaLiga   対象リーグ（省略で全リーグ）
 
 定期実行の例:
-    Mac/Linux (cron, 毎朝5時):  0 5 * * *  cd ~/sports-dashboard-site && python3 soccer/scripts/auto_update.py --data-repo ~/sports-dashboard-data >> ~/soccer_auto.log 2>&1
-    Windows: タスクスケジューラで上のコマンドを毎日実行
+    Mac/Linux (cron, 毎週火曜10時):  0 10 * * 2  cd ~/sports-dashboard-site && python3 soccer/scripts/auto_update.py --data-repo ~/sports-dashboard-data >> ~/soccer_auto.log 2>&1
+    Windows: タスクスケジューラで上のコマンドを毎週火曜10時に実行
 前提: pip install soccerdata pandas numpy openpyxl / データリポジトリをcloneして push できる状態。
 CAPTCHAが出て取得に失敗した日は、何もpushせず異常終了する（次の日にまた試す）。
 """
@@ -60,7 +60,7 @@ def main():
         return
     run(["git", "commit", "-q", "-m", f"サッカー自動取得: {today} ({season})"], cwd=repo)
     run(["git", "push", "-q"], cwd=repo)
-    print("push完了。サイト側は翌朝(JST 6:30)の自動更新で反映されます")
+    print("push完了。サイト側は火曜12:00(JST)の自動更新で反映されます")
 
 
 if __name__ == "__main__":
