@@ -58,6 +58,7 @@ def side(txt):
     elif txt and txt[-1] in MARK:
         mk, txt = MARK[txt[-1]], txt[:-1]
     fl = re.search(r"\{\{Flagicon\|([^}|]*)", txt)
+    txt = re.sub(r"\{\{仮リンク\|([^|}]*)[^}]*\}\}", r"\1", txt)
     txt = re.sub(r"\{\{[^}]*\}\}", "", txt)
     name = re.sub(r"\s+", " ", clean(txt)).strip()
     return mk, (fl.group(1) if fl else ""), name
@@ -89,12 +90,12 @@ def parse_fights(w):
         if L.startswith(";") and "試合" in L:
             hdr = clean(L.lstrip("; ")); i += 1; continue
         if L.startswith(":") and " vs" in L and hdr:
-            body = L[1:].strip()
+            body = re.sub(r"<ref[^>]*?/>|<ref[^>]*>.*?(?:</ref>|$)", "", L[1:], flags=re.S).strip()
             inline = None
             bm = re.split(r"<br\s*/?>", body, maxsplit=1, flags=re.I)
             if len(bm) == 2 and bm[1].strip():
                 body, inline = bm[0].strip(), bm[1].strip()
-            parts = re.split(r"\s+vs\.?\s+", body, maxsplit=1)
+            parts = re.split(r"\s+vs\.?\s*", body, maxsplit=1)
             res = (":" + inline) if inline else (lines[i + 1].strip() if i + 1 < len(lines) else "")
             if len(parts) == 2 and res.startswith(":"):
                 ma, fa, na = side(parts[0]); mb, fb, nb = side(parts[1])
