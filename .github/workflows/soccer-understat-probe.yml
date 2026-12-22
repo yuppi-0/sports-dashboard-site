@@ -19,17 +19,21 @@ jobs:
         run: |
           pip install -q requests
           python - <<'PY'
-          import re, requests
-          H={"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"}
-          r=requests.get("https://understat.com/league/EPL/2025",headers=H,timeout=30)
-          h=r.text
-          print("status",r.status_code,len(h))
-          print("TEXT:",re.sub(r"\s+"," ",re.sub(r"<[^>]+>"," ",h))[:500])
-          srcs=re.findall(r'<script[^>]*src="([^"]+)"',h); print("SRCS:",srcs)
-          for m in re.finditer(r"(JSON\.parse|getLeagueData|ajax|fetch\(|/main/)[^\n]{0,120}",h): print("HINT:",m.group(0)[:150])
-          for s in srcs:
-              u=s if s.startswith("http") else "https://understat.com/"+s.lstrip("/")
-              t=requests.get(u,headers=H,timeout=30).text
-              print("JS",u,len(t))
-              for m in re.finditer(r"[\"'`]([^\"'`]*(?:getLeagueData|getPlayerData|getTeamData|/api/|league/)[^\"'`]*)[\"'`]",t): print("   URL:",m.group(1)[:120])
+          import requests, json
+          B="https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1"
+          sb=requests.get(B+"/scoreboard?dates=20261212-20261220",timeout=30).json()
+          ev=[e for e in sb.get("events",[]) if e["status"]["type"]["completed"]]
+          print("finished events:",len(ev))
+          e=ev[0]; print(e["name"],e["id"])
+          sm=requests.get(B+"/summary?event="+e["id"],timeout=30).json()
+          print("summary keys:",list(sm))
+          ros=sm.get("rosters") or []
+          print("rosters:",len(ros))
+          if ros:
+              r0=ros[0]["roster"]; print("players in roster:",len(r0))
+              pl=r0[0]; print("player keys:",list(pl))
+              print("athlete:",json.dumps(pl.get("athlete"),ensure_ascii=False)[:200])
+              print("stats:",json.dumps(pl.get("stats"),ensure_ascii=False)[:1500])
+              print("position/subbedIn:",pl.get("position"),pl.get("starter"),pl.get("subbedIn"),pl.get("subbedOut"))
+          print("boxscore keys:",list((sm.get("boxscore") or {})))
           PY
