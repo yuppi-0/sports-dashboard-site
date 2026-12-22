@@ -56,7 +56,12 @@
   <div class="wrap" id="wrap"><div class="empty">読み込み中…</div></div>
 </div>
 <script>
-const COLS = [
+const COLS_ESPN = [
+  ["matches", "出場", 0], ["starts", "先発", 0], ["minutes", "出場分", 0], ["goals", "ゴール", 0], ["assists", "アシスト", 0],
+  ["goals_p90", "G/90", 2], ["assists_p90", "A/90", 2], ["shots_p90", "シュート/90", 2], ["sot_p90", "枠内/90", 2],
+  ["fouled_p90", "被ファウル/90", 2], ["fouls_p90", "ファウル/90", 2], ["yellow", "警告", 0], ["red", "退場", 0], ["saves_p90", "セーブ/90(GK)", 2],
+];
+let COLS = [
   ["rating_avg", "平均評価", 2],
   ["matches", "出場", 0],
   ["minutes", "出場分", 0],
@@ -70,6 +75,8 @@ const COLS = [
   ["tackles_p90", "タックル/90", 2],
   ["interceptions_p90", "インターセプト/90", 2],
 ];
+const COLS_FULL = COLS;
+let espnMode = false, espnIdx = null;
 const POS = [["", "全"], ["FW", "FW"], ["WG", "WG"], ["MF", "MF"], ["CB", "CB"], ["SB", "SB"], ["GK", "GK"]];
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
@@ -77,6 +84,12 @@ let manifest = null, league = "all", season = "all", players = [], pos = "", sor
 
 async function getJson(url){ const r = await fetch(url + (url.includes("?") ? "&" : "?") + "_=" + Date.now(), { cache: "no-store" }); if(!r.ok) throw new Error(r.status); return r.json(); }
 const seasonsOf = (lg) => ((manifest.leagues[lg] || {}).seasons || []);
+function applyEspn(m, ix){   // ESPNの集計のほうが試合数が多いシーズンは、簡易版(ESPN)を使う
+  Object.entries(ix.seasons || {}).forEach(([y, lgs]) => Object.entries(lgs).forEach(([lg, v]) => {
+    const s = ((m.leagues[lg] || {}).seasons || []).find(x => String(x.year) === y);
+    if(s && v.games > (s.games || 0)){ s.games = v.games; s.espn = true; }
+  }));
+}
 function resolveSeason(){      // 「すべて」のときは、試合数が十分ある最新の年度を使う
   const lgs = league === "all" ? Object.keys(manifest.leagues) : [league];
   if(season !== "all" && lgs.some(lg => seasonsOf(lg).some(s => String(s.year) === String(season)))) return String(season);
@@ -88,16 +101,22 @@ async function load(){
   const my = ++loadTok, y = resolveSeason(); curSeason = y;
   $("#wrap").innerHTML = '<div class="empty">読み込み中…</div>';
   const lgs = league === "all" ? Object.keys(manifest.leagues) : [league];
+  espnMode = lgs.some(lg => seasonsOf(lg).some(s => String(s.year) === y && s.espn));
+  COLS = espnMode ? COLS_ESPN : COLS_FULL;
+  if(espnMode && !COLS.some(c => c[0] === sortKey)) sortKey = "goals";
+  if(!espnMode && !COLS.some(c => c[0] === sortKey)) sortKey = "rating_avg";
   const res = await Promise.all(lgs.filter(lg => seasonsOf(lg).some(s => String(s.year) === y)).map(lg =>
-    getJson(`data/games/${y}/${lg}/index.json`).then(idx => ({ lg, idx })).catch(() => null)));
+    getJson(espnMode ? `data/espn/${y}/${lg}.json` : `data/games/${y}/${lg}/index.json`).then(idx => ({ lg, idx })).catch(() => null)));
   if(my !== loadTok) return;
   players = [];
   res.filter(Boolean).forEach(({ lg, idx }) => (idx.players || []).forEach(p => {
     const m = p.minutes || 0;
+    if(espnMode){ players.push({ ...p, lg }); return; }
     players.push({ ...p, lg, goals: p.goals_p90 != null ? Math.round(p.goals_p90 * m / 90) : null, assists: p.assists_p90 != null ? Math.round(p.assists_p90 * m / 90) : null });
   }));
   const lab = ((manifest.leagues[lgs[0]].seasons || []).find(s => String(s.year) === y) || {}).label || y;
-  $("#note").textContent = `${lab}シーズン ・ 列の見出しをタップで並べ替え ・ 選手名をタップで選手カードへ`;
+  $("#note").textContent = espnMode ? `${lab}シーズン（簡易版: ESPN集計・毎週火曜更新。評価・パス・守備の指標はありません） ・ 列の見出しをタップで並べ替え` : `${lab}シーズン ・ 列の見出しをタップで並べ替え ・ 選手名をタップで選手カードへ`;
+  if(espnMode){ const mx = Math.max(0, ...players.map(p => p.minutes || 0)); const opts = [...$("#minSel").options].map(o => Number(o.value)); $("#minSel").value = String(Math.max(...opts.filter(v => v <= mx * 0.3))); }
   show = 50; render();
 }
 function render(){
@@ -135,7 +154,7 @@ $("#wrap").addEventListener("click", (e) => {
   if(th){ const k = th.dataset.k; if(sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = -1; } render(); return; }
   if(e.target.id === "more"){ show += 50; render(); return; }
   const b = e.target.closest("b[data-name]");
-  if(b) parent.postMessage({ type: "goto", tab: "cards", name: b.dataset.name, team: b.dataset.team, league: b.dataset.lg, season: curSeason }, location.origin);
+  if(b && !espnMode) parent.postMessage({ type: "goto", tab: "cards", name: b.dataset.name, team: b.dataset.team, league: b.dataset.lg, season: curSeason }, location.origin);
 });
 window.addEventListener("message", (e) => {
   if(e.origin !== location.origin || !e.data || e.data.type !== "ctl") return;
@@ -146,7 +165,7 @@ window.addEventListener("message", (e) => {
   if(ch || !players.length) load();
 });
 (async () => {
-  try{ manifest = await getJson("data/manifest.json"); }catch(e){ $("#wrap").innerHTML = '<div class="empty">データがありません</div>'; return; }
+  try{ manifest = await getJson("data/manifest.json"); try{ espnIdx = await getJson("data/espn/index.json"); applyEspn(manifest, espnIdx); }catch(e){} }catch(e){ $("#wrap").innerHTML = '<div class="empty">データがありません</div>'; return; }
   if(ctlMsg){ if(ctlMsg.league) league = ctlMsg.league; if(ctlMsg.season) season = String(ctlMsg.season); ctlMsg = null; }
   load();
 })();

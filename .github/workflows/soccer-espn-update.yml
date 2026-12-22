@@ -1,0 +1,48 @@
+name: soccer-espn-update
+
+# 進行中シーズンを、ESPNの試合別選手データから簡易集計して docs/soccer/data/espn/ に書き出す（毎週火曜 JST 12:00）。
+# WhoScored(評価・パス・守備の指標)はActionsから取れないため、最新シーズンはこの簡易版（出場・ゴール・アシスト・シュート等）を使う。
+on:
+  schedule:
+    - cron: "0 3 * * 2"
+  workflow_dispatch:
+    inputs:
+      season:
+        description: "開幕年（空なら進行中のシーズン）"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sports-dashboard-site-push
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests
+      - name: ESPNから集計
+        env:
+          SEASON: ${{ inputs.season }}
+        run: |
+          args=(); if [ -n "$SEASON" ]; then args+=(--season "$SEASON"); fi
+          python soccer/scripts/fetch_espn.py "${args[@]}"
+      - name: コミットしてpush
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/soccer/data/espn soccer/espn_cache
+          if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
+          git commit -m "サッカー(ESPN)自動更新: $(date -u +%F)"
+          for i in 1 2 3 4 5; do
+            if git push; then break; fi
+            git pull --rebase origin main; sleep 5
+          done
