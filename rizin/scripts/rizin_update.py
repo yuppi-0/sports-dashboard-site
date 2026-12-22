@@ -12,12 +12,18 @@ MARK = {"○": "W", "◯": "W", "〇": "W", "×": "L", "✕": "L", "△": "D", "
 
 
 def wt(title):
-    for _ in range(3):
+    for k in range(6):
         try:
-            j = requests.get(API, params={"action": "parse", "page": title, "prop": "wikitext", "format": "json", "redirects": 1}, headers=WH, timeout=30).json()
-            return j.get("parse", {}).get("wikitext", {}).get("*", "")
+            r = requests.get(API, params={"action": "parse", "page": title, "prop": "wikitext", "format": "json", "redirects": 1, "maxlag": 5}, headers=WH, timeout=30)
+            j = r.json()
+            w = j.get("parse", {}).get("wikitext", {}).get("*", "")
+            if w:
+                return w
+            if "error" in j and j["error"].get("code") == "missingtitle":
+                return ""
         except Exception:
-            time.sleep(2)
+            pass
+        time.sleep(2 + 3 * k)
     return ""
 
 
@@ -123,11 +129,11 @@ def build_events():
         fs = parse_fights(w)
         print("EVENT %-40s %s fights=%d" % (t, d, len(fs)))
         if not fs:
-            i = w.find("vs")
-            print("ZERO %s sample=%r" % (t, w[max(0, i - 300):i + 300]))
+            i = max(w.find("対戦カード"), 0)
+            print("ZERO %s sample=%r" % (t, w[i:i + 900]))
         if d and fs:
             evs.append({"title": t, "date": d, "venue": infobox(w, "会場"), "fights": fs})
-        time.sleep(0.3)
+        time.sleep(1.0)
     evs.sort(key=lambda e: e["date"], reverse=True)
     return evs
 
