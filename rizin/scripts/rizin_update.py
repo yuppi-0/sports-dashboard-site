@@ -370,6 +370,13 @@ if __name__ == "__main__":
     evs = build_events()
     if not evs:
         sys.exit("大会が0件。Wikipediaの取得に失敗した可能性があるので、更新しません")
+    ep = os.path.join(a.out, "events.json")
+    if os.path.exists(ep):            # 今回取れなかった大会は、前回のデータを引き継ぐ（取得の一時的な失敗で消さない）
+        have = {e["title"] for e in evs}
+        for e in json.load(open(ep, encoding="utf-8")).get("events", []):
+            if e["title"] not in have:
+                print("前回のデータを引き継ぎ:", e["title"]); evs.append(e)
+        evs.sort(key=lambda e: e["date"], reverse=True)
     json.dump({"events": evs}, open(os.path.join(a.out, "events.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     car = build_careers(evs)
     if len(car) > 50:
