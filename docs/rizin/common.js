@@ -1,6 +1,6 @@
 // RIZIN共通: データ読み込み・選手ごとの集計
 var RZ = (function () {
-  var VER = '20261222a';
+  var VER = '20261222b';
   function flagEmoji(c) {
     if (!c || !/^[A-Za-z]{2}$/.test(c)) return '';
     var map = {JPN: '🇯🇵'}; return map[c] || '';
@@ -40,4 +40,22 @@ var RZ = (function () {
   function recStr(o) { return o.W + '勝' + o.L + '敗' + (o.D ? o.D + '分' : '') + (o.N ? o.N + 'NC' : ''); }
   return {load: load, esc: esc, flag: flag, videoLink: videoLink, recStr: recStr};
 })();
-window.addEventListener('message', function () {});
+// 動画をその場で再生（埋め込みが禁止されている動画は「YouTubeで開く」から見られる）
+(function () {
+  var css = document.createElement('style');
+  css.textContent = '#rzp{position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;padding:12px}#rzp.on{display:flex}#rzp .bx{width:100%;max-width:900px}#rzp .v{position:relative;padding-top:56.25%;background:#000;border-radius:10px;overflow:hidden}#rzp iframe{position:absolute;inset:0;width:100%;height:100%;border:0}#rzp .bt{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}#rzp button,#rzp a{background:#16233d;color:#e6ebf5;border:1px solid #2a3a5c;border-radius:9px;padding:10px 14px;font:700 14px inherit;text-decoration:none}';
+  document.head.appendChild(css);
+  var m = document.createElement('div'); m.id = 'rzp';
+  m.innerHTML = '<div class="bx"><div class="v"></div><div class="bt"><a id="rzo" target="_blank" rel="noopener noreferrer">YouTubeで開く</a><button id="rzc">✕ とじる</button></div></div>';
+  document.body.appendChild(m);
+  function close() { m.classList.remove('on'); m.querySelector('.v').innerHTML = ''; }
+  m.addEventListener('click', function (e) { if (e.target === m || e.target.id === 'rzc') close(); });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a.vid.direct'); if (!a) return;
+    var id = (a.href.match(/[?&]v=([\w-]{11})/) || [])[1]; if (!id) return;
+    e.preventDefault();
+    m.querySelector('.v').innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="試合動画"></iframe>';
+    document.getElementById('rzo').href = a.href; m.classList.add('on');
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+})();
