@@ -52,6 +52,7 @@ def infobox(w, key):
 def side(txt):
     """'× {{Flagicon|JPN}} [[名前]]' など片側。→ (mark, flag, name)"""
     txt = txt.strip()
+    lk = re.search(r"\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]", txt)
     mk = None
     if txt and txt[0] in MARK:
         mk, txt = MARK[txt[0]], txt[1:]
@@ -61,7 +62,7 @@ def side(txt):
     txt = re.sub(r"\{\{仮リンク\|([^|}]*)[^}]*\}\}", r"\1", txt)
     txt = re.sub(r"\{\{[^}]*\}\}", "", txt)
     name = re.sub(r"\s+", " ", clean(txt)).strip()
-    return mk, (fl.group(1) if fl else ""), name
+    return mk, (fl.group(1) if fl else ""), name, (lk.group(1).strip() if lk else "")
 
 
 def method_class(m):
@@ -88,29 +89,29 @@ def parse_fights(w):
         m = re.match(r"=+\s*(.*?)\s*=+$", L)
         if m:
             card = clean(m.group(1)); i += 1; continue
-        if L.startswith(";") and "試合" in L:
+        if L.startswith(";") and re.match(r";\s*(第\s*\d+\s*試合|メインイベント|セミファイナル|セミ|オープニング|特別|スペシャル|[^\s]*試合\s)", L) and ("ルール" in L or "契約" in L or re.match(r";\s*第", L)):
             if hdr and not used:
                 SKIPPED.append("見出しのみ: %s || %s" % (hdr[:40], " // ".join(x.strip()[:90] for x in lines[hi + 1:hi + 4])))
             hdr = clean(L.lstrip("; ")); hi = i; used = False; i += 1; continue
-        if L.startswith(":") and " vs" in L and hdr:
-            body = re.sub(r"<ref[^>]*?/>|<ref[^>]*>.*?(?:</ref>|$)", "", L[1:], flags=re.S).strip()
+        if L.startswith(":") and "vs" in L:
+            body = re.sub(r"<ref[^>]*?/>|<ref[^>]*>.*?(?:</ref>|$)|<nowiki\s*/>", "", L[1:], flags=re.S).strip()
             inline = None
             bm = re.split(r"<br\s*/?>", body, maxsplit=1, flags=re.I)
             if len(bm) == 2 and bm[1].strip():
                 body, inline = bm[0].strip(), bm[1].strip()
-            parts = re.split(r"\s+vs\.?\s*", body, maxsplit=1)
+            parts = re.split(r"\s*\bvs\b\.?\s*|(?<=[^\x00-\x7f\]}])vs\.?\s*", body, maxsplit=1)
             res = (":" + inline) if inline else (lines[i + 1].strip() if i + 1 < len(lines) else "")
             if len(parts) == 2 and res.startswith(":"):
-                ma, fa, na = side(parts[0]); mb, fb, nb = side(parts[1])
+                ma, fa, na, wa = side(parts[0]); mb, fb, nb, wb = side(parts[1])
                 r = clean(res[1:])
                 rm = re.match(r"(\d+)R(?:終了)?\s*(\d+:\d+)?\s*(.*)", r)
                 if ma and mb and na and nb:
-                    hm = re.match(r"(第\d+試合|[^\s]*試合)\s*(.*)", hdr)
-                    rest = hm.group(2) if hm else hdr
+                    hm = re.match(r"(第\d+試合|[^\s]*試合)\s*(.*)", hdr or "")
+                    rest = hm.group(2) if hm else (hdr or "")
                     wm = re.search(r"([\d.]+)\s*[kK㎏]g?", rest)
                     f = {"no": hm.group(1) if hm else "", "card": card, "rule": rest, "kg": float(wm.group(1)) if wm else None,
                          "mma": not NON_MMA.search(rest),
-                         "a": {"n": na, "f": fa, "r": ma}, "b": {"n": nb, "f": fb, "r": mb},
+                         "a": {"n": na, "f": fa, "r": ma, "w": wa}, "b": {"n": nb, "f": fb, "r": mb, "w": wb},
                          "rd": int(rm.group(1)) if rm else None, "tm": (rm.group(2) if rm else None) or "",
                          "m": (rm.group(3) if rm else r).strip(), }
                     f["mc"] = method_class(f["m"])
@@ -181,6 +182,115 @@ def build_events():
         print("FAILED(取得できず) %s" % t)
     evs.sort(key=lambda e: e["date"], reverse=True)
     return evs
+
+
+# ---------------- 選手ページ(通算戦績) ----------------
+def split_top(t):
+    out, cur, d1, d2 = [], "", 0, 0
+    i = 0
+    while i < len(t):
+        two = t[i:i + 2]
+        if two == "[[": d1 += 1; cur += two; i += 2; continue
+        if two == "]]": d1 -= 1; cur += two; i += 2; continue
+        if two == "{{": d2 += 1; cur += two; i += 2; continue
+        if two == "}}": d2 -= 1; cur += two; i += 2; continue
+        if t[i] == "|" and d1 <= 0 and d2 <= 0:
+            out.append(cur); cur = ""
+        else:
+            cur += t[i]
+        i += 1
+    out.append(cur)
+    return out
+
+
+def parse_career(w):
+    rec = None
+    m = re.search(r"\{\{MMA recordbox(.*?)\n?\|?\}\}", w, re.S | re.I)
+    if m:
+        kv = {k.strip().lower(): v.strip() for k, v in re.findall(r"\|\s*([A-Za-z ]+?)\s*=\s*([^\n|]*)", m.group(1))}
+        g = lambda k: int(re.match(r"\d+", kv.get(k, "") or "x").group(0)) if re.match(r"\d+", kv.get(k, "") or "x") else 0
+        rec = {"W": g("wins"), "L": g("losses"), "D": g("draws"), "N": g("no contests"),
+               "w": [g("kowins"), g("subwins"), g("decwins"), g("otherwins") + g("dqwins")],
+               "l": [g("koloss"), g("subloss"), g("decloss"), g("otherloss") + g("dqloss")]}
+    rows = []
+    for line in w.split("\n"):
+        line = line.strip()
+        if not line.startswith("{{Fight-cont|") or not line.endswith("}}"):
+            continue
+        f = split_top(line[len("{{Fight-cont|"):-2])
+        if len(f) < 5:
+            continue
+        mk = MARK.get(f[0].strip()[:1])
+        dm = re.search(r"(\d{4})年\D*?(\d{1,2})月(\d{1,2})日", f[4])
+        if not mk or not dm:
+            continue          # 試合前（予定）などは入れない
+        ev = clean(f[3]); note = ""
+        if "【" in ev:
+            ev, note = ev.split("【", 1); note = note.rstrip("】 ")
+        rows.append({"r": mk, "o": re.sub(r"\s+", " ", clean(f[1])), "m": clean(f[2]), "e": ev.strip(), "n": note,
+                     "d": "%s-%02d-%02d" % (dm.group(1), int(dm.group(2)), int(dm.group(3)))})
+    if not rec and rows:
+        rec = {"W": sum(r["r"] == "W" for r in rows), "L": sum(r["r"] == "L" for r in rows), "D": sum(r["r"] == "D" for r in rows), "N": sum(r["r"] == "N" for r in rows), "w": [0, 0, 0, 0], "l": [0, 0, 0, 0]}
+    return rec, rows
+
+
+def fetch_pages(titles):
+    """titles → {title: wikitext}。50件ずつまとめて取得"""
+    out = {}
+    for i in range(0, len(titles), 50):
+        chunk = titles[i:i + 50]
+        for k in range(5):
+            try:
+                r = requests.post(API, data={"action": "query", "titles": "|".join(chunk), "prop": "revisions", "rvprop": "content", "rvslots": "main",
+                                             "redirects": 1, "format": "json", "formatversion": 2, "maxlag": 5}, headers=WH, timeout=60)
+                j = r.json()
+                if "query" not in j:
+                    raise RuntimeError(str(j)[:100])
+                break
+            except Exception as ex:
+                print("  ページ取得の再試行", ex); time.sleep(3 + 4 * k); j = None
+        if not j:
+            continue
+        q = j["query"]
+        back = {}
+        for lst in (q.get("normalized", []), q.get("redirects", [])):
+            for x in lst:
+                back[x["to"]] = x["from"]
+        for pg in q.get("pages", []):
+            if pg.get("missing") or not pg.get("revisions"):
+                continue
+            c = pg["revisions"][0]["slots"]["main"]["content"]
+            t = pg["title"]; out[t] = c
+            o = back.get(t)
+            while o:
+                out[o] = c; o = back.get(o)
+        time.sleep(1.0)
+    return out
+
+
+def build_careers(evs):
+    from collections import Counter
+    wt_of = {}
+    for e in evs:
+        for f in e["fights"]:
+            for s in "ab":
+                if f[s].get("w"):
+                    wt_of.setdefault(f[s]["n"], Counter())[f[s]["w"]] += 1
+    names = {n: c.most_common(1)[0][0] for n, c in wt_of.items()}
+    titles = sorted(set(names.values()))
+    print("選手ページを取得:", len(titles), "件")
+    pages = fetch_pages(titles)
+    car, nopage, norec = {}, 0, 0
+    for n, t in names.items():
+        w = pages.get(t)
+        if not w:
+            nopage += 1; continue
+        rec, rows = parse_career(w)
+        if not rec:
+            norec += 1; continue
+        car[n] = {"w": t, "rec": rec, "fights": rows}
+    print("通算戦績あり", len(car), "/ ページなし", nopage, "/ 戦績表なし", norec)
+    return car
 
 
 # ---------------- YouTube ----------------
@@ -261,6 +371,9 @@ if __name__ == "__main__":
     if not evs:
         sys.exit("大会が0件。Wikipediaの取得に失敗した可能性があるので、更新しません")
     json.dump({"events": evs}, open(os.path.join(a.out, "events.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    car = build_careers(evs)
+    if len(car) > 50:
+        json.dump({"fighters": car}, open(os.path.join(a.out, "fighters.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     nf = sum(len(e["fights"]) for e in evs)
     print("大会", len(evs), "試合", nf)
     if not a.no_videos:

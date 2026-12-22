@@ -1,6 +1,6 @@
 // RIZIN共通: データ読み込み・選手ごとの集計
 var RZ = (function () {
-  var VER = '20261222c';
+  var VER = '20261222d';
   function flagEmoji(c) {
     if (!c || !/^[A-Za-z]{2}$/.test(c)) return '';
     var map = {JPN: '🇯🇵'}; return map[c] || '';
@@ -12,11 +12,12 @@ var RZ = (function () {
   function load() {
     var t = '?v=' + VER + '&_=' + Math.floor(Date.now() / 3600000);
     return Promise.all([fetch('data/events.json' + t).then(function (r) { return r.json(); }),
-      fetch('data/videos.json' + t).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })]).then(function (a) {
-      var evs = a[0].events, vids = a[1] || {}, fm = {};
+      fetch('data/videos.json' + t).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
+      fetch('data/fighters.json' + t).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })]).then(function (a) {
+      var evs = a[0].events, vids = a[1] || {}, car = (a[2] || {}).fighters || {}, fm = {}, byDN = {};
       evs.forEach(function (e) {
         e.fights.forEach(function (f, idx) {
-          f.e = e; f.k = key(e, f); f.v = vids[f.k] || null;
+          f.e = e; f.k = key(e, f); f.v = vids[f.k] || null; byDN[e.date + '|' + f.a.n] = f; byDN[e.date + '|' + f.b.n] = f;
           [['a', 'b'], ['b', 'a']].forEach(function (p) {
             var me = f[p[0]], op = f[p[1]];
             var o = fm[me.n] || (fm[me.n] = {name: me.n, flag: me.f, W: 0, L: 0, D: 0, N: 0, win: {KO: 0, 一本: 0, 判定: 0, 反則: 0}, loss: {KO: 0, 一本: 0, 判定: 0, 反則: 0}, fights: [], last: ''});
@@ -30,12 +31,23 @@ var RZ = (function () {
         });
       });
       var list = Object.keys(fm).map(function (k) { var o = fm[k]; o.n = o.W + o.L + o.D + o.N; o.fights.sort(function (x, y) { return x.f.e.date < y.f.e.date ? 1 : -1; }); return o; });
+      list.forEach(function (o) {
+        o.rizin = {W: o.W, L: o.L, D: o.D, N: o.N};
+        var cr = car[o.name]; if (!cr) return;
+        var r = cr.rec; o.career = cr; o.W = r.W; o.L = r.L; o.D = r.D; o.N = r.N; o.n = r.W + r.L + r.D + r.N;
+        o.win = {KO: r.w[0], 一本: r.w[1], 判定: r.w[2], その他: r.w[3]}; o.loss = {KO: r.l[0], 一本: r.l[1], 判定: r.l[2], その他: r.l[3]};
+        o.fights = cr.fights.slice().sort(function (x, y) { return x.d < y.d ? 1 : -1; }).map(function (x) {
+          var lk = byDN[x.d + '|' + o.name], isR = !!lk;
+          var pf = {e: {date: x.d, title: x.e + (x.n ? '【' + x.n + '】' : '')}, m: x.m, rd: null, tm: '', mma: true, v: lk ? lk.v : null, a: {n: o.name}, b: {n: x.o}, q: isR ? null : x.o + ' vs ' + o.name + ' ' + x.e, rz: isR || /^(超?RIZIN|THE MATCH)/.test(x.e)};
+          return {f: pf, me: {r: x.r}, op: {n: x.o}};
+        });
+      });
       return {events: evs, fighters: list, byName: fm, vids: vids};
     });
   }
   function videoLink(f) {
     if (f.v) return {url: 'https://www.youtube.com/watch?v=' + f.v.id, direct: true};
-    return {url: 'https://www.youtube.com/results?search_query=' + encodeURIComponent(f.a.n + ' vs ' + f.b.n + ' RIZIN'), direct: false};
+    return {url: 'https://www.youtube.com/results?search_query=' + encodeURIComponent(f.q || (f.a.n + ' vs ' + f.b.n + ' RIZIN')), direct: false};
   }
   // 動画ボタン: 動画があればサムネイル(タップでその場再生)＋「YouTubeで開く」(別タブ)。なければ検索リンク
   function videoHtml(f) {
