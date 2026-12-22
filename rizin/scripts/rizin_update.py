@@ -117,10 +117,14 @@ def build_events():
     for t in event_titles():
         w = wt(t)
         if "Infobox MMA event" not in w:
+            print("SKIP(no infobox) %s len=%d head=%r" % (t, len(w), w[:80]))
             continue
         d = parse_date(w)
         fs = parse_fights(w)
         print("EVENT %-40s %s fights=%d" % (t, d, len(fs)))
+        if not fs:
+            i = w.find("vs")
+            print("ZERO %s sample=%r" % (t, w[max(0, i - 300):i + 300]))
         if d and fs:
             evs.append({"title": t, "date": d, "venue": infobox(w, "会場"), "fights": fs})
         time.sleep(0.3)
