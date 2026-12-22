@@ -20,18 +20,21 @@ jobs:
           pip install -q requests
           python - <<'PY'
           import requests, json
-          def g(u):
-              try:
-                  r=requests.get(u,timeout=30); return r.status_code, (r.json() if r.headers.get("content-type","").startswith("application/json") or r.text[:1] in "{[" else r.text[:100])
-              except Exception as e: return "ERR", str(e)[:100]
-          S="https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1"
-          c,d=g(S+"/scoreboard"); 
-          if isinstance(d,dict):
-              lg=d["leagues"][0]; print("A plain scoreboard: events",len(d["events"]),"day",d.get("day"),"season",lg.get("season"),"calendar",str(lg.get("calendar"))[:150])
-              print("   dates:",[(e["date"][:10],e["status"]["type"]["name"]) for e in d["events"]][:10])
-          for q in ["dates=20261213","dates=20261212-20261214","dates=2026","dates=20251213","season=2026","limit=300&dates=2026"]:
-              c,d=g(S+"/scoreboard?"+q); print("B",q,c,len(d["events"]) if isinstance(d,dict) else d)
-          C="https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1"
-          for q in ["/seasons","/seasons/2026","/seasons/2026/types","/seasons/2025/types/1/events?limit=3","/seasons/2026/types/1/events?limit=3","/events?limit=3&dates=2026"]:
-              c,d=g(C+q); print("C",q,c,(d.get("count"),[i.get("$ref","")[-60:] for i in d.get("items",[])[:3]]) if isinstance(d,dict) else d)
+          B="https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1"
+          sb=requests.get(B+"/scoreboard?dates=20261213",timeout=30).json()
+          ev=[e for e in sb["events"] if e["status"]["type"]["completed"]]
+          print("finished:",len(ev), [e["name"] for e in ev])
+          e=ev[0]; sm=requests.get(B+"/summary?event="+e["id"],timeout=30).json()
+          print("summary keys:",list(sm))
+          ros=sm.get("rosters") or []
+          print("rosters:",len(ros))
+          if ros:
+              r0=ros[0].get("roster") or []; print("players in roster:",len(r0))
+              pl=r0[0]; print("player keys:",list(pl))
+              print("athlete:",json.dumps(pl.get("athlete"),ensure_ascii=False)[:250])
+              print("position:",json.dumps(pl.get("position"),ensure_ascii=False)[:150],"starter:",pl.get("starter"),"subbedIn:",pl.get("subbedIn"),"subbedOut:",pl.get("subbedOut"))
+              print("stats:",json.dumps(pl.get("stats"),ensure_ascii=False)[:1800])
+              allnames=sorted({st["name"] for p in r0 for st in (p.get("stats") or [])}); print("stat names:",allnames)
+          print("boxscore keys:",list((sm.get("boxscore") or {})))
+          print("keyEvents:",len(sm.get("keyEvents") or []))
           PY
