@@ -1,0 +1,26 @@
+{
+ "seasons": {
+  "2026": {
+   "Premier": {
+    "games": 0,
+    "updated": "2026-12-22 15:46"
+   },
+   "LaLiga": {
+    "games": 0,
+    "updated": "2026-12-22 15:50"
+   },
+   "Bundesliga": {
+    "games": 0,
+    "updated": "2026-12-22 15:55"
+   },
+   "SerieA": {
+    "games": 0,
+    "updated": "2026-12-22 16:00"
+   },
+   "Ligue1": {
+    "games": 0,
+    "updated": "2026-12-22 16:05"
+   }
+  }
+ }
+}
