@@ -79,6 +79,7 @@ SKIPPED = []
 
 def parse_fights(w):
     fights, card, hdr = [], "", None
+    hi, used = 0, True
     del SKIPPED[:]
     lines = w.split("\n")
     i = 0
@@ -88,7 +89,9 @@ def parse_fights(w):
         if m:
             card = clean(m.group(1)); i += 1; continue
         if L.startswith(";") and "試合" in L:
-            hdr = clean(L.lstrip("; ")); i += 1; continue
+            if hdr and not used:
+                SKIPPED.append("見出しのみ: %s || %s" % (hdr[:40], " // ".join(x.strip()[:90] for x in lines[hi + 1:hi + 4])))
+            hdr = clean(L.lstrip("; ")); hi = i; used = False; i += 1; continue
         if L.startswith(":") and " vs" in L and hdr:
             body = re.sub(r"<ref[^>]*?/>|<ref[^>]*>.*?(?:</ref>|$)", "", L[1:], flags=re.S).strip()
             inline = None
@@ -112,6 +115,7 @@ def parse_fights(w):
                          "m": (rm.group(3) if rm else r).strip(), }
                     f["mc"] = method_class(f["m"])
                     fights.append(f)
+                    used = True
                 else:
                     SKIPPED.append(L[:110])
             elif " vs" in L:
@@ -152,7 +156,7 @@ def build_events():
         exp = int(em.group(1)) if em else None
         if exp and exp != len(fs):
             print("MISMATCH %s parsed=%d expected=%d" % (t, len(fs), exp))
-        for sk in SKIPPED[:6]:
+        for sk in SKIPPED[:8]:
             print("  読み飛ばし %s: %s" % (t, sk))
         if not fs:
             i = max(w.find("対戦カード"), 0)

@@ -1,6 +1,6 @@
 // RIZIN共通: データ読み込み・選手ごとの集計
 var RZ = (function () {
-  var VER = '20261222b';
+  var VER = '20261222c';
   function flagEmoji(c) {
     if (!c || !/^[A-Za-z]{2}$/.test(c)) return '';
     var map = {JPN: '🇯🇵'}; return map[c] || '';
@@ -37,8 +37,15 @@ var RZ = (function () {
     if (f.v) return {url: 'https://www.youtube.com/watch?v=' + f.v.id, direct: true};
     return {url: 'https://www.youtube.com/results?search_query=' + encodeURIComponent(f.a.n + ' vs ' + f.b.n + ' RIZIN'), direct: false};
   }
+  // 動画ボタン: 動画があればサムネイル(タップでその場再生)＋「YouTubeで開く」(別タブ)。なければ検索リンク
+  function videoHtml(f) {
+    var v = videoLink(f);
+    if (!v.direct) return '<a class="vid" href="' + v.url + '" target="_blank" rel="noopener noreferrer">🔍 YouTube検索</a>';
+    return '<span class="vbox"><a class="vid direct thumb" href="' + v.url + '" title="その場で再生"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/' + f.v.id + '/mqdefault.jpg"><b>▶</b></a>' +
+      '<a class="ext" href="' + v.url + '" target="_blank" rel="noopener noreferrer">↗ YouTubeで開く</a></span>';
+  }
   function recStr(o) { return o.W + '勝' + o.L + '敗' + (o.D ? o.D + '分' : '') + (o.N ? o.N + 'NC' : ''); }
-  return {load: load, esc: esc, flag: flag, videoLink: videoLink, recStr: recStr};
+  return {videoHtml: videoHtml, load: load, esc: esc, flag: flag, videoLink: videoLink, recStr: recStr};
 })();
 // 動画をその場で再生（埋め込みが禁止されている動画は「YouTubeで開く」から見られる）
 (function () {
