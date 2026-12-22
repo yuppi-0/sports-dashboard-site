@@ -22,19 +22,19 @@ jobs:
           import requests, json
           B="https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1"
           sb=requests.get(B+"/scoreboard?dates=20261213",timeout=30).json()
-          ev=[e for e in sb["events"] if e["status"]["type"]["completed"]]
-          print("finished:",len(ev), [e["name"] for e in ev])
-          e=ev[0]; sm=requests.get(B+"/summary?event="+e["id"],timeout=30).json()
-          print("summary keys:",list(sm))
-          ros=sm.get("rosters") or []
-          print("rosters:",len(ros))
-          if ros:
-              r0=ros[0].get("roster") or []; print("players in roster:",len(r0))
-              pl=r0[0]; print("player keys:",list(pl))
-              print("athlete:",json.dumps(pl.get("athlete"),ensure_ascii=False)[:250])
-              print("position:",json.dumps(pl.get("position"),ensure_ascii=False)[:150],"starter:",pl.get("starter"),"subbedIn:",pl.get("subbedIn"),"subbedOut:",pl.get("subbedOut"))
-              print("stats:",json.dumps(pl.get("stats"),ensure_ascii=False)[:1800])
-              allnames=sorted({st["name"] for p in r0 for st in (p.get("stats") or [])}); print("stat names:",allnames)
-          print("boxscore keys:",list((sm.get("boxscore") or {})))
-          print("keyEvents:",len(sm.get("keyEvents") or []))
+          e=[e for e in sb["events"] if e["status"]["type"]["completed"]][0]
+          sm=requests.get(B+"/summary?event="+e["id"],timeout=30).json()
+          kes=sm["keyEvents"]
+          print("types:",sorted({(k["type"]["type"],k["type"]["text"]) for k in kes}))
+          for k in kes:
+              if "ubstitution" in k["type"]["text"]:
+                  print("SUB:",json.dumps(k,ensure_ascii=False)[:700]); break
+          for k in kes:
+              if k["type"]["text"] in("Goal","Goal - Header","Penalty - Scored"):
+                  print("GOAL:",json.dumps(k,ensure_ascii=False)[:500]); break
+          pl=sm["rosters"][0]["roster"]
+          sub=[p for p in pl if p.get("subbedIn") or p.get("subbedOut")]
+          print("sub roster entries:",len(sub)); 
+          if sub: print(json.dumps({k:v for k,v in sub[0].items() if k not in("athlete","stats","media")},ensure_ascii=False)[:400])
+          print("status:",e["status"]["type"]["name"],"period",e["status"].get("period"),"clock",e["status"].get("displayClock"))
           PY
