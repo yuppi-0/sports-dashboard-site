@@ -1,0 +1,30 @@
+name: soccer-source-probe
+
+# GitHub Actions のサーバーから、サッカーのデータ元に接続できるかの試験（手動実行）
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: 接続テスト
+        run: |
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
+          t() { code=$(curl -s -o /tmp/o -w "%{http_code} %{size_download}B" -m 25 -A "$UA" -H "Accept: application/json,text/html" "$2"); echo "[$1] $code  $(head -c 90 /tmp/o | tr '\n' ' ')"; }
+          t whoscored        https://www.whoscored.com/
+          t understat_page   https://understat.com/league/EPL/2025
+          t understat_api    "https://understat.com/getLeagueData/EPL/2025"
+          t fbref            https://fbref.com/en/comps/9/Premier-League-Stats
+          t sofascore_api    "https://api.sofascore.com/api/v1/unique-tournament/17/season/76986/standings/total"
+          t fotmob_api       "https://www.fotmob.com/api/leagues?id=47"
+          t espn_scoreboard  "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard"
+          t espn_summary     "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=740000"
+          t espn_core        "https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/2025/athletes?limit=5"
+          t footballdata_org "https://api.football-data.org/v4/competitions/PL/matches?status=FINISHED"
+          t fpl_api          "https://fantasy.premierleague.com/api/bootstrap-static/"
+          t openfootball_raw "https://raw.githubusercontent.com/openfootball/football.json/master/2025-26/en.1.json"
