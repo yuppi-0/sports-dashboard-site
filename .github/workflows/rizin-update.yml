@@ -21,7 +21,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: sports-dashboard-site-push
+  group: rizin-update-push   # 他の競技の更新を待たない（pushが重なったらリトライで対応）
   cancel-in-progress: false
 
 jobs:
