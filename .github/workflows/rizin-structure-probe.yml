@@ -22,31 +22,33 @@ jobs:
           import re, json, requests
           from bs4 import BeautifulSoup
           H={"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36","Accept-Language":"ja,en;q=0.8"}
-          def get(u):
-              r=requests.get(u,headers=H,timeout=30); return r.text
-          # 1) RIZIN公式
-          h=get("https://jp.rizinff.com/fighters"); s=BeautifulSoup(h,"html.parser")
-          print("R1 title:",s.title.string if s.title else None)
-          links=sorted({a["href"] for a in s.find_all("a",href=True)})
-          print("R1 links:",len(links)); print("R1 sample:",[l for l in links if "fighter" in l.lower()][:12]); print("R1 other:",[l for l in links if "fighter" not in l.lower()][:25])
-          print("R1 json-ld/next:", bool(re.search("__NEXT_DATA__",h)), len(re.findall("application/ld\\+json",h)))
-          fl=[l for l in links if re.search(r"/fighters?/\w+",l)]
-          if fl:
-              u=fl[0] if fl[0].startswith("http") else "https://jp.rizinff.com"+fl[0]
-              hh=get(u); ss=BeautifulSoup(hh,"html.parser"); print("R2 fighter page:",u,len(hh))
-              print("R2 text:",re.sub(r"\\s+"," ",ss.get_text(" "))[:900])
-          # 2) 公式 試合結果ページ候補
-          for p in ["/event","/events","/results","/result","/schedule"]:
-              r=requests.get("https://jp.rizinff.com"+p,headers=H,timeout=30); print("R3",p,r.status_code,len(r.text))
+          WH={"User-Agent":"dashboard-probe/1.0","Accept":"application/json"}
+          def get(u,h=H):
+              r=requests.get(u,headers=h,timeout=30); return r.text
+          # 1) RIZIN公式: MMA選手一覧と選手ページ
+          h=get("https://jp.rizinff.com/fighters/mma"); s=BeautifulSoup(h,"html.parser")
+          cts=sorted({a["href"] for a in s.find_all("a",href=True) if a["href"].startswith("/_ct/")})
+          print("R1 /fighters/mma 選手リンク数:",len(cts),cts[:5])
+          names=[(a["href"],re.sub(r"\s+"," ",a.get_text(" "))[:60]) for a in s.find_all("a",href=True) if a["href"].startswith("/_ct/")][:8]; print("R1 names:",names)
+          if cts:
+              u="https://jp.rizinff.com"+cts[0]; hh=get(u); ss=BeautifulSoup(hh,"html.parser")
+              print("R2 page:",u,len(hh),ss.title.string if ss.title else None)
+              print("R2 text:",re.sub(r"\s+"," ",ss.get_text(" "))[:1200])
+          # 2) 大会ページ候補（公式）
+          hm=get("https://jp.rizinff.com/"); sm=BeautifulSoup(hm,"html.parser")
+          print("R3 top nav:",[(a.get_text(strip=True)[:20],a["href"]) for a in sm.find_all("a",href=True) if a["href"].startswith("/") and not a["href"].startswith("/_")][:30])
           # 3) Wikipedia ja
           api="https://ja.wikipedia.org/w/api.php"
-          r=requests.get(api,params={"action":"parse","page":"RIZIN_FIGHTING_FEDERATION","prop":"sections","format":"json"},headers=H,timeout=30).json()
-          print("W1 sections:",[(x["number"],x["line"]) for x in r["parse"]["sections"]][:40])
-          q=requests.get(api,params={"action":"query","list":"search","srsearch":"RIZIN LANDMARK 試合結果","srlimit":8,"format":"json"},headers=H,timeout=30).json()
-          print("W2 search:",[x["title"] for x in q["query"]["search"]])
-          t=q["query"]["search"][0]["title"]
-          w=requests.get(api,params={"action":"parse","page":t,"prop":"wikitext","format":"json"},headers=H,timeout=30).json()["parse"]["wikitext"]["*"]
-          i=w.find("{|"); print("W3 page:",t,len(w)); print("W3 table head:",w[i:i+1200])
+          r=requests.get(api,params={"action":"parse","page":"RIZIN_FIGHTING_FEDERATION","prop":"sections","format":"json"},headers=WH,timeout=30)
+          print("W1 status",r.status_code,r.text[:200].replace("\n"," "))
+          try:
+              print("W1 sections:",[(x["number"],x["line"]) for x in r.json()["parse"]["sections"]][:40])
+              q=requests.get(api,params={"action":"query","list":"search","srsearch":"RIZIN LANDMARK 試合結果","srlimit":8,"format":"json"},headers=WH,timeout=30).json()
+              print("W2 search:",[x["title"] for x in q["query"]["search"]])
+              t=q["query"]["search"][0]["title"]
+              w=requests.get(api,params={"action":"parse","page":t,"prop":"wikitext","format":"json"},headers=WH,timeout=30).json()["parse"]["wikitext"]["*"]
+              i=w.find("{|"); print("W3 page:",t,len(w)); print("W3 table head:",w[i:i+1000].replace("\n"," / "))
+          except Exception as e: print("W err",repr(e))
           # 4) YouTube検索結果
           y=get("https://www.youtube.com/results?search_query=RIZIN+%E6%9C%9D%E5%80%89%E6%9C%AA%E6%9D%A5+%E8%A9%A6%E5%90%88")
           m=re.search(r"ytInitialData\\s*=\\s*(\\{.*?\\});</script>",y,re.S)
