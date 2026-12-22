@@ -59,19 +59,19 @@ function renderList(){
 }
 function bars(m,cls,title){
   var t=0,k;for(k in m)t+=m[k];
-  return '<div class="box '+cls+'"><h4>'+title+'（'+t+'）</h4>'+Object.keys(m).filter(function(k){return k!=='反則'||m[k]}).map(function(k){var w=t?Math.round(m[k]/t*100):0;return '<div class="bar"><span style="width:38px">'+k+'</span><i style="width:'+w*0.8+'px;min-width:'+(m[k]?3:0)+'px"></i><span>'+m[k]+'</span></div>'}).join('')+'</div>';
+  return '<div class="box '+cls+'"><h4>'+title+'（'+t+'）</h4>'+Object.keys(m).filter(function(k){return (k!=='反則'&&k!=='その他')||m[k]}).map(function(k){var w=t?Math.round(m[k]/t*100):0;return '<div class="bar"><span style="width:38px">'+k+'</span><i style="width:'+w*0.8+'px;min-width:'+(m[k]?3:0)+'px"></i><span>'+m[k]+'</span></div>'}).join('')+'</div>';
 }
 function show(name){
   var o=D.byName[name];if(!o)return;cur=name;document.body.classList.add('det');
   var t=o.W+o.L,wr=t?Math.round(o.W/t*100)+'%':'-';
-  var h='<button class="back" id="bk">← 選手一覧</button><h2>'+RZ.flag(o.flag)+' '+E(o.name)+'</h2><div class="sub">RIZINでの戦績 '+E(RZ.recStr(o))+'（RIZINのMMAのみ。他団体の試合は含みません）</div>'+
-   '<div class="cards"><div class="card"><b>'+o.W+'</b><span>勝ち</span></div><div class="card"><b>'+o.L+'</b><span>負け</span></div><div class="card"><b>'+wr+'</b><span>勝率（引分・NC除く）</span></div><div class="card"><b>'+o.fights.length+'</b><span>全試合数（MMA以外含む）</span></div></div>'+
+  var h='<button class="back" id="bk">← 選手一覧</button><h2>'+RZ.flag(o.flag)+' '+E(o.name)+'</h2><div class="sub">'+(o.career?'通算戦績 '+E(RZ.recStr(o))+'（RIZIN以外を含む）｜うちRIZIN '+E(o.rizin.W+'勝'+o.rizin.L+'敗'+(o.rizin.D?o.rizin.D+'分':'')+(o.rizin.N?o.rizin.N+'NC':'')):'RIZINでの戦績 '+E(RZ.recStr(o))+'（RIZINのMMAのみ。この選手の通算戦績ページは見つかりませんでした）')+'</div>'+
+   '<div class="cards"><div class="card"><b>'+o.W+'</b><span>勝ち</span></div><div class="card"><b>'+o.L+'</b><span>負け</span></div><div class="card"><b>'+wr+'</b><span>勝率（引分・NC除く）</span></div><div class="card"><b>'+o.fights.length+'</b><span>全試合数</span></div></div>'+
    '<div class="mt">'+bars(o.win,'w','勝ち方')+bars(o.loss,'l','負け方')+'</div><h3>試合（新しい順）</h3>'+
    o.fights.map(function(x){var f=x.f;
-     return '<div class="fr"><span class="badge '+x.me.r+'">'+({W:'勝',L:'負',D:'分',N:'NC'}[x.me.r])+'</span><span class="op">vs <span class="name" data-n="'+E(x.op.n)+'">'+E(x.op.n)+'</span>'+(f.mma?'':'<span class="tagk">MMA以外</span>')+'</span>'+
+     return '<div class="fr"><span class="badge '+x.me.r+'">'+({W:'勝',L:'負',D:'分',N:'NC'}[x.me.r])+'</span><span class="op">vs <span class="name" data-n="'+E(x.op.n)+'">'+E(x.op.n)+'</span>'+(f.mma?'':'<span class="tagk">MMA以外</span>')+(f.rz?'<span class="tagk">RIZIN</span>':'')+'</span>'+
      '<span class="vl">'+RZ.videoHtml(f)+'</span>'+
      '<span class="d">'+E(f.e.date)+' '+E(f.e.title)+'<br>'+E(f.m)+(f.rd?'（'+f.rd+'R'+(f.tm?' '+E(f.tm):'')+'）':'')+'</span></div>'}).join('')+
-   '<div class="note">戦績はWikipedia（日本語）の大会ページから自動で作っています。同じ名前の別人は区別できません。「▶ 動画」はRIZIN公式チャンネルの動画。見つからない試合は検索リンクです。</div>';
+   '<div class="note">通算戦績は、各選手のWikipedia（日本語）ページの戦績表から自動で作っています。RIZINの大会ページの試合結果とは、日付と選手名で結びつけています。Wikipediaの記載の間違いや更新の遅れは反映されます。「▶ 動画」はRIZIN公式チャンネルの動画。見つからない試合は検索リンクです。</div>';
   var d=document.getElementById('det');d.innerHTML=h;d.scrollTop=0;
   document.getElementById('bk').onclick=function(){document.body.classList.remove('det')};
   renderList();
@@ -80,6 +80,6 @@ RZ.load().then(function(d){D=d;renderList();
   var p=location.hash.slice(1);if(p)show(decodeURIComponent(p));
 },function(){document.getElementById('list').innerHTML='<div class="msg">データを読み込めませんでした（まだ最初の取り込みが終わっていない可能性があります）</div>'});
 document.getElementById('q').oninput=renderList;document.getElementById('so').onchange=renderList;
-document.addEventListener('click',function(e){var r=e.target.closest('[data-n]');if(r&&D)show(r.dataset.n)});
+document.addEventListener('click',function(e){var r=e.target.closest('[data-n]');if(r&&D&&D.byName[r.dataset.n])show(r.dataset.n)});
 window.addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.type==='select'){var go=function(){D?show(e.data.name):setTimeout(go,200)};go()}});
 </script></body></html>
