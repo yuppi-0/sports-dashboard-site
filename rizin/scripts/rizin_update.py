@@ -7,7 +7,7 @@ import requests
 
 API = "https://ja.wikipedia.org/w/api.php"
 WH = {"User-Agent": "dashboard-probe/1.0"}
-NON_MMA = re.compile(r"キック|ボクシング|ムエタイ|空手|プロレス|エキシビション|組み技|グラップリング|柔術|レスリング|ブレイキング")
+NON_MMA = re.compile(r"キック|ボクシング|ムエタイ|空手|プロレス|エキシビション|組み技|グラップリング|柔術|レスリング|ブレイキング|ベア.?ナックル|BKFC")
 MARK = {"○": "W", "◯": "W", "〇": "W", "×": "L", "✕": "L", "△": "D", "ー": "N", "－": "N", "-": "N", "―": "N"}
 
 
@@ -86,8 +86,12 @@ def parse_fights(w):
             hdr = clean(L.lstrip("; ")); i += 1; continue
         if L.startswith(":") and " vs" in L and hdr:
             body = L[1:].strip()
+            inline = None
+            bm = re.split(r"<br\s*/?>", body, maxsplit=1, flags=re.I)
+            if len(bm) == 2 and bm[1].strip():
+                body, inline = bm[0].strip(), bm[1].strip()
             parts = re.split(r"\s+vs\.?\s+", body, maxsplit=1)
-            res = lines[i + 1].strip() if i + 1 < len(lines) else ""
+            res = (":" + inline) if inline else (lines[i + 1].strip() if i + 1 < len(lines) else "")
             if len(parts) == 2 and res.startswith(":"):
                 ma, fa, na = side(parts[0]); mb, fb, nb = side(parts[1])
                 r = clean(res[1:])
@@ -103,7 +107,7 @@ def parse_fights(w):
                          "m": (rm.group(3) if rm else r).strip(), }
                     f["mc"] = method_class(f["m"])
                     fights.append(f)
-            i += 2; continue
+            i += 1 if inline else 2; continue
         i += 1
     return fights
 
@@ -119,21 +123,33 @@ def event_titles():
 
 
 def build_events():
-    evs = []
-    for t in event_titles():
+    evs, failed = [], []
+
+    def one(t):
         w = wt(t)
+        if not w:
+            failed.append(t); return
         if "Infobox MMA event" not in w:
-            print("SKIP(no infobox) %s len=%d head=%r" % (t, len(w), w[:80]))
-            continue
+            print("SKIP(no infobox) %s head=%r" % (t, w[:60])); return
         d = parse_date(w)
         fs = parse_fights(w)
         print("EVENT %-40s %s fights=%d" % (t, d, len(fs)))
         if not fs:
             i = max(w.find("対戦カード"), 0)
-            print("ZERO %s sample=%r" % (t, w[i:i + 900]))
+            print("ZERO %s sample=%r" % (t, w[i:i + 500]))
         if d and fs:
             evs.append({"title": t, "date": d, "venue": infobox(w, "会場"), "fights": fs})
-        time.sleep(1.0)
+
+    for t in event_titles():
+        one(t); time.sleep(1.0)
+    for rnd in range(2):          # 取れなかったページを、間をあけて取り直す
+        if not failed: break
+        time.sleep(30)
+        todo = failed[:]; failed.clear()
+        for t in todo:
+            one(t); time.sleep(2.0)
+    for t in failed:
+        print("FAILED(取得できず) %s" % t)
     evs.sort(key=lambda e: e["date"], reverse=True)
     return evs
 
