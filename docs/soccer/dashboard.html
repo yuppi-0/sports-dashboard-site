@@ -40,7 +40,7 @@ iframe.on{display:block}
 <div class="stage" id="stage"></div>
 <script>
 (function () {
-  var VER = '20261219a';      // 画面を更新したら、この値も変える（古い表示がブラウザに残るのを防ぐ）
+  var VER = '20261222a';      // 画面を更新したら、この値も変える（古い表示がブラウザに残るのを防ぐ）
   var SRC = {cards: 'player-cards.html', rank: 'rankings.html'};
   var SHORT = {all: '全', Premier: 'EPL', LaLiga: 'リーガ', Bundesliga: 'ブンデス', SerieA: 'セリエ', Ligue1: 'L1'};
   var stage = document.getElementById('stage'), frames = {}, manifest = null, pendingSel = null;
@@ -62,10 +62,10 @@ iframe.on{display:block}
     document.querySelectorAll('#g-league button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.l === st.league); });
     var ss = seasonsFor(), sel = document.getElementById('s-season');
     if (st.season !== 'all' && !ss.some(function (s) { return String(s.year) === String(st.season); })) {
-      var ready = ss.filter(function (s) { return (s.games == null) || s.games >= 10; })[0] || ss[0];
+      var ready = ss.filter(function (s) { return ((s.games == null) || s.games >= 10) && (st.tab !== 'cards' || !s.espn); })[0] || ss[0];
       st.season = ready ? String(ready.year) : 'all';
     }
-    sel.innerHTML = (st.tab === 'cards' ? '<option value="all">全シーズン</option>' : '') + ss.map(function (s) { return '<option value="' + s.year + '">' + s.label + '</option>'; }).join('');
+    sel.innerHTML = (st.tab === 'cards' ? '<option value="all">全シーズン</option>' : '') + ss.map(function (s) { return '<option value="' + s.year + '">' + s.label + (s.espn && st.tab !== 'cards' ? '（簡易）' : '') + '</option>'; }).join('');
     if (st.tab !== 'cards' && st.season === 'all') st.season = String((ss.filter(function (s) { return (s.games == null) || s.games >= 10; })[0] || ss[0]).year);
     sel.value = st.season;
   }
@@ -93,6 +93,11 @@ iframe.on{display:block}
     }
   });
   fetch('data/manifest.json?_=' + Date.now()).then(function (r) { return r.json(); }).then(function (m) {
+    return fetch('data/espn/index.json?_=' + Date.now()).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }).then(function (ix) {
+      Object.keys(ix.seasons || {}).forEach(function (y) { Object.keys(ix.seasons[y]).forEach(function (lg) { var s = ((m.leagues[lg] || {}).seasons || []).filter(function (x) { return String(x.year) === y; })[0]; if (s && ix.seasons[y][lg].games > (s.games || 0)) { s.games = ix.seasons[y][lg].games; s.espn = true; } }); });
+      return m;
+    });
+  }).then(function (m) {
     manifest = m;
     var g = document.getElementById('g-league');
     g.innerHTML = ['all'].concat(Object.keys(m.leagues)).map(function (k) { return '<button data-l="' + k + '">' + (SHORT[k] || (m.leagues[k] || {}).label || k) + '</button>'; }).join('');
