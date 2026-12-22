@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RIZINダッシュボード</title>
+<style>
+:root{--bg:#060d1c;--panel:#0d172b;--line:#1e2a44;--text:#e6ebf5;--dim:#8d9bb8;--blue:#3b82f6}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif}
+body{display:flex;flex-direction:column;height:100dvh}
+.bar{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 10px;padding-top:max(6px,env(safe-area-inset-top));background:var(--panel);border-bottom:1px solid var(--line)}
+.bar .brand{font-weight:800;font-size:13px;letter-spacing:.04em;margin-right:6px;white-space:nowrap}
+.bar .brand em{font-style:normal;color:var(--blue)}
+.tabs{display:flex;gap:4px}
+.tab{flex:none;border:0;background:transparent;color:var(--dim);font:700 13px inherit;padding:8px 14px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.tab[aria-selected=true]{background:var(--blue);color:#fff}
+.ctl{margin-left:auto;display:flex;gap:8px;align-items:center;min-width:0}
+.grp{display:flex;gap:2px;background:#0b1f24;border-radius:9px;padding:3px;overflow-x:auto;scrollbar-width:none;min-width:0}
+.grp::-webkit-scrollbar{display:none}
+.grp button{flex:none;border:0;background:transparent;color:var(--dim);font:700 12px inherit;padding:6px 10px;border-radius:7px;cursor:pointer;white-space:nowrap}
+.grp button[aria-pressed=true]{background:#0d9488;color:#fff}
+select{background:#16130a;color:var(--text);border:1px solid #3a2f12;border-radius:9px;font:700 12px inherit;padding:7px 8px}
+@media(max-width:900px){.ctl{order:5;width:100%;margin-left:0;padding:2px 0 4px;justify-content:space-between}}
+@media(max-width:700px){.brand{display:none}.tabs{flex:1}.tab{padding:8px 11px;font-size:12px}}
+@media(max-width:480px){.grp{flex:1}.grp button{padding:6px 6px;font-size:11px;flex:1}select{padding:7px 4px;font-size:11px}}
+.stage{position:relative;flex:1;min-height:0}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg);display:none}
+iframe.on{display:block}
+</style></head>
+<body>
+<div class="bar"><div class="brand">🥊 <em>RIZIN</em>ダッシュボード</div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-t="fighters">選手</button>
+    <button class="tab" role="tab" data-t="events">試合・大会</button>
+  </div></div>
+<div class="stage" id="stage"></div>
+<script>
+(function () {
+  var VER = '20261222a';      // 画面を更新したら、この値も変える（古い表示がブラウザに残るのを防ぐ）
+  var SRC = {fighters: 'fighters.html', events: 'events.html'};
+  var stage = document.getElementById('stage'), frames = {}, pending = null;
+  var st = {tab: 'fighters'};
+  try { var sv = JSON.parse(localStorage.getItem('rizinState') || '{}'); if (SRC[sv.tab]) st.tab = sv.tab; } catch (e) {}
+  function save() { try { localStorage.setItem('rizinState', JSON.stringify(st)); } catch (e) {} }
+  function sendSel() {
+    var f = frames.fighters;
+    if (pending && f && f.contentWindow) { f.contentWindow.postMessage({type: 'select', name: pending}, location.origin); pending = null; }
+  }
+  function show() {
+    document.querySelectorAll('.tab').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.t === st.tab); });
+    if (!frames[st.tab]) {
+      var f = document.createElement('iframe'); f.title = st.tab; f.src = SRC[st.tab] + '?v=' + VER;
+      f.addEventListener('load', function () { sendSel(); setTimeout(sendSel, 600); });
+      stage.appendChild(f); frames[st.tab] = f;
+    }
+    Object.keys(frames).forEach(function (k) { frames[k].classList.toggle('on', k === st.tab); });
+    sendSel(); save();
+  }
+  document.querySelector('.tabs').addEventListener('click', function (e) { var b = e.target.closest('.tab'); if (b) { st.tab = b.dataset.t; show(); } });
+  window.addEventListener('message', function (e) {
+    if (e.origin !== location.origin || !e.data) return;
+    if (e.data.type === 'goto' && e.data.tab === 'fighters') { pending = e.data.name; st.tab = 'fighters'; show(); }
+  });
+  show();
+})();
+</script>
+</body></html>

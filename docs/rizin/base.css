@@ -1,0 +1,12 @@
+:root{--bg:#060d1c;--panel:#0d172b;--line:#1e2a44;--text:#e6ebf5;--dim:#8d9bb8;--blue:#3b82f6;--win:#22c55e;--loss:#ef4444;--draw:#eab308}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;font-size:14px}
+button{font-family:inherit}
+a{color:#7db0ff}
+.msg{padding:30px 16px;color:var(--dim);text-align:center}
+.badge{display:inline-block;min-width:22px;text-align:center;border-radius:6px;padding:2px 6px;font-weight:800;font-size:12px;color:#06101f}
+.badge.W{background:var(--win)}.badge.L{background:var(--loss)}.badge.D,.badge.N{background:var(--draw)}
+.vid{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:5px 9px;text-decoration:none;font-size:12px;font-weight:700;white-space:nowrap}
+.vid.direct{background:#dc2626;border-color:#dc2626;color:#fff}
+.name{cursor:pointer;color:var(--text);border-bottom:1px dotted var(--dim)}
+.tagk{font-size:10px;color:var(--dim);border:1px solid var(--line);border-radius:5px;padding:1px 4px;margin-left:4px}

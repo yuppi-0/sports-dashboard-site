@@ -1,0 +1,61 @@
+name: rizin-update
+
+# Wikipedia(日本語)の大会ページから試合結果を、YouTube(RIZIN公式)から試合動画を取り込み、
+# docs/rizin/data/ の events.json / videos.json を作り直してコミットする。
+# 動画は一度調べた試合は調べ直さない（見つからなかった試合も記録）。1回の検索数に上限があるので、最初は何回か実行して埋める。
+on:
+  schedule:
+    - cron: "0 4 * * 1"   # 毎週月曜 JST 13:00
+  workflow_dispatch:
+    inputs:
+      max_search:
+        description: "1回の実行でYouTube検索する試合数の上限"
+        required: false
+        default: "700"
+      retry_missing:
+        description: "true なら、動画が見つからなかった試合も調べ直す"
+        required: false
+        default: "false"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sports-dashboard-site-push
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests
+      - name: 見つからなかった試合を調べ直す準備
+        if: ${{ inputs.retry_missing == 'true' }}
+        run: |
+          python - <<'PY'
+          import json,os
+          p="docs/rizin/data/videos.json"
+          if os.path.exists(p):
+              v=json.load(open(p,encoding="utf-8")); v={k:x for k,x in v.items() if x}
+              json.dump(v,open(p,"w",encoding="utf-8"),ensure_ascii=False,separators=(",",":"))
+          PY
+      - name: データを作る
+        run: python rizin/scripts/rizin_update.py --out docs/rizin/data --max-search "${{ inputs.max_search || '700' }}"
+      - name: コミットしてpush
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/rizin/data
+          if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
+          git commit -m "RIZIN自動更新: $(date -u +%F)"
+          for i in 1 2 3 4 5; do
+            if git push; then break; fi
+            echo "push失敗。取り込んでリトライ ($i/5)"
+            git pull --rebase origin main
+            sleep 5
+          done
