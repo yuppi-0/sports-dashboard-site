@@ -1,0 +1,64 @@
+name: rizin-structure-probe
+
+# RIZIN公式・Wikipedia・YouTube のページ構造の確認（手動実行）
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 構造を調べる
+        run: |
+          pip install -q requests beautifulsoup4
+          python - <<'PY'
+          import re, json, requests
+          from bs4 import BeautifulSoup
+          H={"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36","Accept-Language":"ja,en;q=0.8"}
+          def get(u):
+              r=requests.get(u,headers=H,timeout=30); return r.text
+          # 1) RIZIN公式
+          h=get("https://jp.rizinff.com/fighters"); s=BeautifulSoup(h,"html.parser")
+          print("R1 title:",s.title.string if s.title else None)
+          links=sorted({a["href"] for a in s.find_all("a",href=True)})
+          print("R1 links:",len(links)); print("R1 sample:",[l for l in links if "fighter" in l.lower()][:12]); print("R1 other:",[l for l in links if "fighter" not in l.lower()][:25])
+          print("R1 json-ld/next:", bool(re.search("__NEXT_DATA__",h)), len(re.findall("application/ld\\+json",h)))
+          fl=[l for l in links if re.search(r"/fighters?/\w+",l)]
+          if fl:
+              u=fl[0] if fl[0].startswith("http") else "https://jp.rizinff.com"+fl[0]
+              hh=get(u); ss=BeautifulSoup(hh,"html.parser"); print("R2 fighter page:",u,len(hh))
+              print("R2 text:",re.sub(r"\\s+"," ",ss.get_text(" "))[:900])
+          # 2) 公式 試合結果ページ候補
+          for p in ["/event","/events","/results","/result","/schedule"]:
+              r=requests.get("https://jp.rizinff.com"+p,headers=H,timeout=30); print("R3",p,r.status_code,len(r.text))
+          # 3) Wikipedia ja
+          api="https://ja.wikipedia.org/w/api.php"
+          r=requests.get(api,params={"action":"parse","page":"RIZIN_FIGHTING_FEDERATION","prop":"sections","format":"json"},headers=H,timeout=30).json()
+          print("W1 sections:",[(x["number"],x["line"]) for x in r["parse"]["sections"]][:40])
+          q=requests.get(api,params={"action":"query","list":"search","srsearch":"RIZIN LANDMARK 試合結果","srlimit":8,"format":"json"},headers=H,timeout=30).json()
+          print("W2 search:",[x["title"] for x in q["query"]["search"]])
+          t=q["query"]["search"][0]["title"]
+          w=requests.get(api,params={"action":"parse","page":t,"prop":"wikitext","format":"json"},headers=H,timeout=30).json()["parse"]["wikitext"]["*"]
+          i=w.find("{|"); print("W3 page:",t,len(w)); print("W3 table head:",w[i:i+1200])
+          # 4) YouTube検索結果
+          y=get("https://www.youtube.com/results?search_query=RIZIN+%E6%9C%9D%E5%80%89%E6%9C%AA%E6%9D%A5+%E8%A9%A6%E5%90%88")
+          m=re.search(r"ytInitialData\\s*=\\s*(\\{.*?\\});</script>",y,re.S)
+          print("Y1 ytInitialData:",bool(m))
+          if m:
+              d=json.loads(m.group(1)); out=[]
+              def walk(o):
+                  if isinstance(o,dict):
+                      if "videoRenderer" in o:
+                          v=o["videoRenderer"]; out.append((v["videoId"],"".join(r["text"] for r in v["title"]["runs"]),v.get("ownerText",{}).get("runs",[{}])[0].get("text"),v.get("lengthText",{}).get("simpleText"),v.get("publishedTimeText",{}).get("simpleText")))
+                      for x in o.values(): walk(x)
+                  elif isinstance(o,list):
+                      for x in o: walk(x)
+              walk(d); print("Y2 videos:",len(out)); [print("   ",x) for x in out[:6]]
+          PY
