@@ -16,6 +16,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 import requests
+from concurrent.futures import ThreadPoolExecutor
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "docs" / "soccer" / "data" / "espn"
@@ -94,20 +95,21 @@ def parse_match(slug, ev):
 def update_league(lg, slug, season, today):
     path = CACHE / str(season) / f"{lg}.json"
     cache = json.loads(path.read_text()) if path.exists() else {"lastDate": f"{season}-07-31", "matches": {}}
-    day = dt.date.fromisoformat(cache["lastDate"]) - dt.timedelta(days=3)
-    new = 0
-    while day <= today:
-        sb = get(BASE.format(slug=slug) + "/scoreboard", {"dates": day.strftime("%Y%m%d"), "limit": 100})
-        for ev in (sb or {}).get("events", []):
-            if ev["id"] in cache["matches"] or not ev["status"]["type"].get("completed"):
-                continue
-            m = parse_match(slug, ev)
+    day0 = dt.date.fromisoformat(cache["lastDate"]) - dt.timedelta(days=3)
+    days = [day0 + dt.timedelta(days=i) for i in range((today - day0).days + 1)]
+
+    def scoreboard(d):
+        sb = get(BASE.format(slug=slug) + "/scoreboard", {"dates": d.strftime("%Y%m%d"), "limit": 100})
+        return [e for e in (sb or {}).get("events", []) if e["status"]["type"].get("completed")]
+
+    with ThreadPoolExecutor(8) as ex:
+        evs = [e for lst in ex.map(scoreboard, days) for e in lst if e["id"] not in cache["matches"]]
+        print(f"[{lg}] 日数 {len(days)} / 取る試合 {len(evs)}", flush=True)
+        new = 0
+        for ev, m in zip(evs, ex.map(lambda e: parse_match(slug, e), evs)):
             if m:
                 cache["matches"][ev["id"]] = m
                 new += 1
-            time.sleep(0.1)
-        day += dt.timedelta(days=1)
-        time.sleep(0.1)
     cache["lastDate"] = today.isoformat()
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(cache, ensure_ascii=False, separators=(",", ":")))
