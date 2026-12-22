@@ -26,9 +26,8 @@ jobs:
               j=requests.get(api,params={"action":"parse","page":t,"prop":"wikitext","format":"json","redirects":1},headers=WH,timeout=30).json()
               w=j["parse"]["wikitext"]["*"]
               print("\n=====",t,len(w))
-              i=w.find("{{Infobox"); print(w[i:i+1800])
-              k=w.find("戦績"); 
-              for m in re.finditer(r"=+\s*[^=\n]*戦績[^=\n]*=+",w): print("HEAD",m.group(0),m.start())
-              j2=w.find("{|",w.find("戦績",w.find("== ")))
-              print("TABLE>>",w[j2:j2+2200])
+              for l in w.split("\n")[:80]:
+                  if re.match(r"\|\s*(total|wins|losses|draws|no_contest|mma|ko|sub|dec|dq|kowin|subwin|decwin|ko_|sub_|dec_|other|record)\w*\s*=",l,re.I): print("INFO",l[:120])
+              i=w.find("== 戦績 ==")
+              print("SEC>>",w[i:i+2600])
           PY
