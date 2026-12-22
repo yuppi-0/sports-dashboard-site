@@ -1,6 +1,6 @@
 name: soccer-understat-probe
 
-# Understat から選手のシーズン成績が取れるかの確認（手動実行）
+# Understat のページ構造の確認（手動実行）
 on:
   workflow_dispatch:
 
@@ -12,14 +12,24 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: ページとスクリプトの中身を見る
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: ページ構造を調べる
         run: |
-          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
-          curl -s -m 30 -A "$UA" https://understat.com/league/EPL/2025 -o /tmp/p.html
-          echo "--- script/link"; grep -o '<script[^>]*src="[^"]*"' /tmp/p.html; grep -o 'JSON.parse([^)]\{0,80\}' /tmp/p.html | head -3
-          echo "--- ajax/fetch/url hints"; grep -oiE "(getLeagueData|getPlayerData|ajax|fetch\(|/api/|/main/)[^\"' ]{0,60}" /tmp/p.html | sort -u | head -20
-          echo "--- body text head"; sed 's/<[^>]*>/ /g' /tmp/p.html | tr -s ' \n' | head -c 600
-          for s in $(grep -o 'src="[^"]*\.js[^"]*"' /tmp/p.html | sed 's/src="//;s/"//'); do
-            case "$s" in http*) u=$s;; /*) u=https://understat.com$s;; *) u=https://understat.com/$s;; esac
-            echo "--- $u"; curl -s -m 30 -A "$UA" "$u" | grep -oiE "(getLeagueData|getPlayerData|[a-zA-Z/]*(api|data)[a-zA-Z/_?=]*)['\"][^;]{0,80}" | head -8
-          done
+          pip install -q requests
+          python - <<'PY'
+          import re, requests
+          H={"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"}
+          r=requests.get("https://understat.com/league/EPL/2025",headers=H,timeout=30)
+          h=r.text
+          print("status",r.status_code,len(h))
+          print("TEXT:",re.sub(r"\s+"," ",re.sub(r"<[^>]+>"," ",h))[:500])
+          srcs=re.findall(r'<script[^>]*src="([^"]+)"',h); print("SRCS:",srcs)
+          for m in re.finditer(r"(JSON\.parse|getLeagueData|ajax|fetch\(|/main/)[^\n]{0,120}",h): print("HINT:",m.group(0)[:150])
+          for s in srcs:
+              u=s if s.startswith("http") else "https://understat.com/"+s.lstrip("/")
+              t=requests.get(u,headers=H,timeout=30).text
+              print("JS",u,len(t))
+              for m in re.finditer(r"[\"'`]([^\"'`]*(?:getLeagueData|getPlayerData|getTeamData|/api/|league/)[^\"'`]*)[\"'`]",t): print("   URL:",m.group(1)[:120])
+          PY
