@@ -23,7 +23,7 @@ OUT = ROOT / "docs" / "soccer" / "data" / "espn"
 CACHE = ROOT / "soccer" / "espn_cache"
 LEAGUES = {"Premier": "eng.1", "LaLiga": "esp.1", "Bundesliga": "ger.1", "SerieA": "ita.1", "Ligue1": "fra.1"}
 BASE = "https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}"
-HEAD = {"User-Agent": "dashboard-fetch/1.0", "Accept": "application/json"}
+HEAD = {}
 POS = {"G": "GK", "GK": "GK", "CD": "CB", "CD-L": "CB", "CD-R": "CB", "SW": "CB", "D": "CB",
        "LB": "SB", "RB": "SB", "LWB": "SB", "RWB": "SB",
        "DM": "MF", "CM": "MF", "CM-L": "MF", "CM-R": "MF", "AM": "MF", "M": "MF",
@@ -32,7 +32,7 @@ POS = {"G": "GK", "GK": "GK", "CD": "CB", "CD-L": "CB", "CD-R": "CB", "SW": "CB"
 CLOCK = re.compile(r"(\d+)'(?:\s*\+\s*(\d+)')?")
 
 
-def get(url, params=None, tries=4):
+def get(url, params=None, tries=3):
     for i in range(tries):
         try:
             r = requests.get(url, params=params, headers=HEAD, timeout=30)
@@ -99,7 +99,7 @@ def update_league(lg, slug, season, today):
     days = [day0 + dt.timedelta(days=i) for i in range((today - day0).days + 1)]
 
     def scoreboard(d):
-        sb = get(BASE.format(slug=slug) + "/scoreboard", {"dates": d.strftime("%Y%m%d"), "limit": 100})
+        sb = get(BASE.format(slug=slug) + "/scoreboard", {"dates": d.strftime("%Y%m%d")})
         return [e for e in (sb or {}).get("events", []) if e["status"]["type"].get("completed")]
 
     with ThreadPoolExecutor(8) as ex:
