@@ -12,21 +12,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: soccerdata でUnderstatを取得
+      - name: ページとスクリプトの中身を見る
         run: |
-          pip install -q soccerdata pandas setuptools
-          python - <<'PY'
-          import soccerdata as sd, pandas as pd
-          pd.set_option("display.width",250); pd.set_option("display.max_columns",40)
-          for lg in ["ENG-Premier League","ESP-La Liga"]:
-              try:
-                  u=sd.Understat(leagues=lg, seasons="2026")
-                  df=u.read_player_season_stats()
-                  print("==",lg,df.shape); print(list(df.columns)); print(df.reset_index().head(3).to_string())
-                  print("max games:", df["matches"].max() if "matches" in df else "?")
-              except Exception as e:
-                  print("==",lg,"失敗:",type(e).__name__,str(e)[:300])
-          PY
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
+          curl -s -m 30 -A "$UA" https://understat.com/league/EPL/2025 -o /tmp/p.html
+          echo "--- script/link"; grep -o '<script[^>]*src="[^"]*"' /tmp/p.html; grep -o 'JSON.parse([^)]\{0,80\}' /tmp/p.html | head -3
+          echo "--- ajax/fetch/url hints"; grep -oiE "(getLeagueData|getPlayerData|ajax|fetch\(|/api/|/main/)[^\"' ]{0,60}" /tmp/p.html | sort -u | head -20
+          echo "--- body text head"; sed 's/<[^>]*>/ /g' /tmp/p.html | tr -s ' \n' | head -c 600
+          for s in $(grep -o 'src="[^"]*\.js[^"]*"' /tmp/p.html | sed 's/src="//;s/"//'); do
+            case "$s" in http*) u=$s;; /*) u=https://understat.com$s;; *) u=https://understat.com/$s;; esac
+            echo "--- $u"; curl -s -m 30 -A "$UA" "$u" | grep -oiE "(getLeagueData|getPlayerData|[a-zA-Z/]*(api|data)[a-zA-Z/_?=]*)['\"][^;]{0,80}" | head -8
+          done
