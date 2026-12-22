@@ -1,0 +1,34 @@
+name: rizin-fighter-probe
+
+# 選手ページ(Wikipedia日本語)の通算戦績の形式を確認（手動実行）
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests
+      - name: 調べる
+        run: |
+          python - <<'PY'
+          import re, requests
+          WH={"User-Agent":"dashboard-probe/1.0"}
+          api="https://ja.wikipedia.org/w/api.php"
+          for t in ["朝倉未来","平本蓮"]:
+              j=requests.get(api,params={"action":"parse","page":t,"prop":"wikitext","format":"json","redirects":1},headers=WH,timeout=30).json()
+              w=j["parse"]["wikitext"]["*"]
+              print("\n=====",t,len(w))
+              i=w.find("{{Infobox"); print(w[i:i+1800])
+              k=w.find("戦績"); 
+              for m in re.finditer(r"=+\s*[^=\n]*戦績[^=\n]*=+",w): print("HEAD",m.group(0),m.start())
+              j2=w.find("{|",w.find("戦績",w.find("== ")))
+              print("TABLE>>",w[j2:j2+2200])
+          PY
