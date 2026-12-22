@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RIZIN 試合</title><link rel="stylesheet" href="base.css">
+<style>
+.top{position:sticky;top:0;z-index:2;display:flex;gap:6px;padding:8px;background:var(--panel);border-bottom:1px solid var(--line)}
+input,select{background:#0b1426;color:var(--text);border:1px solid var(--line);border-radius:9px;font:inherit;padding:9px 10px;min-width:0}
+input{flex:1;font-size:16px}
+.main{max-width:900px;margin:0 auto;padding:8px}
+.ev{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden}
+.eh{padding:12px;cursor:pointer;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.eh b{font-size:15px}.eh small{color:var(--dim);display:block;margin-top:2px}
+.eh .ar{color:var(--dim)}
+.fl{display:none;border-top:1px solid var(--line)}
+.ev.open .fl{display:block}
+.cd{padding:6px 12px;font-size:12px;color:var(--dim);background:#0a1224}
+.f{padding:10px 12px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center}
+.f:first-child{border-top:0}
+.vs{font-size:14px;line-height:1.5}
+.w{font-weight:800;color:#fff}.l{color:var(--dim)}
+.mm{font-size:12px;color:var(--dim);grid-column:1}
+.f .vid{grid-row:1/3;grid-column:2}
+</style></head><body>
+<div class="top"><input id="q" type="search" placeholder="選手名・大会名で検索" autocomplete="off"><select id="yr" aria-label="年"></select></div>
+<div class="main" id="m"><div class="msg">読み込み中…</div></div>
+<script src="common.js"></script>
+<script>
+var D=null,E=RZ.esc,openSet={};
+function nm(s){return '<span class="name" data-n="'+E(s.n)+'">'+RZ.flag(s.f)+E(s.n)+'</span>'}
+function fight(f){var v=RZ.videoLink(f),wa=f.a.r==='W',wb=f.b.r==='W';
+  return '<div class="f"><div class="vs"><span class="'+(wa?'w':'l')+'">'+(wa?'○ ':'')+nm(f.a)+'</span> vs <span class="'+(wb?'w':'l')+'">'+nm(f.b)+(wb?' ○':'')+'</span>'+(f.mma?'':'<span class="tagk">MMA以外</span>')+'</div>'+
+   '<a class="vid '+(v.direct?'direct':'')+'" href="'+v.url+'" target="_blank" rel="noopener noreferrer">'+(v.direct?'▶ 動画':'🔍 検索')+'</a>'+
+   '<div class="mm">'+E(f.no)+' '+(f.kg?f.kg+'kg ':'')+'｜'+E(f.m)+(f.rd?'（'+f.rd+'R'+(f.tm?' '+E(f.tm):'')+'）':'')+'</div></div>'}
+function render(){
+  var q=document.getElementById('q').value.trim().toLowerCase(),y=document.getElementById('yr').value,out='';
+  D.events.forEach(function(e){
+    if(y&&e.date.slice(0,4)!==y)return;
+    var fs=e.fights;
+    if(q){var tm=e.title.toLowerCase().indexOf(q)>=0;if(!tm)fs=fs.filter(function(f){return (f.a.n+f.b.n).toLowerCase().indexOf(q)>=0});if(!fs.length)return}
+    var op=openSet[e.title]||(q&&true),last='';
+    out+='<div class="ev'+(op?' open':'')+'" data-e="'+E(e.title)+'"><div class="eh"><div><b>'+E(e.title)+'</b><small>'+E(e.date)+'｜'+E(e.venue)+'｜'+fs.length+'試合</small></div><span class="ar">▾</span></div><div class="fl">'+
+     fs.map(function(f){var h='';if(f.card!==last){h='<div class="cd">'+E(f.card)+'</div>';last=f.card}return h+fight(f)}).join('')+'</div></div>';
+  });
+  document.getElementById('m').innerHTML=out||'<div class="msg">該当なし</div>';
+}
+RZ.load().then(function(d){D=d;var ys={};d.events.forEach(function(e){ys[e.date.slice(0,4)]=1});
+  document.getElementById('yr').innerHTML='<option value="">全期間</option>'+Object.keys(ys).sort().reverse().map(function(y){return '<option>'+y+'</option>'}).join('');
+  openSet[d.events[0].title]=true;render()},function(){document.getElementById('m').innerHTML='<div class="msg">データを読み込めませんでした（まだ最初の取り込みが終わっていない可能性があります）</div>'});
+document.getElementById('q').oninput=render;document.getElementById('yr').onchange=render;
+document.addEventListener('click',function(e){
+  var n=e.target.closest('.name');if(n){parent.postMessage({type:'goto',tab:'fighters',name:n.dataset.n},location.origin);return}
+  var h=e.target.closest('.eh');if(h){var ev=h.parentNode,t=ev.dataset.e;openSet[t]=!openSet[t];ev.classList.toggle('open',openSet[t])}});
+</script></body></html>
