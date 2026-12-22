@@ -4,6 +4,22 @@
    "Premier": {
     "games": 160,
     "updated": "2026-12-22 16:12"
+   },
+   "LaLiga": {
+    "games": 172,
+    "updated": "2026-12-22 16:16"
+   },
+   "Bundesliga": {
+    "games": 126,
+    "updated": "2026-12-22 16:16"
+   },
+   "SerieA": {
+    "games": 160,
+    "updated": "2026-12-22 16:17"
+   },
+   "Ligue1": {
+    "games": 126,
+    "updated": "2026-12-22 16:17"
    }
   }
  }
