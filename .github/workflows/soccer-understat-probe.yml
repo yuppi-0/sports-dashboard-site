@@ -22,7 +22,12 @@ jobs:
           import requests, json
           B="https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1"
           sb=requests.get(B+"/scoreboard?dates=20261212-20261220",timeout=30).json()
+          print("all events:",len(sb.get("events",[])),[ (x["date"][:10],x["status"]["type"]["name"]) for x in sb.get("events",[])][:12], "calendar:",str(sb.get("leagues",[{}])[0].get("calendar"))[:120], "season:",sb.get("leagues",[{}])[0].get("season"))
           ev=[e for e in sb.get("events",[]) if e["status"]["type"]["completed"]]
+          if not ev:
+              sb=requests.get(B+"/scoreboard?dates=20251201-20251210",timeout=30).json()
+              ev=[e for e in sb.get("events",[]) if e["status"]["type"]["completed"]]
+              print("fallback 2025-12 finished:",len(ev))
           print("finished events:",len(ev))
           e=ev[0]; print(e["name"],e["id"])
           sm=requests.get(B+"/summary?event="+e["id"],timeout=30).json()
