@@ -73,8 +73,12 @@ def method_class(m):
     return "一本"
 
 
+SKIPPED = []
+
+
 def parse_fights(w):
     fights, card, hdr = [], "", None
+    del SKIPPED[:]
     lines = w.split("\n")
     i = 0
     while i < len(lines):
@@ -107,6 +111,10 @@ def parse_fights(w):
                          "m": (rm.group(3) if rm else r).strip(), }
                     f["mc"] = method_class(f["m"])
                     fights.append(f)
+                else:
+                    SKIPPED.append(L[:110])
+            elif " vs" in L:
+                SKIPPED.append(L[:110])
             i += 1 if inline else 2; continue
         i += 1
     return fights
@@ -124,24 +132,40 @@ def event_titles():
 
 def build_events():
     evs, failed = [], []
+    extra = []
 
     def one(t):
         w = wt(t)
         if not w:
-            failed.append(t); return
+            if t not in extra:
+                failed.append(t)
+            return
         if "Infobox MMA event" not in w:
             print("SKIP(no infobox) %s head=%r" % (t, w[:60])); return
+        if any(e["title"] == t for e in evs):
+            return
         d = parse_date(w)
         fs = parse_fights(w)
         print("EVENT %-40s %s fights=%d" % (t, d, len(fs)))
+        em = re.search(r"試合数\s*=\s*全(\d+)試合", w)
+        exp = int(em.group(1)) if em else None
+        if exp and exp != len(fs):
+            print("MISMATCH %s parsed=%d expected=%d" % (t, len(fs), exp))
+        for sk in SKIPPED[:6]:
+            print("  読み飛ばし %s: %s" % (t, sk))
         if not fs:
             i = max(w.find("対戦カード"), 0)
             print("ZERO %s sample=%r" % (t, w[i:i + 500]))
         if d and fs:
-            evs.append({"title": t, "date": d, "venue": infobox(w, "会場"), "fights": fs})
+            evs.append({"title": t, "date": d, "venue": infobox(w, "会場"), "exp": exp, "fights": fs})
 
-    for t in event_titles():
-        one(t); time.sleep(1.0)
+    titles = event_titles()
+    extra[:] = ["RIZIN.%d" % n for n in range(1, 70)] + ["RIZIN LANDMARK %d" % n for n in range(1, 30)]
+    for t in extra:
+        if t not in titles:
+            titles.append(t)
+    for t in titles:
+        one(t); time.sleep(0.6 if t in extra else 1.0)
     for rnd in range(2):          # 取れなかったページを、間をあけて取り直す
         if not failed: break
         time.sleep(30)
