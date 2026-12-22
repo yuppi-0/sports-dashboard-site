@@ -1,0 +1,35 @@
+name: soccer-understat-probe
+
+# Understat から選手のシーズン成績が取れるかの確認（手動実行）
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Understatの中身を確認
+        run: |
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
+          for L in EPL La_liga Bundesliga Serie_A Ligue_1; do
+            curl -s -m 30 -A "$UA" -H "X-Requested-With: XMLHttpRequest" -H "Referer: https://understat.com/league/$L/2026" "https://understat.com/getLeagueData/$L/2026" -o /tmp/$L.json
+            echo "== $L: $(wc -c < /tmp/$L.json) bytes"
+            python3 - "$L" <<'PY'
+          import json,sys
+          L=sys.argv[1]
+          try:
+              d=json.load(open(f"/tmp/{L}.json"))
+          except Exception as e:
+              print("JSONでない:", e, open(f"/tmp/{L}.json").read()[:150]); sys.exit()
+          print("keys:", list(d))
+          p=d.get("players") or []
+          print("players:", len(p), "teams:", len(d.get("teams") or {}), "matches:", len(d.get("dates") or []))
+          if L=="EPL" and p:
+              print(json.dumps(p[0], ensure_ascii=False))
+              print("max games:", max(int(x["games"]) for x in p))
+          PY
+          done
