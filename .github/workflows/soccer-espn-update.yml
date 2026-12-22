@@ -11,6 +11,10 @@ on:
         description: "開幕年（空なら進行中のシーズン）"
         required: false
         default: ""
+      leagues:
+        description: "対象リーグ（空白区切り。空なら全部）例: Premier"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -32,8 +36,10 @@ jobs:
       - name: ESPNから集計
         env:
           SEASON: ${{ inputs.season }}
+          LEAGUES: ${{ inputs.leagues }}
         run: |
           args=(); if [ -n "$SEASON" ]; then args+=(--season "$SEASON"); fi
+          if [ -n "$LEAGUES" ]; then args+=(--leagues $LEAGUES); fi
           python soccer/scripts/fetch_espn.py "${args[@]}"
       - name: コミットしてpush
         run: |
