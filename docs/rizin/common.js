@@ -1,6 +1,6 @@
 // RIZIN共通: データ読み込み・選手ごとの集計
 var RZ = (function () {
-  var VER = '20261222d';
+  var VER = '20261223a';
   function flagEmoji(c) {
     if (!c || !/^[A-Za-z]{2}$/.test(c)) return '';
     var map = {JPN: '🇯🇵'}; return map[c] || '';
@@ -32,8 +32,9 @@ var RZ = (function () {
       });
       var list = Object.keys(fm).map(function (k) { var o = fm[k]; o.n = o.W + o.L + o.D + o.N; o.fights.sort(function (x, y) { return x.f.e.date < y.f.e.date ? 1 : -1; }); return o; });
       list.forEach(function (o) {
-        o.rizin = {W: o.W, L: o.L, D: o.D, N: o.N};
+        o.rizin = {W: o.W, L: o.L, D: o.D, N: o.N}; o.rwin = o.win; o.rloss = o.loss; o.rfights = o.fights; o.rn = o.W + o.L + o.D + o.N; o.lastAll = o.last;
         var cr = car[o.name]; if (!cr) return;
+        cr.fights.forEach(function (x) { if (x.d > o.lastAll) o.lastAll = x.d; });
         var r = cr.rec; o.career = cr; o.W = r.W; o.L = r.L; o.D = r.D; o.N = r.N; o.n = r.W + r.L + r.D + r.N;
         o.win = {KO: r.w[0], 一本: r.w[1], 判定: r.w[2], その他: r.w[3]}; o.loss = {KO: r.l[0], 一本: r.l[1], 判定: r.l[2], その他: r.l[3]};
         o.fights = cr.fights.slice().sort(function (x, y) { return x.d < y.d ? 1 : -1; }).map(function (x) {
@@ -53,8 +54,9 @@ var RZ = (function () {
   function videoHtml(f) {
     var v = videoLink(f);
     if (!v.direct) return '<a class="vid" href="' + v.url + '" target="_blank" rel="noopener noreferrer">🔍 YouTube検索</a>';
-    return '<span class="vbox"><a class="vid direct thumb" href="' + v.url + '" title="その場で再生"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/' + f.v.id + '/mqdefault.jpg"><b>▶</b></a>' +
-      '<a class="ext" href="' + v.url + '" target="_blank" rel="noopener noreferrer">↗ YouTubeで開く</a></span>';
+    return '<span class="vbox"><a class="vid thumb" href="' + v.url + '" target="_blank" rel="noopener noreferrer" title="YouTubeを別タブで開く"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/' + f.v.id + '/mqdefault.jpg"><b>▶</b></a>' +
+      '<a class="ext" href="' + v.url + '" target="_blank" rel="noopener noreferrer">↗ YouTubeで開く</a>' +
+      '<a class="ext vid direct play" href="' + v.url + '">▶ ここで再生</a></span>';
   }
   function recStr(o) { return o.W + '勝' + o.L + '敗' + (o.D ? o.D + '分' : '') + (o.N ? o.N + 'NC' : ''); }
   return {videoHtml: videoHtml, load: load, esc: esc, flag: flag, videoLink: videoLink, recStr: recStr};
@@ -65,7 +67,7 @@ var RZ = (function () {
   css.textContent = '#rzp{position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;padding:12px}#rzp.on{display:flex}#rzp .bx{width:100%;max-width:900px}#rzp .v{position:relative;padding-top:56.25%;background:#000;border-radius:10px;overflow:hidden}#rzp iframe{position:absolute;inset:0;width:100%;height:100%;border:0}#rzp .bt{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}#rzp button,#rzp a{background:#16233d;color:#e6ebf5;border:1px solid #2a3a5c;border-radius:9px;padding:10px 14px;font:700 14px inherit;text-decoration:none}';
   document.head.appendChild(css);
   var m = document.createElement('div'); m.id = 'rzp';
-  m.innerHTML = '<div class="bx"><div class="v"></div><div class="bt"><a id="rzo" target="_blank" rel="noopener noreferrer">YouTubeで開く</a><button id="rzc">✕ とじる</button></div></div>';
+  m.innerHTML = '<div class="bx"><div class="v"></div><div class="bt"><button id="rzo" type="button">↗ YouTubeで開く（別タブ）</button><button id="rzc">✕ とじる</button></div></div>';
   document.body.appendChild(m);
   function close() { m.classList.remove('on'); m.querySelector('.v').innerHTML = ''; }
   m.addEventListener('click', function (e) { if (e.target === m || e.target.id === 'rzc') close(); });
@@ -74,7 +76,7 @@ var RZ = (function () {
     var id = (a.href.match(/[?&]v=([\w-]{11})/) || [])[1]; if (!id) return;
     e.preventDefault();
     m.querySelector('.v').innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="試合動画"></iframe>';
-    document.getElementById('rzo').href = a.href; m.classList.add('on');
+    document.getElementById('rzo').onclick = function () { window.open(a.href, '_blank', 'noopener'); }; m.classList.add('on');
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
 })();
