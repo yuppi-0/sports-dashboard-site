@@ -240,11 +240,11 @@ REDIR = {}
 
 
 def fetch_pages(titles):
-    """titles → {title: wikitext}。50件ずつまとめて取得。リダイレクト先は REDIR に記録"""
+    """titles → {title: wikitext}。50件ずつまとめて取得。失敗した分は間をあけて取り直す。リダイレクト先は REDIR に記録"""
     out = {}
-    for i in range(0, len(titles), 50):
-        chunk = titles[i:i + 50]
-        for k in range(5):
+
+    def chunk_fetch(chunk):
+        for k in range(4):
             try:
                 r = requests.post(API, data={"action": "query", "titles": "|".join(chunk), "prop": "revisions", "rvprop": "content", "rvslots": "main",
                                              "redirects": 1, "format": "json", "formatversion": 2, "maxlag": 5}, headers=WH, timeout=60)
@@ -253,9 +253,9 @@ def fetch_pages(titles):
                     raise RuntimeError(str(j)[:100])
                 break
             except Exception as ex:
-                print("  ページ取得の再試行", ex); time.sleep(3 + 4 * k); j = None
+                print("  ページ取得の再試行", str(ex)[:60]); time.sleep(3 + 4 * k); j = None
         if not j:
-            continue
+            return False
         q = j["query"]
         back = {}
         for lst in (q.get("normalized", []), q.get("redirects", [])):
@@ -271,7 +271,19 @@ def fetch_pages(titles):
             o = back.get(t)
             while o:
                 out[o] = c; o = back.get(o)
-        time.sleep(1.0)
+        return True
+
+    chunks = [titles[i:i + 50] for i in range(0, len(titles), 50)]
+    for rnd in range(4):
+        failed = []
+        for ch in chunks:
+            if not chunk_fetch(ch):
+                failed.append(ch)
+            time.sleep(1.5)
+        if not failed:
+            break
+        print("取得に失敗した塊:", len(failed), "→ 取り直し")
+        chunks = failed; time.sleep(30)
     return out
 
 
@@ -412,6 +424,14 @@ if __name__ == "__main__":
                 print("前回のデータを引き継ぎ:", e["title"]); evs.append(e)
         evs.sort(key=lambda e: e["date"], reverse=True)
     json.dump({"events": evs}, open(os.path.join(a.out, "events.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    fp = os.path.join(a.out, "fighters.json")
+    if os.path.exists(fp):            # 今回取れなかった選手は、前回の通算戦績を引き継ぐ
+        old = json.load(open(fp, encoding="utf-8")).get("fighters", {})
+        kept = 0
+        for n, v in old.items():
+            if n not in car:
+                car[n] = v; kept += 1
+        print("前回の通算戦績を引き継ぎ:", kept, "人")
     if len(car) > 50:
         json.dump({"fighters": car}, open(os.path.join(a.out, "fighters.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     nf = sum(len(e["fights"]) for e in evs)
