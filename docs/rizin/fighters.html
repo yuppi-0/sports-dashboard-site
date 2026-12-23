@@ -3,12 +3,12 @@
 <title>RIZIN 選手</title><link rel="stylesheet" href="base.css">
 <style>
 body{height:100vh;overflow:hidden}
-.wrap{display:grid;grid-template-columns:minmax(300px,380px) 1fr;height:100%}
+.wrap{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);height:100%}.left{min-width:0}.tools select{max-width:42%}
 .left{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line)}
 .tools{flex:none;padding:8px;display:flex;gap:6px;border-bottom:1px solid var(--line);background:var(--panel)}
 input,select{background:#0b1426;color:var(--text);border:1px solid var(--line);border-radius:9px;font:inherit;padding:9px 10px;min-width:0}
 input{flex:1;font-size:16px}
-.list{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+.tools.sub{padding:6px 8px}.seg{display:flex;gap:2px;background:#0b1426;border-radius:9px;padding:3px;flex:1}.seg button{flex:1;border:0;background:transparent;color:var(--dim);font:700 12px inherit;padding:7px 4px;border-radius:7px;cursor:pointer}.seg button[aria-pressed=true]{background:var(--blue);color:#fff}.row .rec b{display:block;color:var(--text);font-size:12px}.row .rec i{display:block;font-style:normal;font-size:10px}.list{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
 .row{display:flex;align-items:center;gap:8px;padding:11px 12px;border-bottom:1px solid var(--line);cursor:pointer}
 .row:active,.row.sel{background:#14213b}
 .row .nm{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -32,42 +32,45 @@ h3{font-size:14px;margin:6px 0}
 .fr .vl{grid-row:1/3;grid-column:3;display:block}
 .note{font-size:11px;color:var(--dim);margin-top:10px;line-height:1.6}
 @media(max-width:800px){
- .wrap{grid-template-columns:1fr}
+ .wrap{grid-template-columns:minmax(0,1fr)}
  .right{display:none}
  body.det .left{display:none}body.det .right{display:block}
  .back{display:block}
  .cards{grid-template-columns:repeat(2,1fr)}
 }
 </style></head><body>
-<div class="wrap"><div class="left"><div class="tools"><input id="q" type="search" placeholder="選手名で検索" autocomplete="off"><select id="so" aria-label="並び順"><option value="n">試合数</option><option value="w">勝ち数</option><option value="r">勝率</option><option value="l">最近の試合</option></select></div><div class="list" id="list"><div class="msg">読み込み中…</div></div></div>
+<div class="wrap"><div class="left"><div class="tools"><input id="q" type="search" placeholder="選手名で検索" autocomplete="off"><select id="so" aria-label="並び順"><option value="l">最近の試合順</option><option value="n">試合数</option><option value="w">勝ち数</option><option value="r">勝率</option></select></div><div class="tools sub"><div class="seg" id="seg"><button data-m="all" aria-pressed="true">通算（RIZIN以外含む）</button><button data-m="rizin" aria-pressed="false">RIZINのみ</button></div></div><div class="list" id="list"><div class="msg">読み込み中…</div></div></div>
 <div class="right" id="det"><div class="msg">左の一覧から選手をえらんでください</div></div></div>
 <script src="common.js"></script>
 <script>
-var D=null,cur=null,E=RZ.esc;
-function rate(o){var t=o.W+o.L;return t?o.W/t:-1}
+var D=null,cur=null,E=RZ.esc,MODE='all';try{MODE=localStorage.getItem('rzMode')||'all'}catch(e){}
+function V(o){return MODE==='rizin'?{W:o.rizin.W,L:o.rizin.L,D:o.rizin.D,N:o.rizin.N,n:o.rn,win:o.rwin,loss:o.rloss,fights:o.rfights,last:o.last}:{W:o.W,L:o.L,D:o.D,N:o.N,n:o.n,win:o.win,loss:o.loss,fights:o.fights,last:o.lastAll}}
+function multi(n){return /[＆&、]|\s&\s/.test(n)}
+function rs(v){return v.W+'勝'+v.L+'敗'+(v.D?v.D+'分':'')+(v.N?v.N+'NC':'')}
+function rate(v){var t=v.W+v.L;return t?v.W/t:-1}
 function renderList(){
   var q=document.getElementById('q').value.trim().toLowerCase(),so=document.getElementById('so').value;
-  var a=D.fighters.filter(function(o){return o.W+o.L+o.D+o.N>0&&(!q||o.name.toLowerCase().indexOf(q)>=0)});
+  var a=D.fighters.map(function(o){return {o:o,v:V(o)}}).filter(function(x){return x.v.n>0&&!multi(x.o.name)&&(!q||x.o.name.toLowerCase().indexOf(q)>=0)});
   a.sort(function(x,y){
-    if(so==='w')return y.W-x.W||y.n-x.n;
-    if(so==='r')return (x.W+x.L>=3?rate(y):-2)-(y.W+y.L>=3?rate(x):-2)||0;
-    if(so==='l')return x.last<y.last?1:-1;
-    return y.n-x.n||y.W-x.W});
-  if(so==='r')a.sort(function(x,y){var rx=x.W+x.L>=3?rate(x):-1,ry=y.W+y.L>=3?rate(y):-1;return ry-rx||y.n-x.n});
-  document.getElementById('list').innerHTML=a.length?a.map(function(o){
-    return '<div class="row'+(cur===o.name?' sel':'')+'" data-n="'+E(o.name)+'"><span>'+RZ.flag(o.flag)+'</span><span class="nm">'+E(o.name)+'</span><span class="rec">'+E(RZ.recStr(o))+'</span></div>'}).join(''):'<div class="msg">該当なし</div>';
+    if(so==='w')return y.v.W-x.v.W||y.v.n-x.v.n;
+    if(so==='r'){var rx=x.v.W+x.v.L>=3?rate(x.v):-1,ry=y.v.W+y.v.L>=3?rate(y.v):-1;return ry-rx||y.v.n-x.v.n}
+    if(so==='n')return y.v.n-x.v.n||y.v.W-x.v.W;
+    return x.v.last<y.v.last?1:x.v.last>y.v.last?-1:0});
+  document.getElementById('list').innerHTML=a.length?a.map(function(x){var o=x.o;
+    return '<div class="row'+(cur===o.name?' sel':'')+'" data-n="'+E(o.name)+'"><span>'+RZ.flag(o.flag)+'</span><span class="nm">'+E(o.name)+'</span><span class="rec"><b>'+E(rs(x.v))+'</b><i>最終 '+E(x.v.last||'-')+'</i></span></div>'}).join(''):'<div class="msg">該当なし</div>';
+  document.querySelectorAll('#seg button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.m===MODE)});
 }
 function bars(m,cls,title){
   var t=0,k;for(k in m)t+=m[k];
   return '<div class="box '+cls+'"><h4>'+title+'（'+t+'）</h4>'+Object.keys(m).filter(function(k){return (k!=='反則'&&k!=='その他')||m[k]}).map(function(k){var w=t?Math.round(m[k]/t*100):0;return '<div class="bar"><span style="width:38px">'+k+'</span><i style="width:'+w*0.8+'px;min-width:'+(m[k]?3:0)+'px"></i><span>'+m[k]+'</span></div>'}).join('')+'</div>';
 }
 function show(name){
-  var o=D.byName[name];if(!o)return;cur=name;document.body.classList.add('det');
-  var t=o.W+o.L,wr=t?Math.round(o.W/t*100)+'%':'-';
-  var h='<button class="back" id="bk">← 選手一覧</button><h2>'+RZ.flag(o.flag)+' '+E(o.name)+'</h2><div class="sub">'+(o.career?'通算戦績 '+E(RZ.recStr(o))+'（RIZIN以外を含む）｜うちRIZIN '+E(o.rizin.W+'勝'+o.rizin.L+'敗'+(o.rizin.D?o.rizin.D+'分':'')+(o.rizin.N?o.rizin.N+'NC':'')):'RIZINでの戦績 '+E(RZ.recStr(o))+'（RIZINのMMAのみ。この選手の通算戦績ページは見つかりませんでした）')+'</div>'+
-   '<div class="cards"><div class="card"><b>'+o.W+'</b><span>勝ち</span></div><div class="card"><b>'+o.L+'</b><span>負け</span></div><div class="card"><b>'+wr+'</b><span>勝率（引分・NC除く）</span></div><div class="card"><b>'+o.fights.length+'</b><span>全試合数</span></div></div>'+
-   '<div class="mt">'+bars(o.win,'w','勝ち方')+bars(o.loss,'l','負け方')+'</div><h3>試合（新しい順）</h3>'+
-   o.fights.map(function(x){var f=x.f;
+  var o=D.byName[name];if(!o)return;cur=name;var v=V(o);document.body.classList.add('det');
+  var t=v.W+v.L,wr=t?Math.round(v.W/t*100)+'%':'-';
+  var h='<button class="back" id="bk">← 選手一覧</button><h2>'+RZ.flag(o.flag)+' '+E(o.name)+'</h2><div class="sub">'+(MODE==='rizin'?'RIZINでの戦績 '+E(rs(v))+'（RIZINのMMAのみ）':(o.career?'通算戦績 '+E(rs(v))+'（RIZIN以外を含む）｜うちRIZIN '+E(rs(o.rizin)):'RIZINでの戦績 '+E(rs(v))+'（この選手の通算戦績ページは見つかりませんでした）'))+'</div>'+
+   '<div class="cards"><div class="card"><b>'+v.W+'</b><span>勝ち</span></div><div class="card"><b>'+v.L+'</b><span>負け</span></div><div class="card"><b>'+wr+'</b><span>勝率（引分・NC除く）</span></div><div class="card"><b>'+v.fights.length+'</b><span>全試合数</span></div></div>'+
+   '<div class="mt">'+bars(v.win,'w','勝ち方')+bars(v.loss,'l','負け方')+'</div><h3>試合（新しい順）</h3>'+
+   v.fights.map(function(x){var f=x.f;
      return '<div class="fr"><span class="badge '+x.me.r+'">'+({W:'勝',L:'負',D:'分',N:'NC'}[x.me.r])+'</span><span class="op">vs <span class="name" data-n="'+E(x.op.n)+'">'+E(x.op.n)+'</span>'+(f.mma?'':'<span class="tagk">MMA以外</span>')+(f.rz?'<span class="tagk">RIZIN</span>':'')+'</span>'+
      '<span class="vl">'+RZ.videoHtml(f)+'</span>'+
      '<span class="d">'+E(f.e.date)+' '+E(f.e.title)+'<br>'+E(f.m)+(f.rd?'（'+f.rd+'R'+(f.tm?' '+E(f.tm):'')+'）':'')+'</span></div>'}).join('')+
@@ -79,7 +82,7 @@ function show(name){
 RZ.load().then(function(d){D=d;renderList();
   var p=location.hash.slice(1);if(p)show(decodeURIComponent(p));
 },function(){document.getElementById('list').innerHTML='<div class="msg">データを読み込めませんでした（まだ最初の取り込みが終わっていない可能性があります）</div>'});
-document.getElementById('q').oninput=renderList;document.getElementById('so').onchange=renderList;
+document.getElementById('seg').onclick=function(e){var b=e.target.closest('button');if(!b)return;MODE=b.dataset.m;try{localStorage.setItem('rzMode',MODE)}catch(x){}renderList();if(cur&&document.body.classList.contains('det'))show(cur)};document.getElementById('q').oninput=renderList;document.getElementById('so').onchange=renderList;
 document.addEventListener('click',function(e){var r=e.target.closest('[data-n]');if(r&&D&&D.byName[r.dataset.n])show(r.dataset.n)});
 window.addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.type==='select'){var go=function(){D?show(e.data.name):setTimeout(go,200)};go()}});
 </script></body></html>

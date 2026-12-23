@@ -227,15 +227,19 @@ def parse_career(w):
         ev = clean(f[3]); note = ""
         if "【" in ev:
             ev, note = ev.split("【", 1); note = note.rstrip("】 ")
-        rows.append({"r": mk, "o": re.sub(r"\s+", " ", clean(f[1])), "m": clean(f[2]), "e": ev.strip(), "n": note,
+        lk = re.search(r"\[\[([^\]|#]+)", f[1])
+        rows.append({"r": mk, "o": re.sub(r"\s+", " ", clean(f[1])), "ow": lk.group(1).strip() if lk else "", "m": clean(f[2]), "e": ev.strip(), "n": note,
                      "d": "%s-%02d-%02d" % (dm.group(1), int(dm.group(2)), int(dm.group(3)))})
     if not rec and rows:
         rec = {"W": sum(r["r"] == "W" for r in rows), "L": sum(r["r"] == "L" for r in rows), "D": sum(r["r"] == "D" for r in rows), "N": sum(r["r"] == "N" for r in rows), "w": [0, 0, 0, 0], "l": [0, 0, 0, 0]}
     return rec, rows
 
 
+REDIR = {}
+
+
 def fetch_pages(titles):
-    """titles → {title: wikitext}。50件ずつまとめて取得"""
+    """titles → {title: wikitext}。50件ずつまとめて取得。リダイレクト先は REDIR に記録"""
     out = {}
     for i in range(0, len(titles), 50):
         chunk = titles[i:i + 50]
@@ -256,6 +260,8 @@ def fetch_pages(titles):
         for lst in (q.get("normalized", []), q.get("redirects", [])):
             for x in lst:
                 back[x["to"]] = x["from"]
+        for x in q.get("redirects", []):
+            REDIR[x["from"]] = x["to"]
         for pg in q.get("pages", []):
             if pg.get("missing") or not pg.get("revisions"):
                 continue
@@ -266,6 +272,10 @@ def fetch_pages(titles):
                 out[o] = c; o = back.get(o)
         time.sleep(1.0)
     return out
+
+
+def canon_title_name(t):
+    return re.sub(r"\s*[（(][^）)]*[）)]\s*$", "", t).strip()
 
 
 def build_careers(evs):
@@ -280,15 +290,37 @@ def build_careers(evs):
     titles = sorted(set(names.values()))
     print("選手ページを取得:", len(titles), "件")
     pages = fetch_pages(titles)
+    # 同じページ(リダイレクト先を含む)を指す名前は1つの名前に統一する
+    ctitle = lambda t: REDIR.get(t, t)
+    canon_by_title = {}
+    for n, t in names.items():
+        canon_by_title.setdefault(ctitle(t), set()).add(n)
+    alias, cname = {}, {}
+    for ct, ns in canon_by_title.items():
+        c = canon_title_name(ct)
+        cname[ct] = c
+        for n in ns:
+            if n != c:
+                alias[n] = c
+    print("名前の統一:", len(alias), "件", list(alias.items())[:12])
+    for e in evs:
+        for f in e["fights"]:
+            for s in "ab":
+                f[s]["n"] = alias.get(f[s]["n"], f[s]["n"])
     car, nopage, norec = {}, 0, 0
     for n, t in names.items():
+        c = alias.get(n, n)
+        if c in car:
+            continue
         w = pages.get(t)
         if not w:
             nopage += 1; continue
         rec, rows = parse_career(w)
         if not rec:
             norec += 1; continue
-        car[n] = {"w": t, "rec": rec, "fights": rows}
+        for r in rows:
+            r["o"] = cname.get(ctitle(r.pop("ow", "")), alias.get(r["o"], r["o"]))
+        car[c] = {"w": ctitle(t), "rec": rec, "fights": rows}
     print("通算戦績あり", len(car), "/ ページなし", nopage, "/ 戦績表なし", norec)
     return car
 
@@ -370,6 +402,7 @@ if __name__ == "__main__":
     evs = build_events()
     if not evs:
         sys.exit("大会が0件。Wikipediaの取得に失敗した可能性があるので、更新しません")
+    car = build_careers(evs)
     ep = os.path.join(a.out, "events.json")
     if os.path.exists(ep):            # 今回取れなかった大会は、前回のデータを引き継ぐ（取得の一時的な失敗で消さない）
         have = {e["title"] for e in evs}
@@ -378,7 +411,6 @@ if __name__ == "__main__":
                 print("前回のデータを引き継ぎ:", e["title"]); evs.append(e)
         evs.sort(key=lambda e: e["date"], reverse=True)
     json.dump({"events": evs}, open(os.path.join(a.out, "events.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    car = build_careers(evs)
     if len(car) > 50:
         json.dump({"fighters": car}, open(os.path.join(a.out, "fighters.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     nf = sum(len(e["fights"]) for e in evs)
