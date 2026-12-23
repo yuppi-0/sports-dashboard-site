@@ -62,7 +62,8 @@ def side(txt):
     txt = re.sub(r"\{\{仮リンク\|([^|}]*)[^}]*\}\}", r"\1", txt)
     txt = re.sub(r"\{\{[^}]*\}\}", "", txt)
     name = re.sub(r"\s+", " ", clean(txt)).strip()
-    return mk, (fl.group(1) if fl else ""), name, (lk.group(1).strip() if lk else "")
+    multi = bool(re.search(r"[＆&]|\s&\s|、|/|／", name))      # タッグ戦などの複数人の名前は、1人のページに結びつけない
+    return mk, (fl.group(1) if fl else ""), name, ("" if multi or not lk else lk.group(1).strip())
 
 
 def method_class(m):
