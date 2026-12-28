@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' https://i.ytimg.com data:; frame-src https://www.youtube-nocookie.com; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' https://i.ytimg.com data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>選手まとめ</title>
 <style>
@@ -46,12 +46,12 @@
   .scroll{ overflow-x:auto; }
   .vids{ display:grid; gap:8px; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); margin-top:6px; }
   .vid{ background:var(--panel2); border-radius:8px; overflow:hidden; }
-  .vid .th{ position:relative; display:block; width:100%; aspect-ratio:16/9; background:#000; border:0; padding:0; cursor:pointer; }
+  .vid .th{ text-decoration:none; position:relative; display:block; width:100%; aspect-ratio:16/9; background:#000; border:0; padding:0; cursor:pointer; }
   .vid .th img{ width:100%; height:100%; object-fit:cover; display:block; }
   .vid .th i{ position:absolute; inset:0; margin:auto; width:34px; height:34px; border-radius:50%; background:rgba(0,0,0,.65); }
   .vid .th i:after{ content:""; position:absolute; left:13px; top:9px; border-left:12px solid #fff; border-top:8px solid transparent; border-bottom:8px solid transparent; }
   .vid iframe{ width:100%; aspect-ratio:16/9; border:0; display:block; }
-  .vid .tt{ font-size:12px; line-height:1.4; padding:5px 7px 2px; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  .vid .tt{ color:var(--text); text-decoration:none; font-size:12px; line-height:1.4; padding:5px 7px 2px; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
   .vid .ch{ font-size:11px; color:var(--dim); padding:0 7px 6px; } .vid a{ color:var(--bt); text-decoration:none; }
   .none,.note{ font-size:13px; color:var(--dim); }
   .more{ display:block; margin:12px auto 20px; background:var(--panel); border:1px solid rgba(148,163,184,.2); color:var(--text); border-radius:8px; padding:7px 20px; font-size:13px; cursor:pointer; }
@@ -94,9 +94,9 @@
   <div>※ 「初活躍年」は、投手は投球回30以上・野手は100打席以上になった最初の年です。「キャリアハイ」は、その条件を満たす年のうち、並べ替え中の項目が最も良い年です。</div>
   <div>※ 成績は、公開されている試合記録をもとにした独自集計です。「全期間」の通算は、合計できる項目は合計、率の項目は投球回・打席数による加重平均(参考値)です。</div>
   <div>※ 「どういった選手か」のタグのうち青色はAI解説(2026年の投手のみ)、灰色は成績の数値から自動で判定した目安です。AI解説は内容に誤りが含まれる場合があります。内容に誤りが含まれる場合があります。</div>
-  <div>※ 動画は、各球団・リーグ・MLBの<b>公式YouTubeチャンネル</b>の動画へのリンク・埋め込みです。動画の保存・転載はしていません。映像の権利は各権利者に帰属します。再生ボタンを押すまで、YouTubeへの通信は行いません。</div>
+  <div>※ 動画は、各球団・リーグ・MLBの<b>公式YouTubeチャンネル</b>の動画へのリンク・埋め込みです。動画の保存・転載・ページ内への埋め込みはしていません。映像の権利は各権利者に帰属します。サムネイル画像はYouTubeの画像サーバーから表示します。クリックすると、YouTubeが別タブで開きます。</div>
   <div>※ 誤りの指摘・掲載内容の削除依頼は <a href="https://github.com/yuppi-0/sports-dashboard-site/issues" target="_blank" rel="noopener noreferrer">こちら</a> からご連絡ください。</div>
 </footer>
-<script src="player-hub.js?v=20261229k"></script>
+<script src="player-hub.js?v=20261229l"></script>
 </body>
 </html>

@@ -2,6 +2,7 @@
 try { if (window.top !== window) document.documentElement.classList.add("emb"); } catch (e) { document.documentElement.classList.add("emb"); }
 const $ = (s) => document.querySelector(s);
 const VID = /^[A-Za-z0-9_-]{11}$/;
+const fmtDur = (x) => x ? `${Math.floor(x / 60)}:${String(x % 60).padStart(2, "0")}` : "";
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; }
 // 列: [キー, 見出し, 小数桁, 合計できるか(sum)]
 const COLS = {
@@ -70,18 +71,14 @@ function filtered() {
 function videoBox(v) {
   const box = el("div", "vid");
   if (!VID.test(v.v)) return box;
-  const th = el("button", "th"); th.type = "button"; th.setAttribute("aria-label", "再生: " + v.t);
+  const url = `https://www.youtube.com/watch?v=${v.v}`;     // クリックで別タブのYouTubeを開く（ページ内には埋め込まない）
+  const th = el("a", "th"); th.href = url; th.target = "_blank"; th.rel = "noopener noreferrer"; th.setAttribute("aria-label", "YouTubeで開く: " + v.t);
   const img = el("img"); img.src = `https://i.ytimg.com/vi/${v.v}/mqdefault.jpg`; img.alt = ""; img.loading = "lazy"; img.referrerPolicy = "no-referrer";
   th.appendChild(img); th.appendChild(el("i"));
-  th.addEventListener("click", () => {          // クリックして初めてYouTubeに接続する
-    const f = el("iframe"); f.src = `https://www.youtube-nocookie.com/embed/${v.v}?autoplay=1&rel=0&playsinline=1`;
-    f.title = v.t; f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true;
-    f.referrerPolicy = "strict-origin-when-cross-origin"; th.replaceWith(f);
-  });
-  box.appendChild(th); box.appendChild(el("div", "tt", v.t));
-  const ch = el("div", "ch", v.c + " ・ ");
-  const a = el("a", null, "YouTubeで開く"); a.href = `https://www.youtube.com/watch?v=${v.v}`; a.target = "_blank"; a.rel = "noopener noreferrer";
-  ch.appendChild(a); box.appendChild(ch); return box;
+  box.appendChild(th);
+  const t = el("a", "tt", v.t); t.href = url; t.target = "_blank"; t.rel = "noopener noreferrer"; box.appendChild(t);
+  box.appendChild(el("div", "ch", v.c + (v.d ? " ・ " + fmtDur(v.d) : "")));
+  return box;
 }
 function ul(items) { const u = el("ul"); items.forEach(t => u.appendChild(el("li", null, t))); return u; }
 
@@ -191,7 +188,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261229k`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261229l`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   players = cache[key]; have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
