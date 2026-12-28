@@ -12,26 +12,26 @@
   html,body{ margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,"Hiragino Sans","Helvetica Neue",Arial,sans-serif; -webkit-text-size-adjust:100%; }
   header{ padding:12px 16px 4px; } .emb header{ display:none; }
   header h1{ font-size:20px; margin:0; color:var(--bright); } header p{ margin:3px 0 0; font-size:13px; color:var(--dim); }
-  .bar{ background:var(--bg); padding:8px 12px 10px; border-bottom:1px solid var(--line); max-width:820px; margin:0 auto; }
-  .row{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; } .row.grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:8px; margin-top:10px; }
-  .row label{ display:flex; flex-direction:column; gap:3px; font-size:11px; color:var(--dim); min-width:0; } .row label select{ width:100%; } .row label.wide{ grid-column:1/-1; } .sortrow{ display:flex; gap:8px; } .sortrow select{ flex:1; }
+  .bar{ position:sticky; top:0; z-index:8; background:var(--bg); padding:8px 12px 8px; border-bottom:1px solid var(--line); }
+  .row{ display:flex; gap:8px; align-items:center; } .row.filters{ margin-top:8px; overflow-x:auto; padding-bottom:2px; -webkit-overflow-scrolling:touch; } .row.filters>*{ flex:0 0 auto; }
   .seg{ display:flex; gap:2px; background:var(--panel); border-radius:7px; padding:2px; }
   .seg button{ border:0; background:transparent; color:var(--dim); font:700 14px inherit; padding:8px 16px; border-radius:5px; cursor:pointer; white-space:nowrap; }
   .seg button[aria-pressed=true]{ background:var(--blue); color:#fff; }
-  .bar select,.bar input[type=search]{ background:var(--panel); color:var(--text); border:1px solid rgba(148,163,184,.2); border-radius:7px; padding:9px 8px; font-size:15px; min-width:0; }
-  .bar input[type=search]{ font-size:16px; flex:1; min-width:140px; }
-  .count{ font-size:13px; color:var(--dim); padding:10px 14px 2px; max-width:820px; margin:0 auto; }
+  .bar select,.bar input[type=search]{ background:var(--panel); color:var(--text); border:1px solid rgba(148,163,184,.2); border-radius:7px; padding:7px 8px; font-size:14px; min-width:0; }
+  .bar input[type=search]{ font-size:16px; flex:1; min-width:120px; max-width:360px; }
+  .count{ font-size:13px; color:var(--dim); padding:10px 14px 2px; }
   .wrap{ overflow-x:auto; -webkit-overflow-scrolling:touch; }
-  .list{ display:grid; grid-template-columns:minmax(0,1fr); gap:10px; padding:8px 12px 4px; max-width:820px; margin:0 auto; }
-  .card{ background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
-  details summary{ margin-top:10px; padding:9px 12px; background:var(--panel); border-radius:8px; font-size:14px; color:var(--bt); cursor:pointer; list-style:none; } details summary::-webkit-details-marker{ display:none; } details summary:before{ content:"▸ "; } details[open] summary:before{ content:"▾ "; }
+  .list{ display:grid; grid-template-columns:minmax(0,1fr); gap:10px; padding:8px 12px 4px; }
+  .card{ position:relative; cursor:pointer; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
   .rk{ display:inline-block; min-width:26px; height:26px; line-height:26px; text-align:center; border-radius:8px; background:rgba(59,130,246,.2); color:var(--bt); font-size:13px; font-weight:700; margin-right:10px; vertical-align:2px; }
   .top{ display:flex; justify-content:space-between; align-items:flex-start; gap:8px; cursor:pointer; }
   .nm{ font-size:19px; font-weight:700; color:var(--bright); } .sub{ font-size:13px; color:var(--dim); margin-top:2px; }
-  .arrow{ color:var(--dim); transition:transform .15s; } .card.open .arrow{ transform:rotate(180deg); }
+  .arrow{ position:absolute; right:16px; top:14px; color:var(--dim); transition:transform .15s; } .card.open .arrow{ transform:rotate(180deg); }
   .tags{ display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; }
   .tag{ padding:4px 11px; border-radius:99px; background:rgba(148,163,184,.14); color:var(--text); font-size:12.5px; font-weight:600; }
   .tag.ai{ background:rgba(59,130,246,.2); color:var(--bt); font-weight:700; }
+  .extra{ margin-top:10px; display:grid; gap:4px; font-size:12.5px; } .xr{ display:flex; gap:8px; flex-wrap:wrap; align-items:baseline; color:var(--text); } .xr em{ font-style:normal; font-size:11px; color:var(--gold); min-width:112px; } .xr b{ color:var(--bright); }
+  tr.hl td{ color:var(--gold); }
   .sum{ margin:10px 0 0; font-size:14px; line-height:1.6; color:var(--text); }
   .stats{ display:grid; grid-template-columns:repeat(auto-fit,minmax(64px,1fr)); gap:8px; margin-top:12px; }
   .cell{ background:var(--panel2); border-radius:10px; padding:9px 4px; text-align:center; }
@@ -55,9 +55,10 @@
   .vid .ch{ font-size:11px; color:var(--dim); padding:0 7px 6px; } .vid a{ color:var(--bt); text-decoration:none; }
   .none,.note{ font-size:13px; color:var(--dim); }
   .more{ display:block; margin:12px auto 20px; background:var(--panel); border:1px solid rgba(148,163,184,.2); color:var(--text); border-radius:8px; padding:7px 20px; font-size:13px; cursor:pointer; }
-  footer{ padding:12px 16px 40px; max-width:820px; margin:0 auto; font-size:12px; line-height:1.7; color:var(--dim); border-top:1px solid var(--line); } footer a{ color:var(--bt); }
+  footer{ padding:12px 16px 40px; font-size:12px; line-height:1.7; color:var(--dim); border-top:1px solid var(--line); } footer a{ color:var(--bt); }
   .empty{ padding:30px; text-align:center; color:var(--dim); font-size:13px; }
   @media(max-width:600px){ .stats{ grid-template-columns:repeat(5,1fr); gap:5px; } .cell b{ font-size:15px; } .cell span{ font-size:10px; } .cell{ padding:8px 2px; } .nm{ font-size:17px; } }
+  @media(min-width:900px){ .card{ display:grid; grid-template-columns:280px minmax(0,1fr); column-gap:24px; align-items:center; padding-right:44px; } .card .top{ grid-column:1; } .card .stats{ grid-column:2; margin-top:0; grid-template-columns:repeat(auto-fit,minmax(78px,1fr)); } .card .extra,.card .det{ grid-column:1/-1; } }
 </style>
 </head>
 <body>
@@ -68,24 +69,26 @@
     <div class="seg" id="kind" role="group" aria-label="投手・野手"><button data-v="pitcher">投手</button><button data-v="batter">野手</button></div>
     <input id="q" type="search" placeholder="選手名で検索" aria-label="選手名">
   </div>
-  <details id="flt"><summary>絞り込み・並べ替え</summary>
-  <div class="row grid">
-    <label>在籍年<select id="year"></select></label>
-    <label>チーム<select id="team"></select></label>
-    <label>役割<select id="role"></select></label>
-    <label>最低<select id="minw"></select></label>
-    <label class="wide">並べ替え<span class="sortrow"><select id="sort"></select><button id="dir" type="button" class="dirb" aria-label="昇順・降順の切り替え"></button></span></label>
+  <div class="row filters">
+    <select id="year" aria-label="在籍年"></select>
+    <select id="team" aria-label="チーム"></select>
+    <select id="fa" aria-label="初活躍年"></select>
+    <select id="ch" aria-label="キャリアハイ年"></select>
+    <select id="minw" aria-label="最低投球回・打席"></select>
+    <select id="sort" aria-label="並べ替え"></select>
+    <button id="dir" type="button" class="dirb" aria-label="昇順・降順の切り替え"></button>
   </div>
-  </details>
 </div>
 <div class="count" id="count"></div>
 <div id="wrap"><div class="empty">読み込み中…（動かないときは、ページを再読み込みしてください）</div></div>
 <footer>
+  <div>※ 年度別成績は1軍の記録です(NPBは2005年以降、MLBは2021年以降)。三振・四球の数は、K%・BB%と打席数からの割り戻しで、1〜2のずれがあり得ます。年齢は、その年の4月1日時点です。「1軍N年目」は、データ上の初出場年から数えています。</div>
+  <div>※ 「初活躍年」は、投手は投球回30以上・野手は100打席以上になった最初の年です。「キャリアハイ」は、その条件を満たす年のうち、並べ替え中の項目が最も良い年です。</div>
   <div>※ 成績は、公開されている試合記録をもとにした独自集計です。「全期間」の通算は、合計できる項目は合計、率の項目は投球回・打席数による加重平均(参考値)です。</div>
   <div>※ 「どういった選手か」のタグのうち青色はAI解説(2026年の投手のみ)、灰色は成績の数値から自動で判定した目安です。AI解説は内容に誤りが含まれる場合があります。内容に誤りが含まれる場合があります。</div>
   <div>※ 動画は、各球団・リーグ・MLBの<b>公式YouTubeチャンネル</b>の動画へのリンク・埋め込みです。動画の保存・転載はしていません。映像の権利は各権利者に帰属します。再生ボタンを押すまで、YouTubeへの通信は行いません。</div>
   <div>※ 誤りの指摘・掲載内容の削除依頼は <a href="https://github.com/yuppi-0/sports-dashboard-site/issues" target="_blank" rel="noopener noreferrer">こちら</a> からご連絡ください。</div>
 </footer>
-<script src="player-hub.js?v=20261229h"></script>
+<script src="player-hub.js?v=20261229i"></script>
 </body>
 </html>
