@@ -5,59 +5,74 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' https://i.ytimg.com data:; frame-src https://www.youtube-nocookie.com; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>選手まとめ集</title>
+<title>選手まとめ</title>
 <style>
   :root{ --bg:#05080F; --panel:#0F1B2E; --panel2:#111F33; --line:rgba(59,130,246,.16); --text:#E2E8F0; --dim:#94A3B8; --bright:#F1F5F9; --blue:#3B82F6; --bt:#93C5FD; --gold:#F59E0B; --green:#34D399; --red:#F87171; }
   *{ box-sizing:border-box; }
   html,body{ margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,"Hiragino Sans","Helvetica Neue",Arial,sans-serif; -webkit-text-size-adjust:100%; }
-  header{ padding:12px 16px 6px; }
-  .emb header{ display:none; }
-  header h1{ font-size:16px; margin:0; color:var(--bright); }
-  header p{ margin:4px 0 0; font-size:11px; color:var(--dim); }
-  .bar{ position:sticky; top:0; z-index:5; background:var(--bg); display:flex; gap:8px; flex-wrap:wrap; align-items:center; padding:8px 14px; border-bottom:1px solid var(--line); }
-  .bar select,.bar input[type=search]{ background:var(--panel); color:var(--text); border:1px solid rgba(148,163,184,.2); border-radius:7px; padding:6px 8px; font-size:16px; min-width:0; }
-  .bar select{ font-size:13px; } .bar input[type=search]{ flex:1; min-width:110px; }
-  .bar label{ font-size:12px; color:var(--dim); display:flex; gap:4px; align-items:center; white-space:nowrap; }
-  .count{ font-size:11px; color:var(--dim); padding:6px 14px 0; max-width:820px; margin:0 auto; }
-  .list{ padding:8px 12px 24px; display:grid; gap:10px; grid-template-columns:1fr; max-width:820px; margin:0 auto; }
-  .card{ background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px 14px; }
-  .top{ display:flex; justify-content:space-between; gap:8px; align-items:flex-start; cursor:pointer; }
-  .nm{ font-size:15px; font-weight:700; color:var(--bright); }
-  .sub{ font-size:11px; color:var(--dim); margin-top:2px; }
-  .chip{ display:inline-block; margin-top:6px; padding:2px 9px; border-radius:99px; background:rgba(59,130,246,.18); color:var(--bt); font-size:11px; font-weight:700; }
-  .kp{ text-align:right; font-size:11px; color:var(--dim); white-space:nowrap; } .kp b{ display:block; font-size:16px; color:var(--bright); }
-  ul{ margin:8px 0 0; padding-left:16px; font-size:12.5px; line-height:1.6; }
-  .det{ display:none; margin-top:10px; border-top:1px solid var(--line); padding-top:10px; }
-  .card.open .det{ display:block; }
-  h3{ margin:10px 0 2px; font-size:12px; } .b{ color:var(--bt); } .g{ color:var(--green); } .r{ color:var(--red); } .v{ color:var(--gold); }
-  .vids{ display:grid; gap:8px; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); margin-top:6px; }
+  header{ padding:12px 16px 4px; } .emb header{ display:none; }
+  header h1{ font-size:16px; margin:0; color:var(--bright); } header p{ margin:3px 0 0; font-size:11px; color:var(--dim); }
+  .bar{ position:sticky; top:0; z-index:8; background:var(--bg); display:flex; gap:6px; flex-wrap:wrap; align-items:center; padding:8px 12px; border-bottom:1px solid var(--line); }
+  .seg{ display:flex; gap:2px; background:var(--panel); border-radius:7px; padding:2px; }
+  .seg button{ border:0; background:transparent; color:var(--dim); font:700 12px inherit; padding:5px 11px; border-radius:5px; cursor:pointer; white-space:nowrap; }
+  .seg button[aria-pressed=true]{ background:var(--blue); color:#fff; }
+  .bar select,.bar input[type=search]{ background:var(--panel); color:var(--text); border:1px solid rgba(148,163,184,.2); border-radius:7px; padding:5px 7px; font-size:13px; min-width:0; }
+  .bar input[type=search]{ font-size:16px; width:120px; flex:1; max-width:220px; }
+  .count{ font-size:11px; color:var(--dim); padding:6px 12px 0; }
+  .wrap{ overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  table{ border-collapse:separate; border-spacing:0; width:max-content; min-width:100%; }
+  th,td{ padding:6px 8px; font-size:12px; white-space:nowrap; border-bottom:1px solid rgba(255,255,255,.05); }
+  thead th{ position:sticky; top:0; z-index:5; background:var(--panel); color:var(--dim); font-size:10.5px; font-weight:700; text-align:right; cursor:pointer; user-select:none; }
+  thead th.on{ color:var(--bt); }
+  th:first-child,td:first-child{ position:sticky; left:0; z-index:4; background:var(--bg); width:150px; min-width:150px; max-width:150px; text-align:left; }
+  thead th:first-child{ z-index:6; background:var(--panel); cursor:default; }
+  td.n{ text-align:right; font-family:ui-monospace,"DM Mono",monospace; }
+  td.n.on{ color:var(--bright); font-weight:700; }
+  .nm b{ display:block; font-size:12.5px; color:var(--bright); overflow:hidden; text-overflow:ellipsis; max-width:140px; }
+  .nm span{ display:block; font-size:9.5px; color:var(--dim); overflow:hidden; text-overflow:ellipsis; max-width:140px; }
+  tr.row{ cursor:pointer; } tr.row:hover td{ background:var(--panel2); } tr.row:hover td:first-child{ background:var(--panel2); }
+  tr.dt td{ padding:0; white-space:normal; border-bottom:1px solid var(--line); background:var(--bg); }
+  tr.dt td:first-child{ width:auto; min-width:0; max-width:none; }
+  .det{ position:sticky; left:0; width:min(100vw,860px); padding:10px 14px 16px; }
+  .tag{ display:inline-block; padding:2px 9px; border-radius:99px; background:rgba(59,130,246,.18); color:var(--bt); font-size:11px; font-weight:700; margin-bottom:4px; }
+  .det h3{ margin:12px 0 3px; font-size:12px; } .g{ color:var(--green); } .r{ color:var(--red); } .v{ color:var(--gold); } .b{ color:var(--bt); }
+  .det ul{ margin:2px 0 0; padding-left:16px; font-size:12.5px; line-height:1.6; }
+  .st{ width:100%; border-collapse:collapse; font-size:11.5px; } .st th,.st td{ position:static; padding:3px 6px; text-align:right; background:none; width:auto; min-width:0; cursor:default; border-bottom:1px solid rgba(255,255,255,.06); }
+  .st th:first-child,.st td:first-child{ text-align:left; position:static; width:auto; min-width:0; max-width:none; } .st thead th{ position:static; } .st tr.tot td{ color:var(--bright); font-weight:700; }
+  .scroll{ overflow-x:auto; }
+  .vids{ display:grid; gap:8px; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); margin-top:6px; }
   .vid{ background:var(--panel2); border-radius:8px; overflow:hidden; }
   .vid .th{ position:relative; display:block; width:100%; aspect-ratio:16/9; background:#000; border:0; padding:0; cursor:pointer; }
   .vid .th img{ width:100%; height:100%; object-fit:cover; display:block; }
   .vid .th i{ position:absolute; inset:0; margin:auto; width:34px; height:34px; border-radius:50%; background:rgba(0,0,0,.65); }
   .vid .th i:after{ content:""; position:absolute; left:13px; top:9px; border-left:12px solid #fff; border-top:8px solid transparent; border-bottom:8px solid transparent; }
   .vid iframe{ width:100%; aspect-ratio:16/9; border:0; display:block; }
-  .vid .tt{ font-size:10.5px; line-height:1.4; padding:5px 7px 2px; color:var(--text); display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  .vid .tt{ font-size:10.5px; line-height:1.4; padding:5px 7px 2px; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
   .vid .ch{ font-size:9.5px; color:var(--dim); padding:0 7px 6px; } .vid a{ color:var(--bt); text-decoration:none; }
-  .none{ font-size:11px; color:var(--dim); }
-  footer{ padding:12px 16px 40px; font-size:10.5px; line-height:1.7; color:var(--dim); border-top:1px solid var(--line); }
-  footer a{ color:var(--bt); }
+  .none,.note{ font-size:11px; color:var(--dim); }
+  .more{ display:block; margin:12px auto 20px; background:var(--panel); border:1px solid rgba(148,163,184,.2); color:var(--text); border-radius:8px; padding:7px 20px; font-size:13px; cursor:pointer; }
+  footer{ padding:12px 16px 40px; font-size:10.5px; line-height:1.7; color:var(--dim); border-top:1px solid var(--line); } footer a{ color:var(--bt); }
   .empty{ padding:30px; text-align:center; color:var(--dim); font-size:13px; }
 </style>
 </head>
 <body>
-<header><h1>選手まとめ集 <small style="font-weight:400;color:var(--dim)">試作</small></h1><p>投手の特徴(AI解説)と、公式チャンネルの動画をまとめて見られます。</p></header>
+<header><h1>選手まとめ</h1><p>在籍した選手の年度別成績と、特徴・公式動画をまとめて見られます。</p></header>
 <div class="bar">
-  <select id="team" aria-label="チーム"><option value="">全チーム</option></select>
+  <div class="seg" id="lg" role="group" aria-label="リーグ"><button data-v="npb">NPB</button><button data-v="mlb">MLB</button></div>
+  <div class="seg" id="kind" role="group" aria-label="投手・野手"><button data-v="pitcher">投手</button><button data-v="batter">野手</button></div>
+  <select id="year" aria-label="在籍年"></select>
+  <select id="team" aria-label="チーム"></select>
+  <select id="role" aria-label="役割"></select>
+  <select id="minw" aria-label="最低投球回・打席"></select>
   <input id="q" type="search" placeholder="選手名" aria-label="選手名">
-  <label><input id="vonly" type="checkbox"> 動画あり</label>
 </div>
 <div class="count" id="count"></div>
-<div class="list" id="list"><div class="empty">読み込み中…</div></div>
+<div class="wrap" id="wrap"><div class="empty">読み込み中…</div></div>
 <footer>
-  <div>※ 特徴の解説はAIが、集計データをもとに作成した文章です。内容に誤りが含まれる場合があります。</div>
-  <div>※ 動画は、各球団・リーグ等の<b>公式YouTubeチャンネル</b>の動画へのリンク・埋め込みです。動画の保存・転載はしていません。映像の権利は各権利者に帰属します。再生ボタンを押すまでは、YouTubeへの通信は行いません。</div>
-  <div>※ 数値の出典: NPB公式記録などをもとにした独自集計。誤りの指摘・掲載内容の削除依頼は <a href="https://github.com/yuppi-0/sports-dashboard-site/issues" target="_blank" rel="noopener noreferrer">こちら</a> からご連絡ください。</div>
+  <div>※ 成績は、公開されている試合記録をもとにした独自集計です。「全期間」の通算は、合計できる項目は合計、率の項目は投球回・打席数による加重平均(参考値)です。</div>
+  <div>※ 特徴の解説は、AIが集計データをもとに作成した文章で、2026年の投手のみです。内容に誤りが含まれる場合があります。</div>
+  <div>※ 動画は、各球団・リーグ・MLBの<b>公式YouTubeチャンネル</b>の動画へのリンク・埋め込みです。動画の保存・転載はしていません。映像の権利は各権利者に帰属します。再生ボタンを押すまで、YouTubeへの通信は行いません。</div>
+  <div>※ 誤りの指摘・掲載内容の削除依頼は <a href="https://github.com/yuppi-0/sports-dashboard-site/issues" target="_blank" rel="noopener noreferrer">こちら</a> からご連絡ください。</div>
 </footer>
 <script src="player-hub.js"></script>
 </body>
