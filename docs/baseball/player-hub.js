@@ -118,10 +118,10 @@ function traits(p, v) {
   return t.slice(0, 4);
 }
 
-function card(p, v, ls) {
+function card(p, v, ls, rank) {
   const rf = st.kind === "pitcher" ? "r" : "pos", c = el("article", "card");
   const top = el("div", "top"); top.setAttribute("role", "button"); top.tabIndex = 0; top.setAttribute("aria-expanded", "false");
-  const l = el("div", "who"); l.appendChild(el("div", "nm", p.name));
+  const l = el("div", "who"), nmEl = el("div", "nm"); nmEl.appendChild(el("span", "rk", rank)); nmEl.appendChild(document.createTextNode(p.name)); l.appendChild(nmEl);
   l.appendChild(el("div", "sub", [ls.t, ls[rf], st.year === "all" ? yearsText(p) : ""].filter(Boolean).join(" ・ ")));
   top.appendChild(l); top.appendChild(el("span", "arrow", "▾")); c.appendChild(top);
   const tags = el("div", "tags");
@@ -150,14 +150,14 @@ function render() {
   const wrap = $("#wrap"); wrap.textContent = "";
   if (!list.length) { wrap.appendChild(el("div", "empty", "該当する選手がいません")); return; }
   const box = el("div", "list"), rf = st.kind === "pitcher" ? "r" : "pos";
-  list.slice(0, st.show).forEach(({ p, v }) => box.appendChild(card(p, v, st.year === "all" ? latest(p) : p.seasons.find(s => String(s.y) === st.year))));
+  list.slice(0, st.show).forEach(({ p, v }, i) => box.appendChild(card(p, v, st.year === "all" ? latest(p) : p.seasons.find(s => String(s.y) === st.year), i + 1)));
   wrap.appendChild(box);
   if (list.length > st.show) { const m = el("button", "more", `もっと見る（残り${list.length - st.show}人）`); m.type = "button"; m.addEventListener("click", () => { st.show += 50; render(); }); wrap.appendChild(m); }
 }
 
 function fillSort() {
   const sel = $("#sort"); sel.textContent = "";
-  colsNow().forEach(([k, l]) => { const o = el("option", null, l + "で並べ替え"); o.value = k; sel.appendChild(o); });
+  colsNow().forEach(([k, l]) => { const o = el("option", null, l); o.value = k; sel.appendChild(o); });
   sel.value = st.key; $("#dir").textContent = st.dir < 0 ? "高い順" : "低い順";
 }
 
@@ -180,7 +180,7 @@ function fillTeamRole() {
 }
 function fillMin() {
   const m = $("#minw"), pit = st.kind === "pitcher"; m.textContent = "";
-  [[0, pit ? "投球回:指定なし" : "打席:指定なし"], ...(pit ? [10, 30, 50, 100] : [30, 100, 200, 400]).map(v => [v, (pit ? "投球回 " : "打席 ") + v + " 以上"])].forEach(([v, l]) => { const o = el("option", null, l); o.value = v; m.appendChild(o); });
+  [[0, "指定なし"], ...(pit ? [10, 30, 50, 100] : [30, 100, 200, 400]).map(v => [v, (pit ? "投球回 " : "打席 ") + v + " 以上"])].forEach(([v, l]) => { const o = el("option", null, l); o.value = v; m.appendChild(o); });
   m.value = String(st.minw);
 }
 function pressed() { document.querySelectorAll("#lg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === st.lg)); document.querySelectorAll("#kind button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === st.kind)); }
@@ -189,7 +189,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261229e`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261229h`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   players = cache[key];
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
@@ -205,3 +205,5 @@ $("#q").addEventListener("input", (e) => { st.q = e.target.value.trim(); st.show
 $("#sort").addEventListener("change", (e) => { st.key = e.target.value; st.dir = ASC_FIRST.has(st.key) ? 1 : -1; fillSort(); st.show = 50; render(); });
 $("#dir").addEventListener("click", () => { st.dir = -st.dir; fillSort(); st.show = 50; render(); });
 st.year = "2026"; load();
+
+if (window.matchMedia("(min-width: 700px)").matches) $("#flt").open = true;
