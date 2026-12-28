@@ -1,0 +1,64 @@
+name: terms-probe
+
+# 取得元サイトの利用規約から、自動取得・転載・営利利用に関する条文を抜き出す（手動実行）
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 規約を読む
+        run: |
+          pip install -q requests beautifulsoup4
+          python - <<'PY'
+          import re, requests
+          from bs4 import BeautifulSoup
+          from urllib.parse import urljoin
+          H={"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36","Accept-Language":"ja,en;q=0.8"}
+          KEY=re.compile(r"(スクレイピング|クローラ|ロボット|自動的|自動で|プログラム|転載|複製|再配布|二次利用|営利|商用|商業|データベース|無断|scrap|crawl|robot|spider|automated|commercial|redistribut|reproduc|republish|derivative|non-commercial|noncommercial)",re.I)
+          LINK=re.compile(r"(規約|利用条件|著作権|ご利用|ポリシー|terms|copyright|legal|conditions|policy)",re.I)
+          SITES={
+           "yahoo規約":["https://policies.yahoo.co.jp/agreement/"],
+           "yahooベースボール":["https://baseball.yahoo.co.jp/npb/"],
+           "npb.jp":["https://npb.jp/"],
+           "mlb":["https://www.mlb.com/official-information/terms-of-use"],
+           "mlb著作権":["http://gdx.mlb.com/components/copyright.txt","https://statsapi.mlb.com/docs/"],
+           "savant":["https://baseballsavant.mlb.com/"],
+           "wikipedia":["https://ja.wikipedia.org/wiki/Wikipedia:%E8%91%97%E4%BD%9C%E6%A8%A9"],
+           "espn/disney":["https://disneytermsofuse.com/"],
+           "draft-repo":["https://draft-repo.com/"],
+          }
+          def text(u):
+              r=requests.get(u,headers=H,timeout=30); r.encoding=r.apparent_encoding if r.encoding in(None,"ISO-8859-1") else r.encoding
+              return r.status_code,r.text
+          def report(name,u,depth):
+              try: sc,h=text(u)
+              except Exception as e: print(f"### {name} {u} ERR {e!r}"[:200]); return []
+              s=BeautifulSoup(h,"html.parser")
+              for t in s(["script","style","nav","noscript"]): t.decompose()
+              body=re.sub(r"\\s+"," ",s.get_text(" "))
+              hits=[x.strip() for x in re.split(r"(?<=[。.!?])\\s*",body) if KEY.search(x) and 20<len(x)<400]
+              print(f"### {name} {u} status={sc} len={len(body)} hits={len(hits)}")
+              for x in hits[:14]: print("  -",x[:300])
+              links=[]
+              if depth:
+                  for a in BeautifulSoup(h,"html.parser").find_all("a",href=True):
+                      t=a.get_text(" ",strip=True)
+                      if LINK.search(t) or LINK.search(a["href"]): links.append((urljoin(u,a["href"]),t[:30]))
+              return links
+          for name,us in SITES.items():
+              for u in us:
+                  ls=report(name,u,1)
+                  seen=set()
+                  for l,t in ls:
+                      if l in seen or l==u or not l.startswith("http") or len(seen)>=3: continue
+                      if re.search(r"(terms|agreement|copyright|kiyaku|rule|policy|conditions|legal|著作|規約|利用)",l+t,re.I): seen.add(l); print("  >> follow",t,l); report(name+"/sub",l,0)
+          PY
