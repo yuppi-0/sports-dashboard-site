@@ -109,7 +109,7 @@ function detail(p) {
   ["年", "チーム", ...cols.map(c => c[1]), "特記"].forEach(h => hr.appendChild(el("th", null, h)));
   const th = el("thead"); th.appendChild(hr); t.appendChild(th);
   const tb = el("tbody");
-  p.seasons.forEach(s => { const L = lab[s.y] || [], r = el("tr", L.length ? "hl" : ""); [s.y, s.t, ...cols.map(c => fmt(s[c[0]], c[2])), L.join("・")].forEach((x, i, ar) => r.appendChild(el("td", i === ar.length - 1 ? "lbl" : null, x))); tb.appendChild(r); });
+  p.seasons.forEach(s => { const L = lab[s.y] || [], r = el("tr"); [s.y, s.t, ...cols.map(c => fmt(s[c[0]], c[2])), L.join("・")].forEach((x, i, ar) => r.appendChild(el("td", i === ar.length - 1 ? "lbl" : null, x))); tb.appendChild(r); });
   if (p.seasons.length > 1) { const sm = summarize(p, st.kind), r = el("tr", "tot"); ["通算", "", ...cols.map(c => fmt(sm[c[0]], c[2])), ""].forEach(x => r.appendChild(el("td", null, x))); tb.appendChild(r); }
   t.appendChild(tb); sc.appendChild(t); d.appendChild(sc);
   if (p.ai) {
@@ -132,19 +132,18 @@ function card(p, v, ls, rank) {
   nmEl.appendChild(el("span", "rk", rank)); nmEl.appendChild(document.createTextNode(p.name)); l.appendChild(nmEl);
   const y = st.year === "all" ? latest(p).y : Number(st.year), age = st.lg === "npb" ? ageOf(p, y) : null;
   l.appendChild(el("div", "sub", [ls.t, age != null ? age + "歳" : null, (st.kind === "batter" && st.lg === "npb" && ls.pos) ? ls.pos : null].filter(Boolean).join(" ・ ") + (st.year === "all" && y < 2026 ? `（${y}年）` : "")));
-  l.appendChild(el("div", "ov", overview(p)));
-  top.appendChild(l); c.appendChild(top); c.appendChild(el("span", "arrow", "▾"));
+  top.appendChild(l); c.appendChild(top); c.appendChild(el("div", "ov", overview(p))); c.appendChild(el("span", "arrow", "▾"));
   // 3行の小さな表: 表示中の年(または通算) / 初活躍年 / キャリアハイ  — 同じ項目で並べる
   const all = colsNow(), keys = MINI[st.kind].slice(); if (st.key && !keys.includes(st.key)) keys.push(st.key);
   const cols = keys.map(k => all.find(x => x[0] === k)).filter(Boolean);
-  const t = el("table", "mt"), hr = el("tr"); hr.appendChild(el("th")); cols.forEach(([k, lab]) => hr.appendChild(el("th", k === st.key ? "on" : "", lab)));
-  const th = el("thead"); th.appendChild(hr); t.appendChild(th); const tb = el("tbody");
-  const kn = (all.find(q => q[0] === st.key) || [0, ""])[1];
-  [[st.year === "all" ? "通算" : `${st.year}年`, v], ["初活躍年", firstActive(p)], ["キャリアハイ", careerHigh(p)]].forEach(([lab, sea], i) => {
-    const r = el("tr"); r.appendChild(el("td", "lb" + (i ? " g" : ""), lab + (i && sea ? ` ${sea.y}年` : "")));
-    cols.forEach(([k, , d]) => r.appendChild(el("td", k === st.key ? "on" : "", sea ? fmt(sea[k], d) : "—"))); tb.appendChild(r);
+  const blks = el("div", "blks");
+  [[st.year === "all" ? "通算" : `${st.year}年`, v, null], ["初活躍年", firstActive(p), 1], ["キャリアハイ", careerHigh(p), 1]].forEach(([lab, sea, withY]) => {
+    const blk = el("div", "blk"), bt = el("div", "bt"); bt.appendChild(document.createTextNode(lab + " ")); if (withY && sea) bt.appendChild(el("b", null, sea.y + "年")); blk.appendChild(bt);
+    const g = el("div", "bg");
+    cols.forEach(([k, labl, d]) => { const cell = el("div", "bc" + (k === st.key ? " on" : "")); cell.appendChild(el("span", null, labl)); cell.appendChild(el("b", null, sea ? fmt(sea[k], d) : "—")); g.appendChild(cell); });
+    blk.appendChild(g); blks.appendChild(blk);
   });
-  t.appendChild(tb); c.appendChild(t);
+  c.appendChild(blks);
   const toggle = () => {
     const d = c.querySelector(".det");
     if (d) { d.remove(); c.classList.remove("open"); top.setAttribute("aria-expanded", "false"); return; }
@@ -198,7 +197,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261229n`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261229p`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   players = cache[key]; have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }

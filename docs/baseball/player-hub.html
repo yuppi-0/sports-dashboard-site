@@ -58,21 +58,22 @@
   footer{ padding:12px 16px 40px; font-size:12px; line-height:1.7; color:var(--dim); border-top:1px solid var(--line); } footer a{ color:var(--bt); }
   .empty{ padding:30px; text-align:center; color:var(--dim); font-size:13px; }
   @media(max-width:600px){ .stats{ grid-template-columns:repeat(5,1fr); gap:5px; } .cell b{ font-size:15px; } .cell span{ font-size:10px; } .cell{ padding:8px 2px; } .nm{ font-size:17px; } }
-  .ov{ font-size:11.5px; line-height:1.45; color:var(--dim); margin-top:3px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-  .mt{ border-collapse:collapse; width:100%; margin-top:8px; font-size:12px; }
-  .mt th{ font-size:10.5px; font-weight:600; color:var(--dim); text-align:right; padding:1px 6px; white-space:nowrap; }
-  .mt td{ text-align:right; padding:1px 6px; white-space:nowrap; font-variant-numeric:tabular-nums; color:var(--bright); }
-  .mt td.lb{ text-align:left; font-weight:700; padding-left:0; } .mt td.lb.g{ color:var(--gold); font-weight:600; font-size:11.5px; }
-  .mt th.on,.mt td.on{ color:var(--bt); font-weight:700; }
-  .st th:last-child{ text-align:left; padding-left:14px; } .st td.lbl{ padding-left:14px; }
-  td.lbl{ text-align:left !important; white-space:nowrap; }
+  .tools{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding:10px 12px 2px; } .tools .count{ padding:0 6px 0 2px; margin-right:auto; }
+  .tools select{ background:var(--panel); color:var(--text); border:1px solid rgba(148,163,184,.2); border-radius:7px; padding:7px 8px; font-size:14px; }
+  .ov{ font-size:12.5px; line-height:1.5; color:var(--text); margin-top:8px; }
+  .blks{ display:flex; gap:6px 22px; flex-wrap:wrap; margin-top:10px; }
+  .bt{ font-size:11px; color:var(--dim); margin-bottom:3px; white-space:nowrap; } .bt b{ color:var(--bright); font-size:12px; }
+  .bg{ display:flex; gap:2px; } .bc{ min-width:44px; text-align:center; } .bc span{ display:block; font-size:10px; color:var(--dim); } .bc b{ font-size:14.5px; color:var(--bright); font-variant-numeric:tabular-nums; } .bc.on b,.bc.on span{ color:var(--bt); }
+  .st{ width:auto; } .st th,.st td{ padding:4px 14px 4px 0; } .st th:nth-child(n+3),.st td:nth-child(n+3){ text-align:right; padding-left:10px; } .st th:nth-child(-n+2),.st td:nth-child(-n+2){ text-align:left; }
+  .st th:last-child,.st td:last-child{ text-align:left !important; padding-left:18px; }
   @media(min-width:900px){
-    .card{ display:grid; grid-template-columns:300px minmax(0,1fr); column-gap:18px; align-items:center; padding:8px 40px 8px 14px; }
-    .card .top{ grid-column:1; } .card .mt{ grid-column:2; margin-top:0; max-width:760px; }
+    .card{ display:grid; grid-template-columns:210px minmax(0,1fr); column-gap:18px; align-items:start; padding:9px 40px 9px 14px; }
+    .card .top{ grid-column:1; } .card .ov{ grid-column:2; margin-top:2px; max-width:640px; } .card .blks{ grid-column:1/-1; margin-top:8px; }
     .card .nm{ font-size:17px; } .card .sub{ font-size:12px; margin-top:1px; } .card .rk{ min-width:24px; height:24px; line-height:24px; margin-right:8px; }
     .card .det{ grid-column:1/-1; } .arrow{ top:12px; }
   }
-  @media(max-width:899px){ .card{ padding:10px 14px; } .mt{ font-size:11.5px; } .mt th,.mt td{ padding:2px 4px; } }
+  @media(min-width:1280px){ .card{ grid-template-columns:200px 210px minmax(0,1fr); align-items:center; } .card .bc{ min-width:40px; } .card .blks{ gap:6px 18px; } .card .blks{ grid-column:3; margin-top:0; } .card .ov{ margin-top:0; } }
+  @media(max-width:899px){ .card{ padding:10px 14px; } .bc{ min-width:40px; } }
 </style>
 </head>
 <body>
@@ -88,12 +89,9 @@
     <select id="team" aria-label="チーム"></select>
     <select id="fa" aria-label="初活躍年"></select>
     <select id="ch" aria-label="キャリアハイ年"></select>
-    <select id="minw" aria-label="最低投球回・打席"></select>
-    <select id="sort" aria-label="並べ替え"></select>
-    <button id="dir" type="button" class="dirb" aria-label="昇順・降順の切り替え"></button>
   </div>
 </div>
-<div class="count" id="count"></div>
+<div class="tools"><span class="count" id="count"></span><select id="minw" aria-label="最低投球回・打席"></select><select id="sort" aria-label="並べ替え"></select><button id="dir" type="button" class="dirb" aria-label="昇順・降順の切り替え"></button></div>
 <div id="wrap"><div class="empty">読み込み中…（動かないときは、ページを再読み込みしてください）</div></div>
 <footer>
   <div>※ 年度別成績は1軍の記録です(NPBは2005年以降、MLBは2021年以降)。三振・四球の数は、K%・BB%と打席数からの割り戻しで、1〜2のずれがあり得ます。年齢は、その年の4月1日時点です。「1軍N年目」は、データ上の初出場年から数えています。</div>
@@ -104,6 +102,6 @@
   <div>※ 動画は、各球団・リーグ・MLBの<b>公式YouTubeチャンネル</b>の動画へのリンク・埋め込みです。動画の保存・転載・ページ内への埋め込みはしていません。映像の権利は各権利者に帰属します。サムネイル画像はYouTubeの画像サーバーから表示します。クリックすると、YouTubeが別タブで開きます。</div>
   <div>※ 誤りの指摘・掲載内容の削除依頼は <a href="https://github.com/yuppi-0/sports-dashboard-site/issues" target="_blank" rel="noopener noreferrer">こちら</a> からご連絡ください。</div>
 </footer>
-<script src="player-hub.js?v=20261229n"></script>
+<script src="player-hub.js?v=20261229p"></script>
 </body>
 </html>
