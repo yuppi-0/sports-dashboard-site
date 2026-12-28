@@ -56,16 +56,14 @@ function labelsOf(p) {      // 年ごとの特記: 初活躍 / キャリアハ�
     let big = false, small = false;
     if (pit) { if ((s.ip || 0) < 50 || s.era == null || pv.era == null) return; const de = pv.era - s.era, dk = (s.kbb != null && pv.kbb != null) ? s.kbb - pv.kbb : 0; big = de >= 1 || dk >= 5; small = de >= 0.5 || dk >= 3; }
     else { if ((s.pa || 0) < 200 || s.ops == null || pv.ops == null) return; const d = s.ops - pv.ops; big = d >= 0.1; small = d >= 0.05; }
-    if (big) add(s.y, "ブレイク"); else if (small) add(s.y, "プチブレイク");
+    if (big) add(s.y, "ブレイク"); if (small) add(s.y, "プチブレイク");
   });
   return out;
 }
-function overview(p) {      // 開く前に見える、特徴の概要（数値から作る事実の要約）
-  const sm = summarize(p, st.kind), teams = p.seasons.map(s => s.t).filter((t, i, a) => t && a.indexOf(t) === i), f = (k, d) => sm[k] == null ? null : fmt(sm[k], d);
-  const parts = [teams.length > 1 ? teams.join("→") : null, `${p.seasons[0].y}〜${latest(p).y}年`];
-  if (st.kind === "pitcher") { const g = f("g", 0), w = f("w", 0), l = f("l", 0), sv = f("s", 0); parts.push("通算" + (g ? g + "登板" : (f("ip", 1) || "—") + "回"), (w != null && l != null) ? `${w}勝${l}敗` : null, sv > 0 ? sv + "S" : null, sm.era != null ? "防御率" + fmt(sm.era, 2) : null); }
-  else { parts.push("通算" + (f("pa", 0) || "—") + "打席", sm.avg != null ? "打率" + fmt(sm.avg, 3) : null, f("hr", 0) != null ? f("hr", 0) + "本塁打" : null, f("rbi", 0) != null ? f("rbi", 0) + "打点" : null); }
-  return parts.filter(Boolean).join(" ・ ");
+function overview(p) {      // 開く前に見える概要: AIが書いた特徴（AI解説がある選手のみ）
+  if (!p.ai) return "";
+  const first = (p.ai.strengths || [])[0];
+  return [p.ai.tag, first].filter(Boolean).join("｜");
 }
 function ageOf(p, y) { if (!p.bd) return null; const [by, bm, bd] = p.bd.split("-").map(Number); return y - by - ((bm > 4 || (bm === 4 && bd > 1)) ? 1 : 0); }
 const latest = (p) => p.seasons[p.seasons.length - 1];
@@ -132,7 +130,7 @@ function card(p, v, ls, rank) {
   nmEl.appendChild(el("span", "rk", rank)); nmEl.appendChild(document.createTextNode(p.name)); l.appendChild(nmEl);
   const y = st.year === "all" ? latest(p).y : Number(st.year), age = st.lg === "npb" ? ageOf(p, y) : null;
   l.appendChild(el("div", "sub", [ls.t, age != null ? age + "歳" : null, (st.kind === "batter" && st.lg === "npb" && ls.pos) ? ls.pos : null].filter(Boolean).join(" ・ ") + (st.year === "all" && y < 2026 ? `（${y}年）` : "")));
-  top.appendChild(l); c.appendChild(top); c.appendChild(el("div", "ov", overview(p))); c.appendChild(el("span", "arrow", "▾"));
+  top.appendChild(l); c.appendChild(top); { const ovt = overview(p); if (ovt) { const o = el("div", "ov"); o.appendChild(el("span", "aib", "AI")); o.appendChild(document.createTextNode(ovt)); c.appendChild(o); } } c.appendChild(el("span", "arrow", "▾"));
   // 3行の小さな表: 表示中の年(または通算) / 初活躍年 / キャリアハイ  — 同じ項目で並べる
   const all = colsNow(), keys = MINI[st.kind].slice(); if (st.key && !keys.includes(st.key)) keys.push(st.key);
   const cols = keys.map(k => all.find(x => x[0] === k)).filter(Boolean);
@@ -205,7 +203,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261229r`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261229s`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   players = cache[key]; have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
