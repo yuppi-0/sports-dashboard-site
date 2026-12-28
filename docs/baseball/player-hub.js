@@ -14,6 +14,7 @@ const ACT = { pitcher: 30, batter: 100 };    // 「活躍した年」の目安: 
 const WEIGHT = { pitcher: "ip", batter: "pa" };
 const ASC_FIRST = new Set(["era", "bb"]);
 const SUMMARY = { pitcher: ["ip", "era", "k", "bb", "kbb"], batter: ["avg", "hr", "rbi", "ops", "sb"] };
+const SHORT = { pitcher: ["ip", "era"], batter: ["avg", "hr"] };
 const SUMX = { pitcher: ["ip", "era", "w", "l", "s", "kbb"], batter: ["pa", "avg", "hr", "rbi", "ops"] };     // 小さいほど良い項目は、最初のタップで昇順
 const st = { lg: "npb", kind: "pitcher", year: "all", team: "", fa: "", ch: "", minw: 10, q: "", key: "ip", dir: -1, show: 50 };
 const cache = {};
@@ -109,10 +110,11 @@ function detail(p) {
 
 function line(label, season, keys) {
   const r = el("div", "xr"); r.appendChild(el("em", null, label));
-  if (!season) { r.appendChild(el("span", "none", "—")); return r; }
-  r.appendChild(el("b", null, season.y + "年"));
-  keys.map(k => colsNow().find(c => c[0] === k)).filter(Boolean).forEach(([k, l, d]) => r.appendChild(el("span", null, `${l} ${fmt(season[k], d)}`)));
-  return r;
+  const v = el("div", "vals");
+  if (!season) { v.appendChild(el("span", "none", "—")); r.appendChild(v); return r; }
+  v.appendChild(el("b", null, season.y + "年"));
+  keys.map(k => colsNow().find(c => c[0] === k)).filter(Boolean).forEach(([k, l, d]) => v.appendChild(el("span", null, `${l} ${fmt(season[k], d)}`)));
+  r.appendChild(v); return r;
 }
 
 function card(p, v, ls, rank) {
@@ -133,8 +135,8 @@ function card(p, v, ls, rank) {
   if (st.key && !SUMMARY[st.kind].includes(st.key)) { const x = cols.find(q => q[0] === st.key); if (x) { const cell = el("div", "cell on"); cell.appendChild(el("b", null, fmt(v && v[st.key], x[2]))); cell.appendChild(el("span", null, x[1])); grid.appendChild(cell); } }
   c.appendChild(grid);
   const ex = el("div", "extra"), kn = (colsNow().find(q => q[0] === st.key) || [0, ""])[1];
-  ex.appendChild(line("初活躍年", firstActive(p), SUMX[st.kind]));
-  ex.appendChild(line(`キャリアハイ(${kn})`, careerHigh(p), SUMX[st.kind]));
+  ex.appendChild(line("初活躍年", firstActive(p), SHORT[st.kind]));
+  ex.appendChild(line(`キャリアハイ(${kn})`, careerHigh(p), SHORT[st.kind]));
   c.appendChild(ex);
   const toggle = () => {
     const d = c.querySelector(".det");
@@ -189,7 +191,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261229i`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261229k`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   players = cache[key]; have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
