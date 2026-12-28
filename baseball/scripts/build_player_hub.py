@@ -66,13 +66,69 @@ def load_videos(path, per):
     return {k: [{x: v[x] for x in ("v", "t", "c", "d")} for x in [0] for v in sorted(d.values(), key=lambda a: -a["n"])[:per]] for k, d in out.items()}
 
 
+def load_births(path):
+    """npb_players.csv → {名前: 生年月日(YYYY-MM-DD)}。同名が複数いる名前は、取り違え防止のため入れない。"""
+    out, dup = {}, set()
+    if not path or not os.path.exists(path):
+        return out
+    for r in csv.DictReader(open(path, encoding="utf-8-sig")):
+        k = norm(r["_name"]); m = re.match(r"(\d{4})\.(\d{2})\.(\d{2})", r.get("生年月日", ""))
+        if not m:
+            continue
+        if k in out: dup.add(k)
+        out[k] = "-".join(m.groups())
+    return {k: v for k, v in out.items() if k not in dup}
+
+
+def merge_history(players, kind, path):
+    """NPB: player_history.json(1軍の年度別 2005年〜) を土台にし、2021年以降は cards_numeric の値を重ねる。
+    履歴の列: 投手 [年,軍,チーム,登板,投球回,防御率,K-BB%,K%,BB%,勝,敗,S] / 打者 [年,軍,チーム,打席,打率,本塁打,打点,OPS,ISO,K%,BB%]"""
+    hist = json.load(open(path, encoding="utf-8"))["p" if kind == "pitcher" else "b"]
+    by = {}
+    for name, rows, _ in hist:
+        by.setdefault(norm(name), []).append((name, rows))
+    num_by_name = {}
+    for pid, q in players.items():
+        num_by_name.setdefault(norm(q["name"]), []).append(pid)
+    out, used = {}, set()
+    for key, ents in by.items():
+        for name, rows in ents:
+            seas = {}
+            for r in rows:
+                if r[1] != 1:
+                    continue
+                if kind == "pitcher":
+                    row = {"y": r[0], "t": r[2], "g": r[3], "ip": r[4], "era": r[5], "kbb": r[6], "k": r[7], "bb": r[8], "w": r[9], "l": r[10], "s": r[11]}
+                else:
+                    row = {"y": r[0], "t": r[2], "pa": r[3], "avg": r[4], "hr": r[5], "rbi": r[6], "ops": r[7], "k": r[9], "bb": r[10]}
+                if r[0] in seas:        # 同じ年に複数行(移籍など)ある場合は、投球回・打席の多い方
+                    w = "ip" if kind == "pitcher" else "pa"
+                    if (row[w] or 0) <= (seas[r[0]][w] or 0):
+                        continue
+                seas[r[0]] = row
+            pid, extra = "h_" + name, None
+            if len(ents) == 1 and len(num_by_name.get(key, [])) == 1:      # 名前が1人に決まるときだけ、2021年以降の詳しい値を重ねる
+                pid = num_by_name[key][0]; used.add(pid)
+                for r2 in players[pid]["seasons"]:
+                    base = seas.setdefault(r2["y"], {"y": r2["y"]})
+                    base.update({k: v for k, v in r2.items() if v is not None})
+                name = players[pid]["name"]
+            if seas:
+                out[pid] = {"id": pid, "name": name, "seasons": [seas[y] for y in sorted(seas)]}
+    for pid, q in players.items():      # 履歴にいない選手(2026年の新人など)は、cards_numericのみ
+        if pid not in used and pid not in out:
+            out[pid] = q
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--npb-videos"); ap.add_argument("--mlb-videos"); ap.add_argument("--per-player", type=int, default=6)
+    ap.add_argument("--history", help="player_history.json（NPBの2005年以降の年度別成績）"); ap.add_argument("--players-csv", help="npb_players.csv（生年月日）"); ap.add_argument("--npb-videos"); ap.add_argument("--mlb-videos"); ap.add_argument("--per-player", type=int, default=6)
     ap.add_argument("--out", default=str(DATA / "hub"))
     a = ap.parse_args()
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     for lg, (dirn, sub) in LEAGUES.items():
+        births = load_births(a.players_csv) if lg == "npb" else {}
         llm = load_llm(lg); vids = load_videos(a.npb_videos if lg == "npb" else a.mlb_videos, a.per_player)
         for kind, cols in (("pitcher", P_COLS), ("batter", B_COLS)):
             players = {}
@@ -89,10 +145,18 @@ def main():
                         if v is not None:
                             row[k] = round(v, 3) if isinstance(v, float) else v
                     q["name"] = p["name"]; q["seasons"].append(row)
+            if lg == "npb" and a.history:
+                players = merge_history(players, kind, a.history)
             res = []
             for q in players.values():
                 n = norm(q["name"])
                 x = {"id": q["id"], "name": q["name"], "seasons": sorted(q["seasons"], key=lambda r: r["y"])}
+                if kind == "batter":      # K%・BB%と打席数から、三振数・四球数を割り戻す（小数1桁の率からの推計）
+                    for r in x["seasons"]:
+                        if r.get("pa") and r.get("k") is not None: r["so"] = round(r["k"] / 100 * r["pa"])
+                        if r.get("pa") and r.get("bb") is not None: r["bbn"] = round(r["bb"] / 100 * r["pa"])
+                if lg == "npb" and norm(q["name"]) in births:
+                    x["bd"] = births[norm(q["name"])]
                 if kind == "pitcher":
                     m = llm.get(n) or llm.get(norm(strip_init(q["name"])))
                     if m:
