@@ -73,7 +73,19 @@
     .card .det{ grid-column:1/-1; } .arrow{ top:12px; }
   }
   @media(min-width:1280px){ .card{ grid-template-columns:200px 210px minmax(0,1fr); align-items:center; } .card .bc{ min-width:40px; } .card .blks{ gap:6px 18px; } .card .blks{ grid-column:3; margin-top:0; } .card .ov{ margin-top:0; } }
-  @media(max-width:899px){ .card{ padding:10px 14px; } .bc{ min-width:40px; } }
+  .mt{ display:none; }
+  @media(max-width:899px){
+    .card{ padding:10px 12px; } .blks{ display:none; } .mt{ display:table; width:100%; border-collapse:collapse; margin-top:8px; font-size:12px; }
+    .mt th{ font-size:10px; font-weight:600; color:var(--dim); text-align:right; padding:0 3px 2px; white-space:nowrap; }
+    .mt td{ text-align:right; padding:3px 3px; white-space:nowrap; color:var(--bright); font-variant-numeric:tabular-nums; border-top:1px solid rgba(255,255,255,.05); }
+    .mt td.lb{ text-align:left; padding-left:0; font-weight:700; font-size:11.5px; } .mt td.lb.g{ color:var(--dim); font-weight:600; }
+    .mt th.on,.mt td.on{ color:var(--bt); font-weight:700; }
+    .ov{ font-size:12px; margin-top:6px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .who{ display:flex; align-items:baseline; gap:4px 8px; flex-wrap:wrap; padding-right:22px; } .nm{ font-size:17px; } .who .sub{ margin-top:0; } .arrow{ top:12px; right:12px; }
+    header p{ display:none; } header{ padding-bottom:0; }
+    .tools{ gap:6px; padding:8px 12px 0; flex-wrap:nowrap; } .tools .count{ margin-right:0; font-size:12px; white-space:nowrap; }
+    .tools select{ flex:1; min-width:0; font-size:13px; padding:6px 4px; } .dirb{ padding:6px 8px; font-size:13px; }
+  }
 </style>
 </head>
 <body>
@@ -102,6 +114,6 @@
   <div>※ 動画は、各球団・リーグ・MLBの<b>公式YouTubeチャンネル</b>の動画へのリンク・埋め込みです。動画の保存・転載・ページ内への埋め込みはしていません。映像の権利は各権利者に帰属します。サムネイル画像はYouTubeの画像サーバーから表示します。クリックすると、YouTubeが別タブで開きます。</div>
   <div>※ 誤りの指摘・掲載内容の削除依頼は <a href="https://github.com/yuppi-0/sports-dashboard-site/issues" target="_blank" rel="noopener noreferrer">こちら</a> からご連絡ください。</div>
 </footer>
-<script src="player-hub.js?v=20261229p"></script>
+<script src="player-hub.js?v=20261229r"></script>
 </body>
 </html>
