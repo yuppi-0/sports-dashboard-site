@@ -30,7 +30,7 @@
   .tags{ display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; }
   .tag{ padding:4px 11px; border-radius:99px; background:rgba(148,163,184,.14); color:var(--text); font-size:12.5px; font-weight:600; }
   .tag.ai{ background:rgba(59,130,246,.2); color:var(--bt); font-weight:700; }
-  .extra{ margin-top:10px; display:grid; gap:4px; font-size:12.5px; } .xr{ display:flex; gap:8px; flex-wrap:wrap; align-items:baseline; color:var(--text); } .xr em{ font-style:normal; font-size:11px; color:var(--gold); min-width:112px; } .xr b{ color:var(--bright); }
+  .extra{ margin-top:10px; display:grid; gap:4px; font-size:12.5px; } .xr{ display:flex; gap:8px; flex-wrap:wrap; align-items:baseline; color:var(--text); } .xr em{ font-style:normal; font-size:11px; color:var(--gold); min-width:112px; } .xr b{ color:var(--bright); } .vals{ display:flex; gap:7px; flex-wrap:wrap; align-items:baseline; } .vals span{ white-space:nowrap; }
   tr.hl td{ color:var(--gold); }
   .sum{ margin:10px 0 0; font-size:14px; line-height:1.6; color:var(--text); }
   .stats{ display:grid; grid-template-columns:repeat(auto-fit,minmax(64px,1fr)); gap:8px; margin-top:12px; }
@@ -58,7 +58,15 @@
   footer{ padding:12px 16px 40px; font-size:12px; line-height:1.7; color:var(--dim); border-top:1px solid var(--line); } footer a{ color:var(--bt); }
   .empty{ padding:30px; text-align:center; color:var(--dim); font-size:13px; }
   @media(max-width:600px){ .stats{ grid-template-columns:repeat(5,1fr); gap:5px; } .cell b{ font-size:15px; } .cell span{ font-size:10px; } .cell{ padding:8px 2px; } .nm{ font-size:17px; } }
-  @media(min-width:900px){ .card{ display:grid; grid-template-columns:280px minmax(0,1fr); column-gap:24px; align-items:center; padding-right:44px; } .card .top{ grid-column:1; } .card .stats{ grid-column:2; margin-top:0; grid-template-columns:repeat(auto-fit,minmax(78px,1fr)); } .card .extra,.card .det{ grid-column:1/-1; } }
+  @media(min-width:900px){
+    .card{ display:grid; grid-template-columns:220px minmax(0,1fr) 215px 215px; column-gap:14px; align-items:center; padding:8px 40px 8px 14px; }
+    .card .top{ grid-column:1; } .card .stats{ grid-column:2; margin-top:0; gap:6px; grid-template-columns:repeat(auto-fit,minmax(60px,1fr)); }
+    .card .cell{ padding:5px 2px; border-radius:8px; } .card .cell b{ font-size:16px; } .card .cell span{ font-size:10.5px; }
+    .card .nm{ font-size:17px; } .card .sub{ font-size:12px; margin-top:1px; } .card .rk{ min-width:24px; height:24px; line-height:24px; margin-right:8px; }
+    .card .extra{ display:contents; margin:0; } .card .xr{ flex-direction:column; align-items:flex-start; gap:1px; font-size:12px; } .card .xr em{ min-width:0; }
+    .card .det{ grid-column:1/-1; } .arrow{ top:12px; }
+  }
+  @media(max-width:899px){ .card{ padding:10px 14px; } .extra{ margin-top:8px; font-size:12px; } .xr em{ min-width:96px; } }
 </style>
 </head>
 <body>
@@ -89,6 +97,6 @@
   <div>※ 動画は、各球団・リーグ・MLBの<b>公式YouTubeチャンネル</b>の動画へのリンク・埋め込みです。動画の保存・転載はしていません。映像の権利は各権利者に帰属します。再生ボタンを押すまで、YouTubeへの通信は行いません。</div>
   <div>※ 誤りの指摘・掲載内容の削除依頼は <a href="https://github.com/yuppi-0/sports-dashboard-site/issues" target="_blank" rel="noopener noreferrer">こちら</a> からご連絡ください。</div>
 </footer>
-<script src="player-hub.js?v=20261229i"></script>
+<script src="player-hub.js?v=20261229k"></script>
 </body>
 </html>
