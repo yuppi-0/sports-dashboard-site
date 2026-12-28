@@ -40,7 +40,7 @@ iframe.on{display:block}
     <button class="tab" role="tab" data-t="lab" data-v="cum">通算成績</button>
     <button class="tab" role="tab" data-t="lab" data-v="young">ドラフト世代</button>
     <button class="tab" role="tab" data-t="lab" data-v="vid">名シーン</button>
-    <button class="tab" role="tab" data-t="hub">選手まとめ<small>(試作)</small></button>
+    <button class="tab" role="tab" data-t="hub">選手まとめ</button>
   </div>
   <div class="ctl">
     <div class="grp" id="g-league" role="group" aria-label="リーグ"><button data-l="npb">NPB</button><button data-l="mlb">MLB</button></div>
@@ -50,7 +50,7 @@ iframe.on{display:block}
 <div class="stage" id="stage"></div>
 <script>
 (function () {
-  var VER = '20261229b';      // 画面を更新したら、この値も変える（古い表示がブラウザに残るのを防ぐ）
+  var VER = '20261229c';      // 画面を更新したら、この値も変える（古い表示がブラウザに残るのを防ぐ）
   var SRC = {games: 'index.html', cards: 'cards.html', 'lab-npb': 'draft-npb.html', 'lab-mlb': 'draft-mlb.html', hub: 'player-hub.html'};
   var stage = document.getElementById('stage'), frames = {};
   var st = {tab: 'games', view: 'cum', league: 'npb', kind: 'b', farm: 'ichi'}, fixed = new WeakSet();
@@ -72,7 +72,7 @@ iframe.on{display:block}
     });
     document.querySelectorAll('#g-league button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.l === st.league); });
     document.querySelectorAll('#g-kind button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.k === st.kind); });
-    document.getElementById('g-league').hidden = st.tab === 'hub';      // 選手まとめ(試作)は、いまはNPBの投手のみ
+    document.getElementById('g-league').hidden = st.tab === 'hub';      // 選手まとめは、ページ内にリーグ・投手/野手の切り替えがある
     document.getElementById('g-kind').hidden = !hasKind;
     document.getElementById('g-farm').hidden = !(st.tab === 'games' && st.league === 'npb');
     document.querySelectorAll('#g-farm button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.f === st.farm); });
