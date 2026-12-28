@@ -44,8 +44,8 @@ jobs:
               except Exception as e: print(f"### {name} {u} ERR {e!r}"[:200]); return []
               s=BeautifulSoup(h,"html.parser")
               for t in s(["script","style","nav","noscript"]): t.decompose()
-              body=re.sub(r"\\s+"," ",s.get_text(" "))
-              hits=[x.strip() for x in re.split(r"(?<=[。.!?])\\s*",body) if KEY.search(x) and 20<len(x)<400]
+              body=re.sub(r"\s+"," ",s.get_text(" "))
+              hits=[x.strip() for x in re.split(r"(?<=[。.!?])\s*",body) if KEY.search(x) and 20<len(x)<400]
               print(f"### {name} {u} status={sc} len={len(body)} hits={len(hits)}")
               for x in hits[:14]: print("  -",x[:300])
               links=[]
