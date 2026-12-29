@@ -4,7 +4,7 @@ name: Wikipedia選手ページの調査
 on:
   push:
     branches: [claude/wiki-probe]
-    paths: ['.github/workflows/wikipedia-probe.yml', 'baseball/scripts/probe_wikipedia.py']
+    paths: ['.github/workflows/wikipedia-probe.yml', 'baseball/scripts/probe_wikipedia_pitchers.py']
 
 permissions:
   contents: read
@@ -18,4 +18,4 @@ jobs:
         with:
           python-version: '3.11'
       - name: 調査
-        run: python baseball/scripts/probe_wikipedia.py
+        run: python baseball/scripts/probe_wikipedia_pitchers.py
