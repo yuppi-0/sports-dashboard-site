@@ -67,7 +67,7 @@ function labelsOf(p) {      // 年ごとの特記: 初活躍 / キャリアハ�
 // [キー, 小さいほど良いか, 強みの言い方, 課題の言い方, タイプ名]
 const TRAITS = {
   pitcher: [["kbb", 0, "奪三振と制球のバランスが良い", "", "奪三振型"], ["k", 0, "三振を奪う力が高い", "奪三振は控えめ", "奪三振型"], ["bb", 1, "四球が少なく安定している", "四球が多く、制球が課題", "制球型"], ["era", 1, "失点をよく抑えている", "失点の多さが課題", "安定型"], ["gb", 0, "ゴロを打たせて長打を防ぐ", "", "ゴロ型"], ["sw", 0, "空振りを取る力がある", "", "空振り型"], ["ip", 0, "長いイニングを投げ切る", "", "イニングイーター"]],
-  batter: [["ops", 0, "打撃の総合力が高い", "打撃面が課題", "好打者"], ["hr", 0, "長打力があり本塁打が多い", "", "長距離砲"], ["avg", 0, "ヒットをよく打つ", "打率が課題", "巧打者"], ["bb", 0, "四球を選べる選球眼がある", "", "出塁型"], ["k", 1, "三振が少なく粘り強い", "三振が多めで課題がある", "巧打者"], ["sb", 0, "足でも稼げる", "", "俊足"]],
+  batter: [["ops", 0, "出塁と長打の両面で貢献している", "出塁・長打とも、同じ立場の選手の中では控えめ", "好打者"], ["hr", 0, "長打力があり本塁打が多い", "", "長距離砲"], ["avg", 0, "ヒットをよく打つ", "打率は控えめ", "巧打者"], ["bb", 0, "四球を選べる選球眼がある", "", "出塁型"], ["k", 1, "三振が少なく粘り強い", "三振が多めで課題がある", "巧打者"], ["sb", 0, "足でも稼げる", "", "俊足"]],
 };
 const roleOf = (s) => s.r || (s.g ? (s.ip / s.g >= 3 ? "先発" : "中継ぎ") : "");     // 役割が空のときは、1登板あたりの投球回で判定
 function mergeTwins(list) {      // 元データで同じ選手が2件に分かれている場合（片方だけ登板数なし）を、読み込み時に1件にまとめる
@@ -96,17 +96,18 @@ function peerSet(sea) {      // 同じ年・同じ役割で、一定以上出場
 }
 const pit0 = () => st.kind === "pitcher";
 const LBL = { kbb: "K-BB%", k: "K%", bb: "BB%", era: "防御率", gb: "ゴロ率", sw: "空振り率", ip: "投球回", ops: "OPS", hr: "本塁打", avg: "打率", sb: "盗塁" };
+const NM = { kbb: "奪三振と制球のバランス", k: st => st.kind === "pitcher" ? "奪三振力" : "三振の少なさ", bb: st => st.kind === "pitcher" ? "制球" : "選球眼", era: "失点の少なさ", gb: "ゴロの多さ", sw: "空振りを取る力", ip: "投球回の多さ", ops: "打撃の総合力", hr: "長打力", avg: "打率", sb: "走力" };
 const DIG = { kbb: 1, k: 1, bb: 1, era: 2, gb: 1, sw: 1, ip: 1, ops: 3, hr: 0, avg: 3, sb: 0 };
 function analysis(sea) {      // 同じ年・同じ役割で一定以上出場した選手と比べて、強み(上位2割)と課題(下位2割)を出す
-  const out = { strong: [], weak: [] }; if (!sea || !qualifies(sea)) return out;
+  const out = { strong: [], weak: [], mid: [] }; if (!sea || !qualifies(sea)) return out;
   const peers = peerSet(sea);
   TRAITS[st.kind].forEach(([k, low, hi, lo, ty]) => {
     const arr = peers[k], v = sea[k]; if (!arr || arr.length < 30 || v == null) return;
     if (k === "ip" && roleOf(sea) !== "先発") return;
     const better = arr.filter(x => low ? x > v : x < v).length / arr.length;
-    if (better >= 0.8) out.strong.push({ k, hi, ty, r: better, v }); else if (lo && better <= 0.2) out.weak.push({ k, lo, r: better, v });
+    if (better >= 0.8) out.strong.push({ k, hi, ty, r: better, v }); else if (lo && better <= 0.2) out.weak.push({ k, lo, r: better, v }); else if (better >= 0.6) out.mid.push({ k, r: better, v });
   });
-  out.strong.sort((x, y) => y.r - x.r); out.weak.sort((x, y) => x.r - y.r);
+  out.strong.sort((x, y) => y.r - x.r); out.weak.sort((x, y) => x.r - y.r); out.mid.sort((x, y) => y.r - x.r);
   out.strong = out.strong.filter(x => !(x.k === "k" && out.strong.some(y => y.k === "kbb")));
   return out;
 }
@@ -119,19 +120,26 @@ function leaders(sea) {       // 同じ年・同じチームの中で、先発�
   else { L.slug = best("hr", s => (s.pa || 0) >= 300 && s.hr >= (npb ? 20 : 25)); L.core = best("ops", s => (s.pa || 0) >= 350); L.speed = best("sb", s => s.sb >= (npb ? 20 : 25)); }
   return (leaderCache[key] = L);
 }
+function usableWeak(p, A) {       // AIの特徴名と食い違う課題は出さない。OPSと打率の課題は、OPSだけにする
+  const t = (p.ai && p.ai.tag) || "";
+  return A.weak.filter(x => !(x.k === "bb" && /制球|四球|コントロール/.test(t)) && !(x.k === "k" && /三振|空振/.test(t)) && !(x.k === "era" && /安定|堅実|抑え/.test(t)) && !(x.k === "avg" && A.weak.some(y => y.k === "ops")));
+}
 function headline(p, sea) {      // 閉じた状態の見出し: 「チームのエース・最速158kmの速球派」など。戻り値 {text, ai, dim}
   const ai = p.ai && p.ai.tag ? p.ai.tag : "", pit = st.kind === "pitcher";
   const base = !sea ? "" : (pit ? (roleOf(sea) === "先発" ? "先発" : ((sea.s || 0) >= 10 ? "抑え" : "中継ぎ")) : (st.lg === "npb" && sea.pos ? posName(sea.pos) : "野手"));
   if (!sea || !qualifies(sea)) return { text: ai ? ai : base, ai: !!ai, dim: !ai, note: ai ? "" : "出場が少なく、傾向はまだ判断できません。" };
   const A = analysis(sea), L = leaders(sea), parts = [], ty = A.strong.length ? A.strong[0].ty : "";
+  const tg = p.tg || [], has = (s) => parts.some(x => x.includes(s)) || (ai && ai.includes(s));
   if (pit) {
     parts.push(L.ace && L.ace.id === p.id ? "チームのエース" : L.closer && L.closer.id === p.id ? "チームの守護神" : base);
-    if (p.vm && p.vm >= 155) parts.push(`最速${p.vm}kmの速球派`);
-    if (ai) parts.push(ai); else if (ty) parts.push(ty);
+    if (p.vm && p.vm >= 155) parts.push(/速球|剛腕|豪腕/.test(ai) ? `最速${p.vm}km` : `最速${p.vm}kmの速球派`);
+    if (ai) { const f = tg.find(x => /スロー|クォーター/.test(x)); if (f && !ai.includes(f)) parts.push(f); parts.push(ai); }
+    else { tg.slice(0, 2).forEach(x => { if (!has(x)) parts.push(x); }); if (tg.length < 2 && ty && !has(ty)) parts.push(ty); }
   } else {
     const role = L.slug && L.slug.id === p.id ? "チームの主砲" : L.core && L.core.id === p.id ? "打線の中心" : L.speed && L.speed.id === p.id ? "チーム随一の俊足" : "";
     if (role) parts.push(role); if (base && base !== "野手") parts.push(base);
-    if (ty && !(role === "チームの主砲" && ty === "長距離砲")) parts.push(ty);
+    const ds = tg.filter(x => !has(x)); ds.slice(0, 2).forEach(x => parts.push(x));
+    if (!ds.length && ty && !has(ty) && !(role === "チームの主砲" && ty === "長距離砲")) parts.push(ty);
     if (!parts.length) parts.push("野手");
   }
   return { text: parts.join("・"), ai: !!ai, dim: false };
@@ -139,6 +147,7 @@ function headline(p, sea) {      // 閉じた状態の見出し: 「チームの
 function featBox(p, sea) {      // カードを開いたときの「具体的な特徴」(箇条書き)
   const box = el("div", "feat"), ul = el("ul"), add = (t, src) => { const li = el("li"); li.appendChild(document.createTextNode(t)); if (src) li.appendChild(el("span", "fsrc", src)); ul.appendChild(li); return li; };
   const pit = st.kind === "pitcher", fmtv = (k, v) => fmt(v, DIG[k]); let pitchSlot = null;
+  if (!pit && st.lg === "npb" && sea && sea.pos) add(/^[打走]+$/.test(sea.pos) ? "代打・代走での出場が中心" : `主な守備位置: ${posName(sea.pos)}`);
   if (sea && qualifies(sea)) {
     const A = analysis(sea), L = leaders(sea);
     if (pit && L.ace && L.ace.id === p.id) add(`チームの先発で最も多く投げている(投球回 ${fmt(sea.ip, 1)})`);
@@ -147,10 +156,13 @@ function featBox(p, sea) {      // カードを開いたときの「具体的な
     if (!pit && L.core && L.core.id === p.id && !(L.slug && L.slug.id === p.id)) add(`チームでOPSが最も高い(${fmt(sea.ops, 3)})`);
     if (!pit && L.speed && L.speed.id === p.id) add(`チームで最も盗塁が多い(${sea.sb}個)`);
     if (p.vm) add(`最速${p.vm}km/h`, "Wikipedia");
+    if (p.tg && p.tg.length) add((pit ? "投球の特徴: " : "プレーの特徴: ") + p.tg.join("、"), "Wikipedia");
     pitchSlot = pit ? add("", "") : null;
     A.strong.filter(x => !(x.k === "ip" && L.ace && L.ace.id === p.id) && !(x.k === "hr" && L.slug && L.slug.id === p.id)).slice(0, 3).forEach(x => add(`${x.hi}(${LBL[x.k]} ${fmtv(x.k, x.v)}・同じ年・同じ役割で上位${Math.max(1, Math.round((1 - x.r) * 100))}%)`));
-    A.weak.slice(0, 1).forEach(x => add(`${x.lo}(${LBL[x.k]} ${fmtv(x.k, x.v)}・下位${Math.max(1, Math.round(x.r * 100))}%)`));
-  } else { if (p.vm) add(`最速${p.vm}km/h`, "Wikipedia"); pitchSlot = pit ? add("", "") : null; }
+    const shown = A.strong.length;
+    if (shown < 2) A.mid.slice(0, 2 - shown).forEach(x => { const n = typeof NM[x.k] === "function" ? NM[x.k](st) : NM[x.k]; add(`${n}は平均より上(${LBL[x.k]} ${fmtv(x.k, x.v)}・上位${Math.max(1, Math.round((1 - x.r) * 100))}%)`); });
+    usableWeak(p, A).slice(0, 1).forEach(x => add(`${x.lo}(${LBL[x.k]} ${fmtv(x.k, x.v)}・下位${Math.max(1, Math.round(x.r * 100))}%)`));
+  } else { if (p.vm) add(`最速${p.vm}km/h`, "Wikipedia"); if (p.tg && p.tg.length) add((pit ? "投球の特徴: " : "プレーの特徴: ") + p.tg.join("、"), "Wikipedia"); pitchSlot = pit ? add("", "") : null; }
   if (pit) {
     const names = p.ai && p.ai.pitches && p.ai.pitches.length ? { l: p.ai.pitches.map(e => e.n), s: "AI解説" } : null;
     if (names) { pitchSlot.firstChild.textContent = "持ち味の球種: " + names.l.join("、"); pitchSlot.appendChild(el("span", "fsrc", names.s)); }
@@ -167,7 +179,7 @@ function featBox(p, sea) {      // カードを開いたときの「具体的な
   return box;
 }
 function ageOf(p, y) { if (!p.bd) return null; const [by, bm, bd] = p.bd.split("-").map(Number); return y - by - ((bm > 4 || (bm === 4 && bd > 1)) ? 1 : 0); }
-const POS = { "捕": "捕手", "一": "一塁", "二": "二塁", "三": "三塁", "遊": "遊撃", "左": "左翼", "中": "中堅", "右": "右翼", "指": "DH", "打": "代打", "走": "代走" };
+const POS = { "捕": "捕手", "一": "一塁", "二": "二塁", "三": "三塁", "遊": "遊撃", "左": "左翼", "中": "中堅", "右": "右翼", "指": "DH", "打": "代打中心", "走": "代走中心" };
 const posName = (s) => String(s || "").replace(/[捕一二三遊左中右指打走]/g, (c) => POS[c] + "・").replace(/・$/, "");     // 守備位置の略字を、分かる言い方にする
 const latest = (p) => p.seasons[p.seasons.length - 1];
 
@@ -392,7 +404,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261230e`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261230f`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
