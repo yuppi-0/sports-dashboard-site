@@ -24,6 +24,7 @@ OFFICIAL = {  # YouTubeの公式チャンネル（球団・リーグ・MLB）。
     "UCE_pCd9bB79Tf8eC_QZHkpA": "オリックス・バファローズ公式(BsTV)", "UChLK3zS3-kR21JVTaNovPIg": "埼玉西武ライオンズ公式",
     "UCXxg0igSYUp0tqdd6luPEnQ": "読売ジャイアンツ公式", "UC57LcTUKgjDg_K_VJXnmCTg": "中日ドラゴンズ公式",
     "UCoLrcjPV5PbUrUyXq5mjc_A": "MLB公式", "UCJrBiHVYO_jiFU1avGUCm3w": "MLB Japan公式",
+    "UC9SoTt4kJ_qhyBF9k9OGl3g": "NPB公式(日本野球機構)", "UC1FNdHnvCNJXrxmoDLnw-cw": "セ・リーグ公式(CentralLeagueTV)",
 }
 norm = lambda s: re.sub(r"[\s　.．・]", "", s or "").lower()
 strip_init = lambda s: re.sub(r"^[A-Za-z]\.", "", s or "")
