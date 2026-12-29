@@ -5,20 +5,19 @@ UA = "SportsDashboardResearch/0.1 (personal project; https://github.com/yuppi-0/
 KW = re.compile(r"転載|二次利用|商用|営利|複製|改変|引用|無断|許諾|承諾|禁止|個人|私的|再配布|データベース|スクレイピング|自動|ロボット|クローラ|サムネイル|埋め込み|リンク|"
                 r"commercial|redistribut|reproduc|prohibit|non-commercial|noncommercial|personal use|scrap|crawl|automat|thumbnail|embed|attribution|share ?alike|ShareAlike|public domain|license", re.I)
 SEEDS = {
- "NPB公式": ["https://npb.jp/", "https://npb.jp/policy/", "https://npb.jp/terms/", "https://npb.jp/copyright/"],
- "Yahoo!プロ野球": ["https://baseball.yahoo.co.jp/npb/", "https://policies.yahoo.co.jp/agreement/", "https://baseball.yahoo.co.jp/info/rule/"],
- "MLB": ["https://www.mlb.com/official-information/terms-of-use", "http://gdx.mlb.com/components/copyright.txt", "https://baseballsavant.mlb.com/"],
+ "Yahoo系": ["https://policies.yahoo.co.jp/agreement/", "https://about.yahoo.co.jp/docs/info/terms/", "https://baseball.yahoo.co.jp/npb/schedule/"],
+ "ja版Wikipedia 二次利用": ["https://ja.wikipedia.org/wiki/Wikipedia:ウィキペディアを二次利用する", "https://ja.wikipedia.org/wiki/Wikipedia:著作権"],
  "npbbasement": ["https://npbbasement.com/"],
- "Wikipedia(ja)": ["https://ja.wikipedia.org/wiki/Wikipedia:ウィキペディアを二次利用する", "https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use"],
- "YouTube": ["https://developers.google.com/youtube/terms/api-services-terms-of-service", "https://www.youtube.com/static?template=terms"],
- "Retrosheet": ["https://www.retrosheet.org/notice.txt"],
  "Lahman": ["https://sabr.org/lahman-database/"],
+ "Retrosheet": ["https://www.retrosheet.org/notice.txt"],
+ "NPB公式 トップ": ["https://npb.jp/"],
 }
+FULL = {"https://npbbasement.com/", "https://www.retrosheet.org/notice.txt"}
 ANCH = re.compile(r"規約|ポリシー|著作権|ご利用|利用条件|免責|terms|policy|copyright|legal", re.I)
 
 def get(url):
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "ja,en;q=0.8"})
+        req = urllib.request.Request(urllib.parse.quote(url, safe=":/?=&%#"), headers={"User-Agent": UA, "Accept-Language": "ja,en;q=0.8"})
         with urllib.request.urlopen(req, timeout=30) as r:
             raw = r.read(1_500_000); ct = r.headers.get_content_charset() or "utf-8"
             return r.status, raw.decode(ct, "replace")
@@ -49,7 +48,7 @@ for site, urls in SEEDS.items():
         st, body = get(u)
         print(f"--- {u}  [{st}]  {len(body)}文字", flush=True)
         if st != 200: continue
-        if u in urls[:1] and site in ("NPB公式", "Yahoo!プロ野球", "npbbasement", "MLB") and "<a" in body:
+        if u in urls[:1] and site in ("npbbasement",) and "<a" in body:
             for m in re.finditer(r'(?is)<a [^>]*href="([^"#]+)"[^>]*>(.*?)</a>', body):
                 label = re.sub(r"<[^>]+>", "", m.group(2)).strip()
                 if ANCH.search(label) or ANCH.search(m.group(1)):
@@ -58,4 +57,7 @@ for site, urls in SEEDS.items():
                         print("   リンク発見:", label[:30], link[:120]); todo.append(link)
         if body.lstrip().startswith("<") or "<html" in body[:500].lower(): t = text(body)
         else: t = body
+        if u in FULL: print("   [全文]", re.sub(r"\s+", " ", t)[:1800])
+        if "lahman" in u: [print("   ・" + x[:200]) for x in re.findall(r"[^。.\n]{0,100}(?:Creative Commons|CC BY|CC-BY|licen[sc]e)[^。.\n]{0,120}", t, re.I)[:8]]
+        if "npb.jp" in u: [print("   ・" + re.sub(r"\s+", " ", x)) for x in re.findall(r"[^\n]{0,80}二次利用[^\n]{0,160}", t)[:3]]
         for s in sentences(t): print("   ・" + s)
