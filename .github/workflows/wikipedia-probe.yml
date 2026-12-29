@@ -1,0 +1,21 @@
+name: Wikipedia選手ページの調査
+
+# Wikipedia(ja)の選手ページに年度別成績表があるかを調べる読み取り専用ワークフロー。データは書き換えない。
+on:
+  push:
+    branches: [claude/wiki-probe]
+    paths: ['.github/workflows/wikipedia-probe.yml', 'baseball/scripts/probe_wikipedia.py']
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: 調査
+        run: python baseball/scripts/probe_wikipedia.py
