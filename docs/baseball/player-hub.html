@@ -70,12 +70,17 @@
     .card{ display:grid; grid-template-columns:200px minmax(0,1fr); column-gap:20px; align-items:start; padding:10px 40px 10px 14px; }
     .card .top{ grid-column:1; } .card .ov{ grid-column:2; margin-top:0; } .card .blks{ grid-column:1/-1; margin-top:8px; justify-content:flex-end; }
     .card .nm{ font-size:17px; } .card .sub{ font-size:12px; margin-top:1px; } .card .rk{ min-width:24px; height:24px; line-height:24px; margin-right:8px; }
-    .card .det{ grid-column:1/-1; } .arrow{ top:12px; }
+    .card .mt{ grid-column:1/-1; } .card .det{ grid-column:1/-1; } .arrow{ top:12px; }
   }
-  @media(min-width:1280px){ .card{ grid-template-columns:200px minmax(260px,1fr) auto; align-items:center; } .card .bc{ min-width:36px; } .card .blks{ grid-column:3; margin-top:0; gap:6px 16px; } }
-  .mt{ display:none; }
+  @media(min-width:1280px){ .card{ grid-template-columns:200px minmax(260px,1fr) auto; align-items:center; } .card .bc{ min-width:36px; } .card .mt{ grid-column:3; margin-top:0; } }
+  .blks{ display:none; }
+  .mt{ border-collapse:collapse; margin-top:8px; font-size:13px; margin-left:auto; }
+  .mt th{ font-size:10.5px; font-weight:600; color:var(--dim); text-align:right; padding:0 9px 3px; white-space:nowrap; min-width:46px; }
+  .mt td{ text-align:right; padding:4px 9px; white-space:nowrap; color:var(--bright); font-variant-numeric:tabular-nums; border-top:1px solid rgba(255,255,255,.06); }
+  .mt td.lb{ text-align:left; padding-left:0; font-weight:700; min-width:150px; } .mt td.lb.g{ color:var(--dim); font-weight:600; font-size:12px; } .mt .ls{ display:none; }
+  .mt th.on,.mt td.on{ color:var(--bt); font-weight:700; }
   @media(max-width:899px){
-    .card{ padding:10px 12px; } .blks{ display:none; } .mt{ display:table; width:100%; border-collapse:collapse; margin-top:8px; font-size:12px; }
+    .card{ padding:10px 12px; } .mt{ width:100%; margin-top:8px; font-size:12px; } .mt .lf{ display:none; } .mt .ls{ display:inline; } .mt td.lb{ min-width:0; } .mt th{ min-width:0; }
     .mt th{ font-size:10px; font-weight:600; color:var(--dim); text-align:right; padding:0 3px 2px; white-space:nowrap; }
     .mt td{ text-align:right; padding:3px 3px; white-space:nowrap; color:var(--bright); font-variant-numeric:tabular-nums; border-top:1px solid rgba(255,255,255,.05); }
     .mt td.lb{ text-align:left; padding-left:0; font-weight:700; font-size:11.5px; } .mt td.lb.g{ color:var(--dim); font-weight:600; }
@@ -114,6 +119,6 @@
   <div>※ 動画は、各球団・リーグ・MLBの<b>公式YouTubeチャンネル</b>の動画へのリンク・埋め込みです。動画の保存・転載・ページ内への埋め込みはしていません。映像の権利は各権利者に帰属します。サムネイル画像はYouTubeの画像サーバーから表示します。クリックすると、YouTubeが別タブで開きます。</div>
   <div>※ 誤りの指摘・掲載内容の削除依頼は <a href="https://github.com/yuppi-0/sports-dashboard-site/issues" target="_blank" rel="noopener noreferrer">こちら</a> からご連絡ください。</div>
 </footer>
-<script src="player-hub.js?v=20261229t"></script>
+<script src="player-hub.js?v=20261229u"></script>
 </body>
 </html>
