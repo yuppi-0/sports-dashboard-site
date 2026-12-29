@@ -115,6 +115,8 @@
   .empty .more{ margin-top:14px; } .wpn{ margin-top:8px; font-size:12px; line-height:1.6; } .wpn a{ color:var(--bt); }
   @media(min-width:900px){ .bar.hide{ transform:none; } }
   .wtp{ margin:6px 0 0; font-size:14px; line-height:1.7; } .wth{ margin:10px 0 0; font-size:13px; font-weight:700; color:var(--bt); } .wtp.dim{ color:var(--dim); } .wtb{ margin-top:4px; }
+  .feat{ margin-top:4px; } .feat ul{ margin:4px 0 0; padding-left:18px; font-size:14px; line-height:1.7; } .fsrc{ margin-left:6px; font-size:10.5px; color:var(--dim); border:1px solid rgba(148,163,184,.3); border-radius:4px; padding:0 4px; vertical-align:1px; }
+  .vbar{ margin:2px 0 6px; } .vbar select{ background:var(--panel); color:var(--text); border:1px solid rgba(148,163,184,.2); border-radius:7px; padding:6px 8px; font-size:13px; }
 </style>
 </head>
 <body>
@@ -137,7 +139,7 @@
 <div id="wrap"><div class="empty">読み込み中…（動かないときは、ページを再読み込みしてください）</div></div>
 <footer>
   <div>※ 年度別成績は1軍の記録です(NPBは2005年以降、MLBは2021年以降)。三振・四球の数は、K%・BB%と打席数からの割り戻しで、1〜2のずれがあり得ます。年齢は、その年の4月1日時点です。</div>
-  <div>※ カードの概要は、「AI」印はAIの解説にある特徴名、「成績から」印は当サイトが成績を同じ年・同じ役割の選手(一定以上の投球回・打席)と比べて自動で作った文です。上位・下位2割を目安に、強みと課題を言葉にしています。詳しい解説は、カードを開くと見られます(AI解説がある選手のみ)。</div>
+  <div>※ カードの見出しは、「AI」印はAIの解説にある特徴名を含み、「成績から」印は当サイトが成績を同じ年・同じ役割の選手(一定以上の投球回・打席)と比べて自動で作った文です。「チームのエース」は、その年の同じチームの先発で投球回が最も多い選手(NPBは100回以上、MLBは120回以上)、「守護神」はセーブが最も多い選手、「主砲」は本塁打が最も多い選手、「打線の中心」はOPSが最も高い選手の目安です。「最速◯km」は、日本語版Wikipediaの本文に書かれた最速の記述から取り出しており、過去の最高値の場合があります。カードを開くと、具体的な特徴(上位・下位2割の項目、球種など)を見られます。</div>
   <div>※ 年度別の「特記」: ブレイク=前年より、投手は防御率1.0以上の改善またはK-BB%5pt以上の上昇(投球回50以上)、野手はOPS.100以上の上昇(200打席以上)。プチブレイクは、その半分の基準(ブレイクの年は、両方を表示します)(防御率0.5・K-BB%3pt・OPS.050)です。いずれも当サイトの独自の目安です。</div>
   <div>※ 「初活躍年」は、投手は投球回30以上・野手は100打席以上になった最初の年です。「キャリアハイ」は、その条件を満たす年のうち、並べ替え中の項目が最も良い年です。</div>
   <div>※ カードを開いた中の「選手としての特徴(Wikipedia)」は、日本語版Wikipediaの各選手のページの該当の節から、一部を抜粋・整形したものです(CC BY-SA 4.0。出典と履歴ページへのリンクをカードに表示しています)。結婚・家族・事件など私生活に関する文は、キーワードで自動的に除いていますが、取りこぼしがある場合があります。MLB選手は、英語版Wikipediaで同一人物であること(選手の情報ボックスと所属球団)を確認できた場合だけ、その日本語版のページを使っています(日本語版のない選手、特徴の節のない選手には出ません)。気づいた点は下のご連絡先へお知らせください。</div>
@@ -148,6 +150,6 @@
   <div>※ 誤りの指摘・掲載内容の削除依頼は <a href="https://github.com/yuppi-0/sports-dashboard-site/issues" target="_blank" rel="noopener noreferrer">こちら</a> からご連絡ください。</div>
 </footer>
 <button id="top" type="button" aria-label="先頭へ戻る">▲</button>
-<script src="player-hub.js?v=20261230c"></script>
+<script src="player-hub.js?v=20261230d"></script>
 </body>
 </html>
