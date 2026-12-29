@@ -1,0 +1,21 @@
+name: Wikipediaの特徴の節の調査
+
+# 全選手のWikipediaページに「特徴」の節がどのくらいあるかを数える読み取り専用ワークフロー。データは書き換えない。
+on:
+  push:
+    branches: [claude/wiki-traits]
+    paths: ['.github/workflows/probe-wiki-traits.yml', 'baseball/scripts/probe_wiki_traits.py']
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python baseball/scripts/probe_wiki_traits.py
