@@ -1,6 +1,6 @@
 // RIZIN共通: データ読み込み・選手ごとの集計
 var RZ = (function () {
-  var VER = '20261223a';
+  var VER = '20261229a';
   function flagEmoji(c) {
     if (!c || !/^[A-Za-z]{2}$/.test(c)) return '';
     var map = {JPN: '🇯🇵'}; return map[c] || '';
@@ -13,7 +13,9 @@ var RZ = (function () {
     var t = '?v=' + VER + '&_=' + Math.floor(Date.now() / 3600000);
     return Promise.all([fetch('data/events.json' + t).then(function (r) { return r.json(); }),
       fetch('data/videos.json' + t).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
-      fetch('data/fighters.json' + t).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })]).then(function (a) {
+      fetch('data/fighters.json' + t).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
+      fetch('data/profiles.json' + t).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })]).then(function (a) {
+      var prof = a[3] || {};
       var evs = a[0].events, vids = a[1] || {}, car = (a[2] || {}).fighters || {}, fm = {}, byDN = {};
       evs.forEach(function (e) {
         e.fights.forEach(function (f, idx) {
@@ -42,6 +44,15 @@ var RZ = (function () {
           var pf = {e: {date: x.d, title: x.e + (x.n ? '【' + x.n + '】' : '')}, m: x.m, rd: null, tm: '', mma: true, v: lk ? lk.v : null, a: {n: o.name}, b: {n: x.o}, q: isR ? null : x.o + ' vs ' + o.name + ' ' + x.e, rz: isR || /^(超?RIZIN|THE MATCH)/.test(x.e)};
           return {f: pf, me: {r: x.r}, op: {n: x.o}};
         });
+      });
+      list.forEach(function (o) {   // AIが書いた紹介文。名試合は日付と相手でデータの試合に結びつけ、結果・決まり手はデータから表示する
+        var p = prof[o.name]; if (!p) return;
+        o.profile = {s: p.s, b: p.b || [], m: (p.m || []).map(function (m) {
+          var f = byDN[m.d + '|' + o.name]; if (!f) return null;
+          var me = f.a.n === o.name ? f.a : f.b, op = f.a.n === o.name ? f.b : f.a;
+          if (op.n !== m.o) return null;
+          return {f: f, r: me.r, op: op.n, t: m.t};
+        }).filter(Boolean)};
       });
       return {events: evs, fighters: list, byName: fm, vids: vids};
     });
