@@ -182,7 +182,23 @@ def build_events():
     for t in failed:
         print("FAILED(取得できず) %s" % t)
     evs.sort(key=lambda e: e["date"], reverse=True)
-    return evs
+    return dedupe_events(evs)
+
+
+def dedupe_events(evs):
+    """同じ日・ほぼ同じ対戦カードの大会が別名で重複して載っている場合（例: RIZIN.49 と RIZIN DECADE）は1つにする"""
+    pair = lambda e: {frozenset((f["a"]["n"], f["b"]["n"])) for f in e["fights"]}
+    pref = lambda e: (0 if re.match(r"(超)?RIZIN\.\d+", e["title"]) else 1, -len(e["fights"]), len(e["title"]))
+    keep = []
+    for e in sorted(evs, key=pref):
+        pe = pair(e)
+        dup = next((k for k in keep if k["date"] == e["date"] and len(pe & pair(k)) >= 0.6 * min(len(pe), len(pair(k)))), None)
+        if dup:
+            print("重複する大会を除外: %s（%s と同じ内容）" % (e["title"], dup["title"]))
+        else:
+            keep.append(e)
+    keep.sort(key=lambda e: e["date"], reverse=True)
+    return keep
 
 
 # ---------------- 選手ページ(通算戦績) ----------------
@@ -356,7 +372,7 @@ if __name__ == "__main__":
         for e in json.load(open(ep, encoding="utf-8")).get("events", []):
             if e["title"] not in have:
                 print("前回のデータを引き継ぎ:", e["title"]); evs.append(e)
-        evs.sort(key=lambda e: e["date"], reverse=True)
+        evs = dedupe_events(evs)
     json.dump({"events": evs}, open(os.path.join(a.out, "events.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     fp = os.path.join(a.out, "fighters.json")
     if os.path.exists(fp):            # 今回取れなかった選手は、前回の通算戦績を引き継ぐ
