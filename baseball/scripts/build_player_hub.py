@@ -29,6 +29,28 @@ norm = lambda s: re.sub(r"[\s　.．・]", "", s or "").lower()
 strip_init = lambda s: re.sub(r"^[A-Za-z]\.", "", s or "")
 
 
+# 強みの文章（数値だらけ）から、数値を使わない短い言い回しに言い換える。上から順に当てはまったものを最大2つ使う。
+INTRO_RULES = [
+    (r"制球|四球|BB%", "制球力が高い"),
+    (r"ゴロ", "ゴロを打たせて長打を防ぐ"),
+    (r"空振|三振|K%|K-BB", "三振を奪う力がある"),
+    (r"多彩|複数の変化球|球種", "球種が多彩"),
+    (r"緩急", "緩急を使える"),
+    (r"被本塁打|一発", "被本塁打が少ない"),
+    (r"防御率|失点|成績", "安定した投球を続けている"),
+]
+
+
+def make_intro(tag, strengths):
+    phrases = []
+    for st in strengths:
+        for pat, ph in INTRO_RULES:
+            if re.search(pat, st) and ph not in phrases:
+                phrases.append(ph); break
+    body = "、".join(phrases[:2])
+    return (tag + "。" if tag else "") + (body + "。" if body else "")
+
+
 def load_llm(lg):
     d = {}
     for f in sorted(glob.glob(str(DATA / LEAGUES[lg][0] / f"2026年/{LEAGUES[lg][1]}/pitcher_cards_llm/batches/*.json"))):
@@ -161,7 +183,7 @@ def main():
                     m = llm.get(n) or llm.get(norm(strip_init(q["name"])))
                     if m:
                         pt = m.get("player_type") or {}
-                        x["ai"] = {"tag": pt.get("tag", ""), "strengths": (m.get("strengths") or [])[:3], "weaknesses": (m.get("weaknesses") or [])[:2],
+                        x["ai"] = {"tag": pt.get("tag", ""), "intro": make_intro(pt.get("tag", ""), (m.get("strengths") or [])[:3]), "strengths": (m.get("strengths") or [])[:3], "weaknesses": (m.get("weaknesses") or [])[:2],
                                    "pitches": [{"n": e.get("name", ""), "g": e.get("tag", ""), "b": (e.get("bullets") or [""])[0]} for e in (m.get("pitch_evaluations") or [])[:5] if isinstance(e, dict) and (e.get("bullets") or [""])[0]]}
                 v = vids.get(n) or vids.get(norm(strip_init(q["name"])))
                 if v:
