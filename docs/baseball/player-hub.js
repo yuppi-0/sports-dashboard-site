@@ -60,10 +60,9 @@ function labelsOf(p) {      // 年ごとの特記: 初活躍 / キャリアハ�
   });
   return out;
 }
-function overview(p) {      // 開く前に見える概要: AIが書いた特徴（AI解説がある選手のみ）
-  if (!p.ai) return "";
-  const first = (p.ai.strengths || [])[0];
-  return [p.ai.tag, first].filter(Boolean).join("｜");
+function overview(p) {      // 開く前に見える概要: AIが書いた特徴（タグ＋強みの箇条書き。AI解説がある選手のみ）
+  if (!p.ai) return null;
+  return { tag: p.ai.tag || "", items: (p.ai.strengths || []).slice(0, 2) };
 }
 function ageOf(p, y) { if (!p.bd) return null; const [by, bm, bd] = p.bd.split("-").map(Number); return y - by - ((bm > 4 || (bm === 4 && bd > 1)) ? 1 : 0); }
 const latest = (p) => p.seasons[p.seasons.length - 1];
@@ -130,7 +129,7 @@ function card(p, v, ls, rank) {
   nmEl.appendChild(el("span", "rk", rank)); nmEl.appendChild(document.createTextNode(p.name)); l.appendChild(nmEl);
   const y = st.year === "all" ? latest(p).y : Number(st.year), age = st.lg === "npb" ? ageOf(p, y) : null;
   l.appendChild(el("div", "sub", [ls.t, age != null ? age + "歳" : null, (st.kind === "batter" && st.lg === "npb" && ls.pos) ? ls.pos : null].filter(Boolean).join(" ・ ") + (st.year === "all" && y < 2026 ? `（${y}年）` : "")));
-  top.appendChild(l); c.appendChild(top); { const ovt = overview(p); if (ovt) { const o = el("div", "ov"); o.appendChild(el("span", "aib", "AI")); o.appendChild(document.createTextNode(ovt)); c.appendChild(o); } } c.appendChild(el("span", "arrow", "▾"));
+  top.appendChild(l); c.appendChild(top); { const ov = overview(p); if (ov) { const o = el("div", "ov"), h = el("div", "ovt"); h.appendChild(el("span", "aib", "AI")); h.appendChild(document.createTextNode(ov.tag)); o.appendChild(h); if (ov.items.length) o.appendChild(ul(ov.items)); c.appendChild(o); } }
   // 3行の小さな表: 表示中の年(または通算) / 初活躍年 / キャリアハイ  — 同じ項目で並べる
   const all = colsNow(), keys = MINI[st.kind].slice(); if (st.key && !keys.includes(st.key)) keys.push(st.key);
   const cols = keys.map(k => all.find(x => x[0] === k)).filter(Boolean);
@@ -203,7 +202,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261229s`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261229t`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   players = cache[key]; have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
