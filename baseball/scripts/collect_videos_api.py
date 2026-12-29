@@ -1,16 +1,22 @@
-"""公式YouTubeチャンネルの投稿一覧を YouTube Data API v3 で取得し、選手まとめのJSONの videos を作り直す。
-YouTubeの検索ページのスクレイピングは使わない。APIキーは環境側(プロキシ)が付けるので、スクリプトには書かない。
-使い方: python collect_videos_api.py [--cache cache.json] [--per-player 6] [--dry]"""
+"""公式YouTubeチャンネルの投稿一覧を YouTube Data API v3 で取得し、選手ごとの動画リストを作る(docs/baseball/data/hub/videos_{リーグ}_{投手|野手}.json)。
+・YouTubeの検索ページのスクレイピングは使わない。APIキーは環境側(プロキシ)が付けるので、スクリプトには書かない。
+・プレーの動画だけを残す(インタビュー・企画・複数選手の絡み・入団/自主トレ/キャンプ等は除く)。
+使い方: python collect_videos_api.py [--cache cache.json] [--per-player 40] [--dry] [--sample N]"""
 import argparse, ast, bisect, json, os, re, time, unicodedata, urllib.parse, urllib.request
 from collections import defaultdict
 
 API = "https://www.googleapis.com/youtube/v3/"
 HUB = "docs/baseball/data/hub/"
-MAX_VIDEOS = {"UCoLrcjPV5PbUrUyXq5mjc_A": 12000, "UCJrBiHVYO_jiFU1avGUCm3w": 12000}     # MLB公式は膨大なので、新しい方から
+MAX_VIDEOS = {"UCoLrcjPV5PbUrUyXq5mjc_A": 30000, "UCJrBiHVYO_jiFU1avGUCm3w": 12000, "UC0v-pxTo1XamIDE-f__Ad0Q": 45000, "UC1FNdHnvCNJXrxmoDLnw-cw": 45000}
 src = open("baseball/scripts/build_player_hub.py", encoding="utf-8").read()
-OFFICIAL = ast.literal_eval(re.search(r"OFFICIAL = (\{.*?\n\})", src, re.S).group(1).split("#")[0] if False else re.sub(r"#[^\n]*", "", re.search(r"OFFICIAL = (\{.*?\n\})", src, re.S).group(1)))
-TEAM_KEY = {"巨人": "ジャイアンツ"}
+OFFICIAL = ast.literal_eval(re.sub(r"#[^\n]*", "", re.search(r"OFFICIAL = (\{.*?\n\})", src, re.S).group(1)))
+TEAMS = ["DeNA", "楽天", "ソフトバンク", "阪神", "ロッテ", "ヤクルト", "日本ハム", "オリックス", "西武", "巨人", "中日", "広島"]
+TEAM_KEY = {"巨人": "ジャイアンツ", "広島": "カープ"}
 nk = lambda s: re.sub(r"[\s.．・]", "", unicodedata.normalize("NFKC", s or "")).lower()
+# --- タイトルによる選別 ---
+EXCLUDE = re.compile(r"インタビュー|対談|座談|トーク|質問|ノック|密着|会見|入団|自主トレ|キャンプ|オフ|舞台裏|ドッキリ|企画|クイズ|ゲーム|誕生日|引退|セレモニー|メッセージ|ファンサ|サイン|プレゼント|私服|グルメ|ランチ|おでかけ|バラエティ|テレビ出演|出演|ラジオ|ベンチ裏|ロッカー|お立ち台|取材|コメント|喜びの声|歓喜の声|就任|契約|更改|入寮|ドラフト|表彰|イベント|ファンフェス|OB|レジェンド|ものまね|デスターシャ|チャレンジ|vlog|ルーティン|ヒーローインタビュー|仲良し|同級生|世代|先輩|後輩|社長|名言|素顔|裏側|ファン感|ユニフォーム姿|差し入れ|差入れ|撮影|グッズ|公開練習|練習|移籍|獲得|トレード|発表|記者|質問|アフター|ガチャ|ランキング|ルール|ver\.|歌|ダンス|ラップ|クリスマス|お正月|ハロウィン|バレンタイン|水着|ユニ|似顔|似てる|そっくり|コラボ|MV|トレーニング|リハビリ|オーラ|ミーティング|円陣|声出し|ダイジェスト(?=.*(?:シーズン|年間))", re.I)
+PLAY = re.compile(r"ハイライト|勝目|マウンド|開幕投手|ホームラン|本塁打|HR|打点|安打|ヒット(?!マン)|タイムリー|サヨナラ|決勝|逆転|満塁|好投|快投|完封|完投|無失点|無安打|ノーヒット|奪三振|三振|勝利|初勝利|勝ち投手|セーブ|ホールド|登板|先発|好守|ファインプレー|ダイビング|盗塁|送球|牽制|ピンチ|抑え|ピッチング|投球|打撃|守備|プレー|球速|最速|フォーク|スライダー|カーブ|ストレート|直球|変化球|ホームイン|アーチ|スーパー|名シーン|好プレー|フルスイング|Highlights?|home ?run|strike ?out|walk-?off|save|RBI|double|triple|steal|catch|robs|grand slam|shutout|no-?hitter|complete game|punch ?out|K['’]?s|dinger|bomb|gem|dominant", re.I)
+HIGH = re.compile(r"ハイライト|Highlights?", re.I)
 calls = 0
 
 def api(path, **q):
@@ -35,77 +41,94 @@ def list_channel(cid):
         if not tok: break
     return out
 
-ap = argparse.ArgumentParser(); ap.add_argument("--cache", default="yt_cache.json"); ap.add_argument("--per-player", type=int, default=8); ap.add_argument("--dry", action="store_true"); ap.add_argument("--sample", type=int, default=0)
+ap = argparse.ArgumentParser(); ap.add_argument("--cache", default="yt_cache.json"); ap.add_argument("--per-player", type=int, default=40); ap.add_argument("--dry", action="store_true"); ap.add_argument("--sample", type=int, default=0)
 a = ap.parse_args()
 cache = json.load(open(a.cache)) if os.path.exists(a.cache) else {}
 meta = {k: tuple(v) for k, v in cache.pop("_meta", {}).items()}
+done = set(cache.pop("_done", []))
 for cid, label in OFFICIAL.items():
-    if cid not in cache:
-        cache[cid] = list_channel(cid); print(f"{label}: {len(cache[cid])}本 (API呼び出し累計 {calls})", flush=True)
-        json.dump(cache, open(a.cache, "w"), ensure_ascii=False)
-    else: print(f"{label}: キャッシュ {len(cache[cid])}本")
+    if cid in done: print(f"{label}: キャッシュ {len(cache[cid])}本"); continue
+    cache[cid] = list_channel(cid); done.add(cid); print(f"{label}: {len(cache[cid])}本 (API呼び出し累計 {calls})", flush=True)
+    json.dump({**cache, "_meta": meta, "_done": sorted(done)}, open(a.cache, "w"), ensure_ascii=False)
 
-# 検索用: チャンネルごとに、正規化したタイトルを1本の文字列にしておく
 idx = {}
 for cid, vs in cache.items():
+    if cid.startswith("_"): continue
     txt, offs = "", []
     for v in vs: offs.append(len(txt)); txt += nk(v[1]) + "\u0001"
     idx[cid] = (txt, offs)
-
 def find_all(cid, needle):
     txt, offs = idx[cid]; out, p = set(), txt.find(needle)
-    while p != -1:
-        out.add(bisect.bisect_right(offs, p) - 1); p = txt.find(needle, p + 1)
+    while p != -1: out.add(bisect.bisect_right(offs, p) - 1); p = txt.find(needle, p + 1)
     return out
 
-namecount = defaultdict(int)
-files = ["npb_pitcher", "npb_batter", "mlb_pitcher", "mlb_batter"]
+files = [f"{lg}_{k}" for lg in ("npb", "mlb") for k in ("pitcher", "batter")]
 data = {f: json.load(open(HUB + f + ".json", encoding="utf-8")) for f in files}
-for f in files:
-    for p in data[f]["players"]: namecount[(f, nk(p["name"]))] += 1
-
-cands = {}      # (file, id) -> {vid: (title, channel, date)}
+namecount, famteam = defaultdict(int), defaultdict(int)
 for f in files:
     lg = f.split("_")[0]
     for p in data[f]["players"]:
-        full = nk(p["name"]); fam = nk(re.split(r"[\s\u3000]", p["name"].strip())[0]); has_given = len(re.split(r"[\s\u3000]+", p["name"].strip())) > 1
+        namecount[(f, nk(p["name"]))] += 1
+for lg in ("npb",):      # 姓だけで照合するための、同じ球団内の姓の重複数(投手・野手をまとめ、同一人物は1人と数える)
+    seen = defaultdict(set)
+    for f in (f"{lg}_pitcher", f"{lg}_batter"):
+        for p in data[f]["players"]:
+            fam = nk(re.split(r"[\s\u3000]", p["name"].strip())[0])
+            for t in {s["t"] for s in p["seasons"] if s.get("t")}: seen[(t, fam)].add(nk(p["name"]))
+    for k, v in seen.items(): famteam[k] = len(v)
+
+vid_players = defaultdict(set)      # 動画 -> 名前が出てくる選手(複数なら企画系の可能性)
+cands = {}
+for f in files:
+    lg = f.split("_")[0]
+    for p in data[f]["players"]:
+        full = nk(p["name"]); parts = re.split(r"[\s\u3000]+", p["name"].strip()); has_given = len(parts) > 1; fam = nk(parts[0])
         teams = {s["t"] for s in p["seasons"] if s.get("t")}
-        if namecount[(f, full)] > 1: continue      # 同じ名前の選手が2人以上いるときは、取り違え防止のため付けない
+        if namecount[(f, full)] > 1: continue
         got = {}
         for cid, label in OFFICIAL.items():
-            is_team = any((TEAM_KEY.get(t, t) in label) for t in ["DeNA", "楽天", "ソフトバンク", "阪神", "ロッテ", "ヤクルト", "日本ハム", "オリックス", "西武", "巨人", "中日"])
-            mine = is_team and any((TEAM_KEY.get(t, t) in label) for t in teams)
+            mine = any(t in TEAMS and TEAM_KEY.get(t, t) in label for t in teams)
+            is_team = any(TEAM_KEY.get(t, t) in label for t in TEAMS)
             hit = set()
-            if len(full) >= (5 if re.search(r"[a-z]", full) else 3) and (has_given or mine): hit |= find_all(cid, full)      # フルネームの一致
+            if len(full) >= (5 if re.search(r"[a-z]", full) else 3) and (has_given or mine): hit |= find_all(cid, full)
+            if lg == "npb" and has_given and mine and len(fam) >= 2 and all(famteam[(t, fam)] == 1 for t in teams if t in TEAMS):      # 姓+投手/選手 は、同じ球団のチャンネルで、姓がその球団の中で一意のとき
+                for role in ("投手", "選手", "捕手", "内野手", "外野手"): hit |= find_all(cid, fam + role)
             for i in hit: got[cache[cid][i][0]] = (cache[cid][i][1], label, cache[cid][i][2])
+        for v in got: vid_players[v].add(full)
         if got: cands[(f, p["id"])] = got
 
-need = sorted({v for d in cands.values() for v in d})
-print("候補の動画:", len(need), "本 / 選手:", len(cands), flush=True)
+def keep(v, title):
+    if EXCLUDE.search(title): return False
+    if not PLAY.search(title): return False
+    if len(vid_players[v]) >= 2 and not HIGH.search(title): return False      # 複数の選手が絡む企画系
+    return True
+
+need = sorted({v for d in cands.values() for v, (t, c, dt) in d.items() if keep(v, t)})
+print("候補の動画(選別後):", len(need), "本 / 選手:", len(cands), flush=True)
 need_api = [v for v in need if v not in meta]
 for i in range(0, len(need_api), 50):
     d = api("videos", part="contentDetails,statistics", id=",".join(need_api[i:i + 50]))
     for it in d.get("items", []):
         m = re.fullmatch(r"PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?", it["contentDetails"]["duration"])
-        sec = (int(m.group(1) or 0) * 3600 + int(m.group(2) or 0) * 60 + int(m.group(3) or 0)) if m else 0
-        meta[it["id"]] = (sec, int(it.get("statistics", {}).get("viewCount", 0)))
+        meta[it["id"]] = ((int(m.group(1) or 0) * 3600 + int(m.group(2) or 0) * 60 + int(m.group(3) or 0)) if m else 0, int(it.get("statistics", {}).get("viewCount", 0)))
 print("API呼び出し累計:", calls, flush=True)
-json.dump({**cache, "_meta": meta}, open(a.cache, "w"), ensure_ascii=False)
-if a.sample:
-    import random; random.seed(3)
-    ks = random.sample(sorted(cands), a.sample)
-    for f, pid in ks:
-        p = next(x for x in data[f]["players"] if x["id"] == pid); print("##", f, p["name"], "/", {s["t"] for s in p["seasons"]})
-        for v, (t, c, d) in sorted(cands[(f, pid)].items(), key=lambda kv: -meta.get(kv[0], (0, 0))[1])[:3]: print("    ", c[:8], "|", t[:70])
+json.dump({**cache, "_meta": meta, "_done": sorted(done)}, open(a.cache, "w"), ensure_ascii=False)
 
-stat = {}
+stat = {}; outs = {f: {} for f in files}
 for f in files:
-    before = sum(1 for p in data[f]["players"] if p.get("videos")); after = 0
     for p in data[f]["players"]:
         d = cands.get((f, p["id"]), {})
-        vs = sorted(((meta[v][1], v, t, c, meta[v][0], dt) for v, (t, c, dt) in d.items() if v in meta and meta[v][0] >= 20), reverse=True)[:a.per_player]
-        if vs: p["videos"] = [{"v": v, "t": t[:80], "c": c, "d": dur, "p": dt, "n": n} for n, v, t, c, dur, dt in vs]; after += 1
-        else: p.pop("videos", None)
-    stat[f] = (before, after, len(data[f]["players"]))
-    if not a.dry: open(HUB + f + ".json", "w", encoding="utf-8").write(json.dumps(data[f], ensure_ascii=False, separators=(",", ":")))
-for f, (b, af, n) in stat.items(): print(f"{f}: 動画あり {b} → {af} / {n}人")
+        vs = sorted(((meta[v][1], v, t, c, meta[v][0], dt) for v, (t, c, dt) in d.items() if v in meta and keep(v, t) and meta[v][0] >= 20), reverse=True)[:a.per_player]
+        if vs: outs[f][p["id"]] = [{"v": v, "t": t[:70], "c": c, "d": dur, "p": dt, "n": n} for n, v, t, c, dur, dt in vs]
+        p.pop("videos", None)
+    stat[f] = (len(outs[f]), len(data[f]["players"]), sum(len(x) for x in outs[f].values()))
+    if not a.dry:
+        open(HUB + f.replace("_", "_", 1).join(["videos_", ""]) + ".json", "w", encoding="utf-8").write(json.dumps(outs[f], ensure_ascii=False, separators=(",", ":")))
+        open(HUB + f + ".json", "w", encoding="utf-8").write(json.dumps(data[f], ensure_ascii=False, separators=(",", ":")))
+for f, (n, tot, nv) in stat.items(): print(f"{f}: 動画あり {n}/{tot}人, 動画 {nv}本 (平均 {nv / max(1, n):.1f}本)")
+if a.sample:
+    import random; random.seed(5)
+    for f in files[:2]:
+        for pid in random.sample(sorted(outs[f]), min(a.sample, len(outs[f]))):
+            p = next(x for x in data[f]["players"] if x["id"] == pid); print("##", f, p["name"], len(outs[f][pid]), "本")
+            for v in sorted(outs[f][pid], key=lambda x: -x["n"])[:4]: print("    ", v["c"][:6], "|", v["t"][:60])
