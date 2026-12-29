@@ -21,6 +21,7 @@ const SHORT = { pitcher: ["ip", "era"], batter: ["avg", "hr"] };
 const SUMX = { pitcher: ["ip", "era", "w", "l", "s", "kbb"], batter: ["pa", "avg", "hr", "rbi", "ops"] };     // 小さいほど良い項目は、最初のタップで昇順
 const st = { lg: "npb", kind: "pitcher", year: "all", team: "", fa: "", ch: "", minw: 10, q: "", key: "ip", dir: -1, show: 50 };
 const cache = {};
+const VERQ = ((document.currentScript || {}).src || "").split("v=")[1] || "";
 let players = [];
 
 const fmt = (v, d) => v == null ? "—" : (d === 0 ? String(Math.round(v)) : (d === 3 && Math.abs(v) < 1 ? Number(v).toFixed(3).replace(/^(-?)0\./, "$1.") : Number(v).toFixed(d)));     // 打率などは「.280」の書き方
@@ -155,6 +156,33 @@ function videoBox(v) {
 }
 function ul(items) { const u = el("ul"); items.forEach(t => u.appendChild(el("li", null, t))); return u; }
 
+let wtData = null;      // Wikipediaの「選手としての特徴」の抜粋（カードを開いたときに、1回だけ読み込む）
+async function loadTraits() {
+  if (!wtData) { try { const r = await fetch("data/hub/wiki_traits.json?v=" + VERQ); wtData = r.ok ? await r.json() : {}; } catch (e) { wtData = {}; } }
+  return wtData;
+}
+function traitsBox(p) {
+  const box = el("div", "wtb"); if (!p.wp || st.lg !== "npb") return box;
+  loadTraits().then(d => {
+    const e = d[st.kind + "|" + p.id]; if (!e) return;
+    box.appendChild(el("h3", "v", "選手としての特徴(Wikipedia)"));
+    e.x.split("\n").forEach(t => {
+      if (t.startsWith("【")) { box.appendChild(el("p", "wth", t)); return; }
+      let cur = "";      // 長い本文は、130字をめどに段落を分ける
+      t.split(/(?<=。)/).forEach(s => { cur += s; if (cur.length >= 130) { box.appendChild(el("p", "wtp", cur)); cur = ""; } });
+      if (cur) box.appendChild(el("p", "wtp", cur));
+    });
+    if (e.m) box.appendChild(el("p", "wtp dim", "…(以下略)"));
+    const n = el("div", "note wpn"); n.appendChild(document.createTextNode("出典: 日本語版Wikipedia「"));
+    const a = el("a", null, e.t); a.href = "https://ja.wikipedia.org/wiki/" + encodeURIComponent(e.t.replace(/ /g, "_")); a.target = "_blank"; a.rel = "noopener noreferrer"; n.appendChild(a);
+    n.appendChild(document.createTextNode("」の「" + e.h + "」から一部を抜粋・整形(私生活に関する文は自動で除いています)。クリエイティブ・コモンズ 表示-継承 4.0 国際ライセンスの下で利用可能です。執筆者は"));
+    const hl = el("a", null, "履歴ページ"); hl.href = "https://ja.wikipedia.org/w/index.php?title=" + encodeURIComponent(e.t.replace(/ /g, "_")) + "&action=history"; hl.target = "_blank"; hl.rel = "noopener noreferrer"; n.appendChild(hl);
+    n.appendChild(document.createTextNode("で確認できます。Wikipediaは誰でも編集でき、古い内容や誤りを含む場合があります。"));
+    box.appendChild(n);
+  });
+  return box;
+}
+
 function detail(p) {
   const d = el("div", "det"), cols = colsNow(), lab = labelsOf(p);
   d.appendChild(el("h3", "b", "年度別成績"));
@@ -178,6 +206,7 @@ function detail(p) {
     if (p.ai.weaknesses.length) { d.appendChild(el("h3", "r", "課題")); d.appendChild(ul(p.ai.weaknesses)); }
     if (p.ai.pitches.length) { d.appendChild(el("h3", "b", "球種の評価")); const u = el("ul"); p.ai.pitches.forEach(e => { const li = el("li"); li.appendChild(el("b", null, e.n + (e.g ? `（${e.g}）` : "") + " ")); li.appendChild(document.createTextNode(e.b)); u.appendChild(li); }); d.appendChild(u); }
   }
+  d.appendChild(traitsBox(p));
   d.appendChild(el("h3", "v", `公式動画${p.videos ? ` (${p.videos.length})` : ""}`));
   if (p.videos && p.videos.length) { const g = el("div", "vids"); p.videos.forEach(v => g.appendChild(videoBox(v))); d.appendChild(g); }
   else d.appendChild(el("div", "none", "公式チャンネルの動画は、見つかっていません。"));
@@ -305,7 +334,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261230a`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261230b`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
