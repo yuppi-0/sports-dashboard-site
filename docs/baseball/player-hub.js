@@ -6,14 +6,15 @@ const fmtDur = (x) => x ? `${Math.floor(x / 60)}:${String(x % 60).padStart(2, "0
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; }
 // 列: [キー, 見出し, 小数桁, 合計できるか(sum)]
 const COLS = {
-  pitcher: [["g", "登板", 0, 1], ["ip", "投球回", 1, 1], ["era", "防御率", 2], ["w", "勝", 0, 1], ["l", "敗", 0, 1], ["s", "S", 0, 1], ["k", "K%", 1], ["bb", "BB%", 1], ["kbb", "K-BB%", 1], ["war", "WAR", 1, 1]],
-  batter: [["g", "試合", 0, 1], ["pa", "打席", 0, 1], ["avg", "打率", 3], ["obp", "出塁率", 3], ["slg", "長打率", 3], ["ops", "OPS", 3], ["hr", "本塁打", 0, 1], ["rbi", "打点", 0, 1], ["sb", "盗塁", 0, 1], ["so", "三振", 0, 1], ["bbn", "四球", 0, 1], ["k", "K%", 1], ["bb", "BB%", 1], ["war", "WAR", 1, 1]],
+  pitcher: [["g", "登板", 0, 1], ["ip", "投球回", 1, 1], ["era", "防御率", 2], ["w", "勝", 0, 1], ["l", "敗", 0, 1], ["s", "S", 0, 1], ["hld", "ホールド", 0, 1], ["cg", "完投", 0, 1], ["sho", "完封", 0, 1], ["so", "奪三振", 0, 1], ["bbn", "与四球", 0, 1], ["k", "K%", 1], ["bb", "BB%", 1], ["kbb", "K-BB%", 1], ["war", "WAR", 1, 1]],
+  batter: [["g", "試合", 0, 1], ["pa", "打席", 0, 1], ["h", "安打", 0, 1], ["d2", "二塁打", 0, 1], ["d3", "三塁打", 0, 1], ["avg", "打率", 3], ["obp", "出塁率", 3], ["slg", "長打率", 3], ["ops", "OPS", 3], ["hr", "本塁打", 0, 1], ["rbi", "打点", 0, 1], ["sb", "盗塁", 0, 1], ["so", "三振", 0, 1], ["bbn", "四球", 0, 1], ["k", "K%", 1], ["bb", "BB%", 1], ["war", "WAR", 1, 1]],
 };
 let have = new Set();     // 読み込んだデータに、1件でも値がある項目
 const colsNow = () => COLS[st.kind].filter(c => have.has(c[0]) && !(c[0] === "war" && st.lg === "npb"));
 const ACT = { pitcher: 30, batter: 100 };    // 「活躍した年」の目安: 投球回30以上 / 100打席以上
 const WEIGHT = { pitcher: "ip", batter: "pa" };
-const ASC_FIRST = new Set(["era", "bb"]);
+const LOW_BETTER = { pitcher: new Set(["era", "bb", "bbn"]), batter: new Set(["k", "so"]) };     // 小さいほど良い項目（投手と野手で別）
+const lowBetter = (k) => LOW_BETTER[st.kind].has(k);
 const SUMMARY = { pitcher: ["ip", "era", "k", "bb", "kbb"], batter: ["avg", "hr", "rbi", "ops", "sb"] };
 const MINI = { pitcher: ["g", "w", "l", "ip", "era", "kbb"], batter: ["g", "pa", "avg", "hr", "rbi", "ops"] };
 const SHORT = { pitcher: ["ip", "era"], batter: ["avg", "hr"] };
@@ -47,7 +48,7 @@ const firstActive = (p) => p.seasons.find(qualifies) || null;
 function careerHigh(p) {          // 並べ替え中の項目が最も良かった年（活躍年の条件を満たす年のみ）
   const k = st.key, c = p.seasons.filter(s => qualifies(s) && s[k] != null);
   if (!c.length) return null;
-  return c.reduce((b, s) => (ASC_FIRST.has(k) ? s[k] < b[k] : s[k] > b[k]) ? s : b);
+  return c.reduce((b, s) => (lowBetter(k) ? s[k] < b[k] : s[k] > b[k]) ? s : b);
 }
 function labelsOf(p) {      // 年ごとの特記: 初活躍 / キャリアハイ / ブレイク / プチブレイク
   const out = {}, add = (y, t) => (out[y] = out[y] || []).push(t), fa = firstActive(p), ch = careerHigh(p), ss = p.seasons, pit = st.kind === "pitcher";
@@ -164,6 +165,12 @@ function detail(p) {
   p.seasons.forEach(s => { const L = lab[s.y] || [], r = el("tr"); [s.y, s.t, ...cols.map(c => fmt(s[c[0]], c[2])), L.join("・")].forEach((x, i, ar) => r.appendChild(el("td", i === ar.length - 1 ? "lbl" : null, x))); tb.appendChild(r); });
   if (p.seasons.length > 1) { const sm = summarize(p, st.kind), r = el("tr", "tot"); ["通算", "", ...cols.map(c => fmt(sm[c[0]], c[2])), ""].forEach(x => r.appendChild(el("td", null, x))); tb.appendChild(r); }
   t.appendChild(tb); sc.appendChild(t); d.appendChild(sc);
+  if (p.wp) {
+    const n = el("div", "note wpn"); n.appendChild(document.createTextNode("※ ホールド・完投・奪三振数などの一部の項目は、日本語版Wikipedia「"));
+    const a = el("a", null, p.wp.t); a.href = "https://ja.wikipedia.org/wiki/" + encodeURIComponent(p.wp.t.replace(/ /g, "_")); a.target = "_blank"; a.rel = "noopener noreferrer"; n.appendChild(a);
+    n.appendChild(document.createTextNode("」(CC BY-SA 4.0)の年度別成績を、当サイトの数字と年度ごとに照合して一致したものだけ取り込んでいます。"));
+    d.appendChild(n);
+  }
   if (p.ai) {
     d.appendChild(el("h3", "b", "特徴（AI解説・2026年）"));
     if (p.ai.tag) d.appendChild(el("span", "tag", p.ai.tag));
@@ -226,7 +233,7 @@ function saveHash() {
   Object.keys(DEFAULT).forEach(k => { if (String(st[k]) !== DEFAULT[k]) u.set(k, st[k]); });
   if (st.minw !== defMin()) u.set("minw", st.minw);
   if (st.key !== WEIGHT[st.kind]) u.set("key", st.key);
-  if (st.dir !== (ASC_FIRST.has(st.key) ? 1 : -1)) u.set("dir", st.dir);
+  if (st.dir !== (lowBetter(st.key) ? 1 : -1)) u.set("dir", st.dir);
   const s = u.toString();
   try { history.replaceState(null, "", location.pathname + location.search + (s ? "#" + s : "")); } catch (e) {}
 }
@@ -267,7 +274,8 @@ function updFtog() {
 $("#ftog").addEventListener("click", () => { const o = $("#bar").classList.toggle("fopen"); $("#ftog").setAttribute("aria-expanded", String(o)); });
 function fillSort() {
   const sel = $("#sort"); sel.textContent = "";
-  colsNow().forEach(([k, l]) => { const o = el("option", null, "並べ替え: " + l); o.value = k; sel.appendChild(o); });
+  colsNow().filter(c => c[0] === st.key || players.filter(p => { const v = view(p); return v && v[c[0]] != null; }).length >= 10).forEach(([k, l]) => { const o = el("option", null, "並べ替え: " + l);     // 表示中の年に、10人以上に値がある項目だけ選べる
+    o.value = k; sel.appendChild(o); });
   sel.value = st.key; $("#dir").textContent = st.dir < 0 ? "高い順" : "低い順";
 }
 
@@ -297,7 +305,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261229y`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261229z`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
@@ -305,13 +313,13 @@ async function load() {
 }
 $("#lg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { st.lg = b.dataset.v; st.team = ""; st.fa = ""; st.ch = ""; load(); } });
 $("#kind").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { st.kind = b.dataset.v; st.team = ""; st.fa = ""; st.ch = ""; load(); } });
-$("#year").addEventListener("change", (e) => { st.year = e.target.value; fillTeamRole(); st.show = 50; render(); });
+$("#year").addEventListener("change", (e) => { st.year = e.target.value; fillTeamRole(); fillSort(); st.show = 50; render(); });
 $("#team").addEventListener("change", (e) => { st.team = e.target.value; st.show = 50; render(); });
 $("#fa").addEventListener("change", (e) => { st.fa = e.target.value; st.show = 50; render(); });
 $("#ch").addEventListener("change", (e) => { st.ch = e.target.value; st.show = 50; render(); });
 $("#minw").addEventListener("change", (e) => { st.minw = Number(e.target.value); st.show = 50; render(); });
 $("#q").addEventListener("input", (e) => { st.q = e.target.value.trim(); st.show = 50; render(); });
-$("#sort").addEventListener("change", (e) => { st.key = e.target.value; st.dir = ASC_FIRST.has(st.key) ? 1 : -1; fillSort(); st.show = 50; render(); });
+$("#sort").addEventListener("change", (e) => { st.key = e.target.value; st.dir = lowBetter(st.key) ? 1 : -1; fillSort(); st.show = 50; render(); });
 $("#dir").addEventListener("click", () => { st.dir = -st.dir; fillSort(); st.show = 50; render(); });
 load();
 { // スマホ: 下へスクロールで上部バーを隠し、上へ戻すと出す。一定以上進んだら「先頭へ」ボタンを出す
