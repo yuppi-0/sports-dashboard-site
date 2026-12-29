@@ -1,4 +1,4 @@
-"""RIZINの試合結果（Wikipedia日本語の大会ページ）と、公式YouTubeの試合動画を取り込む。
+"""RIZINの試合結果（Wikipedia日本語の大会ページ）を取り込む。
 出力: docs/rizin/data/events.json（大会→試合）、docs/rizin/data/videos.json（試合→動画。見つからなかった試合も記録）
 使い方: python rizin_update.py [--out DIR] [--no-videos] [--max-search N]
 """
@@ -319,7 +319,9 @@ def build_careers(evs):
     for e in evs:
         for f in e["fights"]:
             for s in "ab":
-                f[s]["n"] = alias.get(f[s]["n"], f[s]["n"])
+                if f[s]["n"] in alias:
+                    f[s]["o"] = f[s]["n"]          # 元の表記（動画のタイトル照合に使う）
+                    f[s]["n"] = alias[f[s]["n"]]
     car, nopage, norec = {}, 0, 0
     for n, t in names.items():
         c = alias.get(n, n)
@@ -338,78 +340,10 @@ def build_careers(evs):
     return car
 
 
-# ---------------- YouTube ----------------
-def norm(s):
-    return re.sub(r"[\s・･.\-'’“”\"]", "", unicodedata.normalize("NFKC", s)).lower()
-
-
-def title_hit(title, name):
-    t, n = norm(title), norm(name)
-    if n and n in t:
-        return True
-    parts = [norm(p) for p in re.split(r"[・\s]", name) if len(norm(p)) >= 2]
-    return bool(parts) and parts[-1] in t and len(parts[-1]) >= 3
-
-
-def yt_search(sess, q):
-    r = sess.get("https://www.youtube.com/results", params={"search_query": q}, timeout=30)
-    if r.status_code != 200:
-        raise RuntimeError("status %s" % r.status_code)
-    h = r.text
-    k = h.find("ytInitialData")
-    if k < 0:
-        return []
-    d, _ = json.JSONDecoder().raw_decode(h[h.find("{", k):])
-    out = []
-    def walk(o):
-        if isinstance(o, dict):
-            if "videoRenderer" in o:
-                v = o["videoRenderer"]
-                out.append({"id": v["videoId"], "t": "".join(x.get("text", "") for x in v.get("title", {}).get("runs", [])),
-                            "len": v.get("lengthText", {}).get("simpleText", ""),
-                            "ch": (v.get("ownerText", {}).get("runs") or [{}])[0].get("text", "")})
-            for x in o.values(): walk(x)
-        elif isinstance(o, list):
-            for x in o: walk(x)
-    walk(d)
-    return out
-
-
-def fkey(e, f):
-    return "%s|%s|%s" % (e["date"], f["a"]["n"], f["b"]["n"])
-
-
-def find_videos(evs, path, max_search):
-    vids = {}
-    if os.path.exists(path):
-        vids = json.load(open(path, encoding="utf-8"))
-    s = requests.Session()
-    s.headers.update({"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0 Safari/537.36", "Accept-Language": "ja,en;q=0.8"})
-    s.cookies.set("CONSENT", "YES+1", domain=".youtube.com"); s.cookies.set("SOCS", "CAI", domain=".youtube.com")
-    n = 0
-    for e in evs:
-        for f in e["fights"]:
-            k = fkey(e, f)
-            if k in vids:
-                continue
-            if n >= max_search:
-                return vids
-            n += 1
-            try:
-                res = yt_search(s, "%s %s RIZIN Full Fight" % (f["a"]["n"], f["b"]["n"]))
-            except Exception as ex:
-                print("YT失敗 stop:", ex); return vids
-            hit = next((v for v in res if "RIZIN" in v["ch"].upper() and title_hit(v["t"], f["a"]["n"]) and title_hit(v["t"], f["b"]["n"])), None)
-            vids[k] = {"id": hit["id"], "t": hit["t"], "len": hit["len"]} if hit else None
-            time.sleep(1.0)
-    return vids
-
-
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="docs/rizin/data")
-    ap.add_argument("--no-videos", action="store_true")
-    ap.add_argument("--max-search", type=int, default=700)
+    ap.add_argument("--no-videos", action="store_true")   # 互換用（動画はここでは扱わない）
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     evs = build_events()
@@ -436,8 +370,3 @@ if __name__ == "__main__":
         json.dump({"fighters": car}, open(os.path.join(a.out, "fighters.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     nf = sum(len(e["fights"]) for e in evs)
     print("大会", len(evs), "試合", nf)
-    if not a.no_videos:
-        vp = os.path.join(a.out, "videos.json")
-        v = find_videos(evs, vp, a.max_search)
-        json.dump(v, open(vp, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-        print("動画 見つかった", sum(1 for x in v.values() if x), "/ 調べた", len(v))
