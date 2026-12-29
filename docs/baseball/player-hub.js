@@ -22,7 +22,8 @@ const st = { lg: "npb", kind: "pitcher", year: "all", team: "", fa: "", ch: "", 
 const cache = {};
 let players = [];
 
-const fmt = (v, d) => v == null ? "—" : (d === 0 ? String(Math.round(v)) : Number(v).toFixed(d));
+const fmt = (v, d) => v == null ? "—" : (d === 0 ? String(Math.round(v)) : (d === 3 && Math.abs(v) < 1 ? Number(v).toFixed(3).replace(/^(-?)0\./, "$1.") : Number(v).toFixed(d)));     // 打率などは「.280」の書き方
+const niceName = (n) => /^[\x00-\x7F\u00C0-\u024F\s.'-]+$/.test(n) && n === n.toLowerCase() ? n.replace(/(^|[\s-])(mc|mac(?=[a-z]{4}))?([a-z\u00E0-\u00FF])/g, (m, a, mc, c) => a + (mc ? mc[0].toUpperCase() + mc.slice(1) + c.toUpperCase() : c.toUpperCase())) : n;     // MLBの英字名が小文字だけのときに、頭文字を大文字にして表示
 const yearsText = (p) => { const y = p.seasons.map(s => s.y); return y[0] === y[y.length - 1] ? `${y[0]}` : `${y[0]}–${y[y.length - 1]}(${y.length}年)`; };
 
 function summarize(p, kind) {        // 全期間の通算（合計 or 加重平均）
@@ -126,10 +127,10 @@ function card(p, v, ls, rank) {
   const c = el("article", "card");
   const top = el("div", "top"); top.setAttribute("role", "button"); top.tabIndex = 0; top.setAttribute("aria-expanded", "false");
   const l = el("div", "who"), nmEl = el("div", "nm");
-  nmEl.appendChild(el("span", "rk", rank)); nmEl.appendChild(document.createTextNode(p.name)); l.appendChild(nmEl);
+  nmEl.appendChild(el("span", "rk", rank)); nmEl.appendChild(document.createTextNode(niceName(p.name))); l.appendChild(nmEl);
   const y = st.year === "all" ? latest(p).y : Number(st.year), age = st.lg === "npb" ? ageOf(p, y) : null;
   l.appendChild(el("div", "sub", [ls.t, age != null ? age + "歳" : null, (st.kind === "batter" && st.lg === "npb" && ls.pos) ? ls.pos : null].filter(Boolean).join(" ・ ") + (st.year === "all" && y < 2026 ? `（${y}年）` : "")));
-  top.appendChild(l); c.appendChild(top); { const ov = overview(p); if (ov) { const o = el("div", "ov"); o.appendChild(el("span", "aib", "AI")); o.appendChild(document.createTextNode(ov)); c.appendChild(o); } }
+  top.appendChild(l); c.appendChild(top); c.appendChild(el("span", "arrow", "▾")); { const ov = overview(p); if (ov) { const o = el("div", "ov"); o.appendChild(el("span", "aib", "AI")); o.appendChild(document.createTextNode(ov)); c.appendChild(o); } }
   // 3行の小さな表: 表示中の年(または通算) / 初活躍年 / キャリアハイ  — 同じ項目で並べる
   const all = colsNow(), keys = MINI[st.kind].slice(); if (st.key && !keys.includes(st.key)) keys.push(st.key);
   const cols = keys.map(k => all.find(x => x[0] === k)).filter(Boolean);
@@ -144,9 +145,11 @@ function card(p, v, ls, rank) {
   // スマホ用: 同じ内容を、3行の小さな表にして高さを詰める（PCではCSSで非表示）
   const mt = el("table", "mt"), mh = el("tr"); mh.appendChild(el("th")); cols.forEach(([k, labl]) => mh.appendChild(el("th", k === st.key ? "on" : "", labl)));
   const mth = el("thead"); mth.appendChild(mh); mt.appendChild(mth); const mb = el("tbody");
-  [[st.year === "all" ? "通算" : `${st.year}年`, "", v], ["キャリアハイ", "最高", careerHigh(p)]].forEach(([full, short, sea], i) => {
+  const chs = careerHigh(p), sameCH = st.year !== "all" && !!chs && chs.y === Number(st.year);     // 今年がキャリアハイなら、同じ数字の2行目は出さず「最高」の印だけ付ける
+  [[st.year === "all" ? "通算(参考)" : `${st.year}年`, "", v], ["キャリアハイ", "最高", chs]].forEach(([full, short, sea], i) => {
     const r = el("tr"), lc = el("td", "lb" + (i ? " g" : ""));
-    if (i) { lc.appendChild(el("span", "lf", full + (sea ? " " + sea.y + "年" : ""))); lc.appendChild(el("span", "ls", short + (sea ? " " + sea.y : ""))); } else lc.textContent = full;
+    if (i && sameCH) return;
+    if (i) { lc.appendChild(el("span", "lf", full + (sea ? " " + sea.y + "年" : ""))); lc.appendChild(el("span", "ls", short + (sea ? " " + sea.y : ""))); } else { lc.appendChild(document.createTextNode(full)); if (sameCH) lc.appendChild(el("span", "bdg", "最高")); }
     r.appendChild(lc);
     cols.forEach(([k, , d]) => r.appendChild(el("td", k === st.key ? "on" : "", sea ? fmt(sea[k], d) : "—"))); mb.appendChild(r);
   });
@@ -162,8 +165,9 @@ function card(p, v, ls, rank) {
 }
 
 function render() {
+  updFtog();
   const list = filtered();
-  $("#count").textContent = `${list.length}人` + (st.year === "all" ? "（通算は参考値）" : "");
+  $("#count").textContent = `${list.length}人`;
   const wrap = $("#wrap"); wrap.textContent = "";
   if (!list.length) { wrap.appendChild(el("div", "empty", "該当する選手がいません")); return; }
   const box = el("div", "list");
@@ -172,6 +176,11 @@ function render() {
   if (list.length > st.show) { const m = el("button", "more", `もっと見る（残り${list.length - st.show}人）`); m.type = "button"; m.addEventListener("click", () => { st.show += 50; render(); }); wrap.appendChild(m); }
 }
 
+function updFtog() {
+  const n = (st.year !== "2026" ? 1 : 0) + (st.team ? 1 : 0) + (st.fa ? 1 : 0) + (st.ch ? 1 : 0);
+  $("#ftog").textContent = n ? `絞り込み(${n})` : "絞り込み";
+}
+$("#ftog").addEventListener("click", () => { const o = $("#bar").classList.toggle("fopen"); $("#ftog").setAttribute("aria-expanded", String(o)); });
 function fillSort() {
   const sel = $("#sort"); sel.textContent = "";
   colsNow().forEach(([k, l]) => { const o = el("option", null, "並べ替え: " + l); o.value = k; sel.appendChild(o); });
@@ -191,7 +200,7 @@ function fillTeamRole() {
   st.team = opts($("#team"), [["", "チーム: 全チーム"], ...[...new Set(ss.map(s => s.t).filter(Boolean))].sort().map(t => [t, t])], st.team);
   const ys = [...new Set(players.flatMap(p => p.seasons.map(s => s.y)))].sort((a, b) => b - a);
   st.fa = opts($("#fa"), [["", "初活躍年: 指定なし"], ...ys.map(y => [String(y), `${y}年に初活躍`])], st.fa);
-  st.ch = opts($("#ch"), [["", "キャリアハイ年: 指定なし"], ...ys.map(y => [String(y), `${y}年がキャリアハイ`])], st.ch);
+  st.ch = opts($("#ch"), [["", "キャリアハイ: 指定なし"], ...ys.map(y => [String(y), `${y}年がキャリアハイ`])], st.ch);
 }
 function fillMin() {
   const m = $("#minw"), pit = st.kind === "pitcher"; m.textContent = "";
