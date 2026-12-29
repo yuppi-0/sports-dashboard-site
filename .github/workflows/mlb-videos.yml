@@ -1,4 +1,5 @@
-name: MLB版 名シーン動画の候補を集める（YouTube検索・メタデータのみ）
+name: 【使用停止】MLB版 名シーン動画の候補を集める（YouTube検索・メタデータのみ）
+# ※ YouTubeの検索ページのスクレイピングは、YouTubeの利用規約で禁止されている自動アクセスに当たるため使用停止。動画の収集は baseball/scripts/collect_videos_api.py(YouTube Data API)を使う。
 
 # YouTubeの検索結果から、タイトル・チャンネル・動画IDなどのメタデータだけを取る。動画そのものは保存しない。
 # 結果は非公開のデータ側リポジトリ（sports-dashboard-data / draft/videos/）に保存する。
