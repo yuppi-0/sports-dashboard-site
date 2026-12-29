@@ -35,7 +35,7 @@ def list_channel(cid):
         if not tok: break
     return out
 
-ap = argparse.ArgumentParser(); ap.add_argument("--cache", default="yt_cache.json"); ap.add_argument("--per-player", type=int, default=6); ap.add_argument("--dry", action="store_true"); ap.add_argument("--sample", type=int, default=0)
+ap = argparse.ArgumentParser(); ap.add_argument("--cache", default="yt_cache.json"); ap.add_argument("--per-player", type=int, default=8); ap.add_argument("--dry", action="store_true"); ap.add_argument("--sample", type=int, default=0)
 a = ap.parse_args()
 cache = json.load(open(a.cache)) if os.path.exists(a.cache) else {}
 meta = {k: tuple(v) for k, v in cache.pop("_meta", {}).items()}
@@ -103,8 +103,8 @@ for f in files:
     before = sum(1 for p in data[f]["players"] if p.get("videos")); after = 0
     for p in data[f]["players"]:
         d = cands.get((f, p["id"]), {})
-        vs = sorted(((meta[v][1], v, t, c, meta[v][0]) for v, (t, c, _) in d.items() if v in meta and meta[v][0] >= 20), reverse=True)[:a.per_player]
-        if vs: p["videos"] = [{"v": v, "t": t[:80], "c": c, "d": dur} for _, v, t, c, dur in vs]; after += 1
+        vs = sorted(((meta[v][1], v, t, c, meta[v][0], dt) for v, (t, c, dt) in d.items() if v in meta and meta[v][0] >= 20), reverse=True)[:a.per_player]
+        if vs: p["videos"] = [{"v": v, "t": t[:80], "c": c, "d": dur, "p": dt, "n": n} for n, v, t, c, dur, dt in vs]; after += 1
         else: p.pop("videos", None)
     stat[f] = (before, after, len(data[f]["players"]))
     if not a.dry: open(HUB + f + ".json", "w", encoding="utf-8").write(json.dumps(data[f], ensure_ascii=False, separators=(",", ":")))
