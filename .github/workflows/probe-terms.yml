@@ -1,0 +1,21 @@
+name: 利用規約の調査
+
+# 各サイトの利用規約ページを取得し、転載・二次利用・商用に関する文だけを抜き出す読み取り専用ワークフロー。データは書き換えない。
+on:
+  push:
+    branches: [claude/rights-probe]
+    paths: ['.github/workflows/probe-terms.yml', 'baseball/scripts/probe_terms.py']
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python baseball/scripts/probe_terms.py
