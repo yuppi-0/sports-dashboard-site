@@ -177,7 +177,7 @@ function featList(p, sea) {      // カードを開いたときの特徴: [[ラ�
   }
   if (p.vm) out.push(["球速", `最速${p.vm}km/h`, "Wikipedia"]);
   if (p.tg && p.tg.length) out.push([pit ? "投球の特徴" : "プレーの特徴", p.tg.join("、"), "Wikipedia"]);
-  if (p.ai && p.ai.f && p.ai.f.length && sea && sea.y === 2026) { p.ai.f.forEach(([l, t]) => out.push([l, t, "AI"])); return out; }
+  if (p.ai && p.ai.f && p.ai.f.length && sea && sea.y === 2026) { p.ai.f.forEach(([l, t, src]) => out.push([l, t, src || "AI"])); return out; }
   if (enough(sea)) {
     const A = analysis(sea), W = usableWeak(p, A), by = {};
     A.strong.slice(0, 3).forEach(x => { const l = FLBL[st.kind][x.k] || "特徴"; (by[l] = by[l] || []).push(x.hi); });
@@ -194,7 +194,7 @@ function featBox(p, sea) {
   L.forEach(([l, t, src]) => { const li = el("li"); li.appendChild(el("b", "fl", l + "　")); li.appendChild(document.createTextNode(t)); if (src) li.appendChild(el("span", "fsrc", src)); u.appendChild(li); });
   box.appendChild(el("h3", "b", "特徴" + (aiOn ? "(AI解説をもとにした文章)" : "")));
   box.appendChild(u);
-  box.appendChild(el("div", "note", aiOn || L.some(x => x[2] === "成績から") ? "※ 数値や順位は載せず、特徴を文章でまとめています。「成績から」は、同じ年・同じ役割で一定以上出場した選手との比較による自動生成です。" : ""));
+  box.appendChild(el("div", "note", aiOn || L.some(x => /から$/.test(x[2])) ? "※ 数値や順位は載せず、特徴を文章でまとめています。「成績から」「打席データから」「投球データから」は、同じ年に一定以上出場した選手との比較による自動生成です。" : ""));
   return box;
 }
 function ageOf(p, y) { if (!p.bd) return null; const [by, bm, bd] = p.bd.split("-").map(Number); return y - by - ((bm > 4 || (bm === 4 && bd > 1)) ? 1 : 0); }
@@ -403,7 +403,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261230h`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261230i`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
