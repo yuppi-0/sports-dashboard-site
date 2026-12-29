@@ -76,12 +76,14 @@ function mergeTwins(list) {      // 元データで同じ選手が2件に分か�
   const drop = new Set();
   Object.values(groups).forEach(g => {
     if (g.length !== 2) return;
-    const src = g.find(p => latest(p).g == null), dst = g.find(p => latest(p).g != null);
+    let src = g.find(p => latest(p).g == null), dst = g.find(p => latest(p).g != null);
+    if ((!src || !dst) && (latest(g[0])[W0] || 0) >= 30) { dst = g[0].seasons.length >= g[1].seasons.length ? g[0] : g[1]; src = dst === g[0] ? g[1] : g[0]; }      // 30回/30打席以上で成績が完全に同じなら、表記ゆれの同一選手
     if (!src || !dst) return;
     const a = latest(src), b = latest(dst);
     Object.keys(a).forEach(k => { if (b[k] == null) b[k] = a[k]; });
-    ["ai", "videos", "bd"].forEach(k => { if (src[k] && !dst[k]) dst[k] = src[k]; });
-    drop.add(src);
+    ["ai", "bd", "tg", "vm", "wp"].forEach(k => { if (src[k] && !dst[k]) dst[k] = src[k]; });
+    if (/^[A-Za-z]/.test(dst.name) && !/^[A-Za-z]/.test(src.name)) dst.name = src.name;
+    dst.alt = src.id; drop.add(src);
   });
   return drop.size ? list.filter(p => !drop.has(p)) : list;
 }
@@ -175,7 +177,7 @@ function featList(p, sea) {      // カードを開いたときの特徴: [[ラ�
   }
   if (p.vm) out.push(["球速", `最速${p.vm}km/h`, "Wikipedia"]);
   if (p.tg && p.tg.length) out.push([pit ? "投球の特徴" : "プレーの特徴", p.tg.join("、"), "Wikipedia"]);
-  if (p.ai && p.ai.f && sea && sea.y === 2026) { p.ai.f.forEach(([l, t]) => out.push([l, t, "AI"])); return out; }
+  if (p.ai && p.ai.f && p.ai.f.length && sea && sea.y === 2026) { p.ai.f.forEach(([l, t]) => out.push([l, t, "AI"])); return out; }
   if (enough(sea)) {
     const A = analysis(sea), W = usableWeak(p, A), by = {};
     A.strong.slice(0, 3).forEach(x => { const l = FLBL[st.kind][x.k] || "特徴"; (by[l] = by[l] || []).push(x.hi); });
@@ -243,7 +245,7 @@ function videosBox(p) {
   const box = el("div", "vbox"), h = el("h3", "v", "公式動画"), wait = el("div", "none", "読み込み中…");
   box.appendChild(h); box.appendChild(wait);
   loadVideos().then(d => {
-    const vs = d[p.id] || []; wait.remove(); h.textContent = `公式動画 (${vs.length})`;
+    const vs = d[p.id] || d[p.alt] || []; wait.remove(); h.textContent = `公式動画 (${vs.length})`;
     if (!vs.length) { box.appendChild(el("div", "none", "公式チャンネルの動画は、見つかっていません。")); return; }
     const bar = el("div", "vbar"), sel = el("select"); sel.setAttribute("aria-label", "動画の並び順");
     [["old", "公開日が古い順"], ["new", "公開日が新しい順"], ["views", "再生数が多い順"]].forEach(([v, l]) => { const o = el("option", null, l); o.value = v; sel.appendChild(o); }); sel.value = st.vs;
@@ -401,7 +403,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261230g`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261230h`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
