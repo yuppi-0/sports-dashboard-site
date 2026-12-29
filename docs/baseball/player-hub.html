@@ -110,6 +110,10 @@
   .scroll{ background:linear-gradient(90deg,var(--panel) 30%,rgba(15,27,46,0)) 0 0/28px 100% no-repeat local,linear-gradient(270deg,var(--panel) 30%,rgba(15,27,46,0)) 100% 0/28px 100% no-repeat local,linear-gradient(90deg,rgba(0,0,0,.5),rgba(0,0,0,0)) 0 0/12px 100% no-repeat scroll,linear-gradient(270deg,rgba(0,0,0,.5),rgba(0,0,0,0)) 100% 0/12px 100% no-repeat scroll; }
   @media(max-width:899px){ .det .st th,.det .st td{ padding:4px 6px; font-size:12px; } .det .st th:nth-child(n+3),.det .st td:nth-child(n+3){ padding-left:6px; } .det .st th:last-child,.det .st td:last-child{ padding-left:10px; } }
   .ovl{ color:var(--bright); } .aib.au{ color:var(--dim); background:rgba(148,163,184,.16); } .ov.dim{ color:var(--dim); font-size:12.5px; }
+  .bar{ transition:transform .2s; } .bar.hide{ transform:translateY(-100%); }
+  #top{ position:fixed; right:14px; bottom:18px; z-index:9; width:44px; height:44px; border-radius:50%; border:1px solid rgba(148,163,184,.3); background:rgba(15,27,46,.92); color:var(--bt); font-size:16px; cursor:pointer; opacity:0; pointer-events:none; transition:opacity .2s; } #top.on{ opacity:1; pointer-events:auto; }
+  .empty .more{ margin-top:14px; }
+  @media(min-width:900px){ .bar.hide{ transform:none; } }
 </style>
 </head>
 <body>
@@ -139,6 +143,7 @@
   <div>※ 動画は、各球団・リーグ・MLBの<b>公式YouTubeチャンネル</b>の動画へのリンク・埋め込みです。動画の保存・転載・ページ内への埋め込みはしていません。映像の権利は各権利者に帰属します。サムネイル画像はYouTubeの画像サーバーから表示します。クリックすると、YouTubeが別タブで開きます。</div>
   <div>※ 誤りの指摘・掲載内容の削除依頼は <a href="https://github.com/yuppi-0/sports-dashboard-site/issues" target="_blank" rel="noopener noreferrer">こちら</a> からご連絡ください。</div>
 </footer>
-<script src="player-hub.js?v=20261229x"></script>
+<button id="top" type="button" aria-label="先頭へ戻る">▲</button>
+<script src="player-hub.js?v=20261229y"></script>
 </body>
 </html>

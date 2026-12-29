@@ -67,24 +67,40 @@ const TRAITS = {
   pitcher: [["kbb", 0, "奪三振と制球のバランスが良い", "", "奪三振型"], ["k", 0, "三振を奪う力が高い", "三振はあまり奪えていない", "奪三振型"], ["bb", 1, "四球が少なく安定している", "四球が多めで制球に課題がある", "制球型"], ["era", 1, "失点をよく抑えている", "失点が多く苦しんでいる", "安定型"], ["gb", 0, "ゴロを打たせて長打を防ぐ", "", "ゴロ型"], ["sw", 0, "空振りを取る力がある", "", "空振り型"], ["ip", 0, "長いイニングを投げ切る", "", "イニングイーター"]],
   batter: [["ops", 0, "打撃の総合力が高い", "打撃は苦戦している", "好打者"], ["hr", 0, "長打力があり本塁打が多い", "", "長距離砲"], ["avg", 0, "ヒットをよく打つ", "打率が伸び悩んでいる", "巧打者"], ["bb", 0, "四球を選べる選球眼がある", "", "出塁型"], ["k", 1, "三振が少なく粘り強い", "三振が多めで課題がある", "巧打者"], ["sb", 0, "足でも稼げる", "", "俊足"]],
 };
+const roleOf = (s) => s.r || (s.g ? (s.ip / s.g >= 3 ? "先発" : "中継ぎ") : "");     // 役割が空のときは、1登板あたりの投球回で判定
+function mergeTwins(list) {      // 元データで同じ選手が2件に分かれている場合（片方だけ登板数なし）を、読み込み時に1件にまとめる
+  const maxY = Math.max(...list.map(p => latest(p).y)), W0 = WEIGHT[st.kind], V = st.kind === "pitcher" ? "era" : "avg", groups = {};
+  list.forEach(p => { const s = latest(p); if (s.y === maxY && s[W0] != null && s[V] != null) (groups[`${s.t}|${s[W0]}|${s[V]}`] = groups[`${s.t}|${s[W0]}|${s[V]}`] || []).push(p); });
+  const drop = new Set();
+  Object.values(groups).forEach(g => {
+    if (g.length !== 2) return;
+    const src = g.find(p => latest(p).g == null), dst = g.find(p => latest(p).g != null);
+    if (!src || !dst) return;
+    const a = latest(src), b = latest(dst);
+    Object.keys(a).forEach(k => { if (b[k] == null) b[k] = a[k]; });
+    ["ai", "videos", "bd"].forEach(k => { if (src[k] && !dst[k]) dst[k] = src[k]; });
+    drop.add(src);
+  });
+  return drop.size ? list.filter(p => !drop.has(p)) : list;
+}
 const peerCache = {};
 function peerSet(sea) {      // 同じ年・同じ役割で、一定以上出場した選手の値の一覧
-  const role = st.kind === "pitcher" ? (sea.r || "") : "", key = `${st.lg}_${st.kind}_${sea.y}_${role}`;
+  const role = st.kind === "pitcher" ? roleOf(sea) : "", key = `${st.lg}_${st.kind}_${sea.y}_${role}`;
   if (peerCache[key]) return peerCache[key];
   const out = {};
-  players.forEach(p => { const s = p.seasons.find(x => x.y === sea.y); if (!s || !qualifies(s) || (st.kind === "pitcher" && (s.r || "") !== role)) return;
+  players.forEach(p => { const s = p.seasons.find(x => x.y === sea.y); if (!s || !qualifies(s) || (st.kind === "pitcher" && roleOf(s) !== role)) return;
     if (st.kind === "pitcher" ? (s.ip || 0) < (role === "先発" ? 60 : 20) : (s.pa || 0) < 200) return; TRAITS[st.kind].forEach(([k]) => { if (s[k] != null) (out[k] = out[k] || []).push(s[k]); }); });
   return (peerCache[key] = out);
 }
 const pit0 = () => st.kind === "pitcher";
 function overview(p, sea) {      // 戻り値: {label, body, ai}。出場が少ないときは null
   const ai = p.ai && p.ai.tag ? p.ai.tag : "";
-  const baseLabel = !sea ? "" : (pit0() ? (sea.r === "先発" ? "先発" : ((sea.s || 0) >= 10 ? "抑え" : "中継ぎ")) : (st.lg === "npb" && sea.pos ? posName(sea.pos) : "野手"));
+  const baseLabel = !sea ? "" : (pit0() ? (roleOf(sea) === "先発" ? "先発" : ((sea.s || 0) >= 10 ? "抑え" : "中継ぎ")) : (st.lg === "npb" && sea.pos ? posName(sea.pos) : "野手"));
   if (!sea || !qualifies(sea)) return ai ? { label: ai, body: "", ai: true } : { label: baseLabel, body: "出場が少なく、傾向はまだ判断できません。", ai: false, dim: true };
   const peers = peerSet(sea), pit = st.kind === "pitcher", strong = [], weak = [];
   TRAITS[st.kind].forEach(([k, low, hi, lo, ty]) => {
     const arr = peers[k], v = sea[k]; if (!arr || arr.length < 30 || v == null) return;
-    if (k === "ip" && sea.r !== "先発") return;
+    if (k === "ip" && roleOf(sea) !== "先発") return;
     const better = arr.filter(x => low ? x > v : x < v).length / arr.length;
     if (better >= 0.8) strong.push({ k, hi, ty, r: better }); else if (lo && better <= 0.2) weak.push({ lo, r: better });
   });
@@ -96,7 +112,7 @@ function overview(p, sea) {      // 戻り値: {label, body, ai}。出場が少�
   let label = ai;
   if (!label) {
     const ty = picked.length ? picked[0].ty : "";
-    if (pit) label = (sea.r === "先発" ? "先発" : ((sea.s || 0) >= 10 ? "抑え" : "中継ぎ")) + (ty ? "・" + ty : "");
+    if (pit) label = (roleOf(sea) === "先発" ? "先発" : ((sea.s || 0) >= 10 ? "抑え" : "中継ぎ")) + (ty ? "・" + ty : "");
     else label = [st.lg === "npb" && sea.pos ? posName(sea.pos) : "", ty].filter(Boolean).join("・") || "野手";
   }
   return { label, body: parts.length ? parts.join("。") + "。" : "", ai: !!ai };
@@ -202,12 +218,42 @@ function card(p, v, ls, rank) {
   return c;
 }
 
+// ---- 条件をURLの # に保存・復元（リロードや共有でも同じ表示になる） ----
+const DEFAULT = { lg: "npb", kind: "pitcher", year: "2026", team: "", fa: "", ch: "", q: "" };
+const defMin = () => st.kind === "pitcher" ? 10 : 30;
+function saveHash() {
+  const u = new URLSearchParams();
+  Object.keys(DEFAULT).forEach(k => { if (String(st[k]) !== DEFAULT[k]) u.set(k, st[k]); });
+  if (st.minw !== defMin()) u.set("minw", st.minw);
+  if (st.key !== WEIGHT[st.kind]) u.set("key", st.key);
+  if (st.dir !== (ASC_FIRST.has(st.key) ? 1 : -1)) u.set("dir", st.dir);
+  const s = u.toString();
+  try { history.replaceState(null, "", location.pathname + location.search + (s ? "#" + s : "")); } catch (e) {}
+}
+const hashInit = (() => {
+  const u = new URLSearchParams(location.hash.slice(1)), o = {};
+  if (["npb", "mlb"].includes(u.get("lg"))) st.lg = u.get("lg");
+  if (["pitcher", "batter"].includes(u.get("kind"))) st.kind = u.get("kind");
+  st.year = u.has("year") ? u.get("year").slice(0, 8) : "2026";
+  ["team", "fa", "ch"].forEach(k => { if (u.get(k) != null && u.get(k).length < 20) st[k] = u.get(k); });
+  if (u.get("q") != null) { st.q = u.get("q").slice(0, 40); $("#q").value = st.q; }
+  if (/^[a-z]{1,6}$/.test(u.get("key") || "")) st.key = u.get("key");
+  if (["1", "-1"].includes(u.get("dir"))) st.dir = Number(u.get("dir"));
+  if (/^\d{1,4}$/.test(u.get("minw") || "")) o.minw = Number(u.get("minw"));
+  return o;
+})();
+function resetFilters() {
+  st.q = ""; $("#q").value = ""; st.year = "2026"; st.team = st.fa = st.ch = ""; st.minw = defMin(); st.show = 50;
+  fillMin(); fillSelects(); render();
+}
+
 function render() {
   updFtog();
   const list = filtered();
   $("#count").textContent = `${list.length}人`;
   const wrap = $("#wrap"); wrap.textContent = "";
-  if (!list.length) { wrap.appendChild(el("div", "empty", "該当する選手がいません")); return; }
+  saveHash();
+  if (!list.length) { const e = el("div", "empty", "該当する選手がいません。"); const b = el("button", "more", "条件をリセット"); b.type = "button"; b.addEventListener("click", resetFilters); e.appendChild(el("br")); e.appendChild(b); wrap.appendChild(e); return; }
   const box = el("div", "list");
   list.slice(0, st.show).forEach(({ p, v }, i) => box.appendChild(card(p, v, st.year === "all" ? latest(p) : p.seasons.find(s => String(s.y) === st.year), i + 1)));
   wrap.appendChild(box);
@@ -243,7 +289,7 @@ function fillTeamRole() {
 function fillMin() {
   const m = $("#minw"), pit = st.kind === "pitcher"; m.textContent = "";
   [[0, pit ? "投球回: 指定なし" : "打席: 指定なし"], ...(pit ? [10, 30, 50, 100] : [30, 100, 200, 400]).map(v => [v, (pit ? "投球回 " : "打席 ") + v + " 以上"])].forEach(([v, l]) => { const o = el("option", null, l); o.value = v; m.appendChild(o); });
-  m.value = String(st.minw);
+  m.value = String(st.minw); if (m.value !== String(st.minw)) { st.minw = defMin(); m.value = String(st.minw); }
 }
 function pressed() { document.querySelectorAll("#lg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === st.lg)); document.querySelectorAll("#kind button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === st.kind)); }
 
@@ -251,11 +297,11 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261229x`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261229y`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
-  Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key]; have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
+  Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
-  st.minw = st.kind === "pitcher" ? 10 : 30; fillSort(); fillMin(); fillSelects(); st.show = 50; render();
+  st.minw = hashInit.minw != null ? hashInit.minw : defMin(); hashInit.minw = null; fillSort(); fillMin(); fillSelects(); st.show = 50; render();
 }
 $("#lg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { st.lg = b.dataset.v; st.team = ""; st.fa = ""; st.ch = ""; load(); } });
 $("#kind").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { st.kind = b.dataset.v; st.team = ""; st.fa = ""; st.ch = ""; load(); } });
@@ -267,5 +313,15 @@ $("#minw").addEventListener("change", (e) => { st.minw = Number(e.target.value);
 $("#q").addEventListener("input", (e) => { st.q = e.target.value.trim(); st.show = 50; render(); });
 $("#sort").addEventListener("change", (e) => { st.key = e.target.value; st.dir = ASC_FIRST.has(st.key) ? 1 : -1; fillSort(); st.show = 50; render(); });
 $("#dir").addEventListener("click", () => { st.dir = -st.dir; fillSort(); st.show = 50; render(); });
-st.year = "2026"; load();
+load();
+{ // スマホ: 下へスクロールで上部バーを隠し、上へ戻すと出す。一定以上進んだら「先頭へ」ボタンを出す
+  const bar = $("#bar"), top = $("#top"), mq = window.matchMedia("(max-width:899px)"); let last = 0;
+  addEventListener("scroll", () => {
+    const y = Math.max(0, scrollY), dy = y - last; last = y;
+    top.classList.toggle("on", y > 900);
+    if (!mq.matches || bar.classList.contains("fopen") || document.activeElement === $("#q")) { bar.classList.remove("hide"); return; }
+    if (y < 120 || dy < -6) bar.classList.remove("hide"); else if (dy > 6) bar.classList.add("hide");
+  }, { passive: true });
+  top.addEventListener("click", () => scrollTo({ top: 0, behavior: "smooth" }));
+}
 
