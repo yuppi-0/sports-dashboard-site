@@ -347,6 +347,7 @@ function videosBox(p) {
 
 function detail(p, sea) {
   const d = el("div", "det"), cols = colsNow(), lab = labelsOf(p);
+  if (p.aw) d.appendChild(awardBox(p));
   d.appendChild(featArea(p, sea));
   if (DATA_ON && st.kind === "pitcher") d.appendChild(dataArea(p));
   d.appendChild(el("h3", "b", "年度別成績"));
@@ -385,6 +386,26 @@ function bullets(text) {      // 概要は、1文ずつの箇条書き。大半�
   return u;
 }
 
+// ---- 受賞・タイトル(2021年以降)。p.aw = [[年, 賞の名前], ...] ----
+const AWARD_ORDER = ["MVP", "沢村賞", "サイ・ヤング賞", "新人王"];
+const AWARD_DESC = { "MVP": "リーグで最も活躍した選手", "沢村賞": "その年の最も優れた先発投手", "サイ・ヤング賞": "リーグで最も優れた投手", "新人王": "その年に最も活躍した新人",
+  "首位打者": "打率がリーグ1位", "本塁打王": "本塁打の数がリーグ1位", "打点王": "打点の数がリーグ1位", "盗塁王": "盗塁の数がリーグ1位",
+  "最多勝": "勝利の数がリーグ1位", "最多セーブ": "セーブの数がリーグ1位", "最優秀防御率": "防御率がリーグ1位", "最多奪三振": "奪った三振の数がリーグ1位" };
+const awardsOf = (p) => (p.aw || []).slice().sort((a, b) => b[0] - a[0] || (AWARD_ORDER.indexOf(a[1]) + 1 || 9) - (AWARD_ORDER.indexOf(b[1]) + 1 || 9));
+function awardChips(p, limit) {
+  const L = awardsOf(p); if (!L.length) return null;
+  const box = el("div", "aws"); L.slice(0, limit).forEach(([y, t]) => { const c = el("span", "aw" + (AWARD_ORDER.includes(t) ? " big" : ""), `${y} ${t}`); c.title = AWARD_DESC[t] || ""; box.appendChild(c); });
+  if (L.length > limit) box.appendChild(el("span", "aw more-aw", `ほか${L.length - limit}`));
+  return box;
+}
+function awardBox(p) {      // 開いた中: 年ごとの受賞と、賞の意味
+  const box = el("div", "awbox"), by = {}; awardsOf(p).forEach(([y, t]) => (by[y] = by[y] || []).push(t));
+  box.appendChild(el("h3", "b", "受賞歴・タイトル"));
+  const u = el("ul"); Object.keys(by).sort((a, b) => b - a).forEach(y => { const li = el("li"); li.appendChild(el("b", null, `${y}年　`)); li.appendChild(document.createTextNode(by[y].join("、"))); u.appendChild(li); }); box.appendChild(u);
+  const d = el("div", "note"); d.textContent = [...new Set(awardsOf(p).map(a => a[1]))].filter(t => AWARD_DESC[t]).map(t => `${t}＝${AWARD_DESC[t]}`).join(" ／ "); box.appendChild(d);
+  return box;
+}
+
 function card(p, v, ls, rank, pinned) {      // pinned: PCの右側に出す、常に開いたカード
   const c = el("article", "card");
   const top = el("div", "top"); top.setAttribute("role", "button"); top.tabIndex = 0; top.setAttribute("aria-expanded", "false");
@@ -396,6 +417,7 @@ function card(p, v, ls, rank, pinned) {      // pinned: PCの右側に出す、�
   l.appendChild(sub);
   top.appendChild(l); c.appendChild(top); c.appendChild(el("span", "arrow", "▾")); { const hl = headline(p, ls), useAi = p.ai && p.ai.ov && ls && ls.y === 2026, ovt = useAi ? p.ai.ov : autoOv(p, ls);
     if (hl.text || ovt) { const o = el("div", "ov" + (hl.dim ? " dim" : "")); const h1 = el("div", "ovh"); if (hl.text) h1.appendChild(el("b", "ovl", hl.text)); o.appendChild(h1); if (ovt) o.appendChild(bullets(ovt)); c.appendChild(o); } }
+  const aws = awardChips(p, pinned ? 6 : 3); if (aws) c.insertBefore(aws, c.querySelector(".ov"));
   // 3行の小さな表: 表示中の年(または通算) / 初活躍年 / キャリアハイ  — 同じ項目で並べる
   const all = colsNow(), keys = MINI[st.kind].slice(); if (st.key && !keys.includes(st.key)) keys.push(st.key);
   const cols = keys.map(k => all.find(x => x[0] === k)).filter(Boolean);
@@ -538,7 +560,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261230q`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261230r`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
