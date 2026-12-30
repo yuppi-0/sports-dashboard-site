@@ -3,6 +3,7 @@
 import json, re
 
 H = "docs/baseball/data/hub/"
+W = "baseball/wiki/"      # Wikipedia抜粋の作業ファイル(公開しない)
 OFFTOPIC = re.compile(r"動画|チャンネル|ユーチューブ|youtube|twitter|instagram|インスタ|ツイッター|ブログ|番組|テレビ|ラジオ|出演|(?-i:CM)|書籍|著書|自伝|写真集|DVD|ゲーム|グッズ|ファンクラブ|イベント|サイン会", re.I)
 
 ATH = re.compile(r"球|投手|投げ|投球|打者|打撃|打席|打率|打線|打順|打球|守備|守り|走塁|走力|盗塁|塁|速|変化|制球|コントロール|フォーム|スイング|ミート|長打|本塁打|ホームラン|安打|三振|四球|登板|先発|救援|リリーフ|クローザー|セットアップ|ブルペン|出塁|強肩|俊足|ポジション|内野|外野|捕手|遊撃|ゴロ|フライ|ボール|km|mph|イニング|試合|防御|勝利|セーブ|ホールド|起用|スカウト|評価|武器|持ち味|得意|苦手|課題|特徴|レギュラー|主力|エース|二軍|一軍|昇格|スタメン|代打|代走|ユーティリティ|キャッチャー|ショート|セカンド|ファースト|サード|レフト|ライト|センター|パワー|アベレージ|選球|ストライク|ワインドアップ|セットポジション|クイック|牽制|リード|配球|肘|肩|球団|チーム|リーグ|シーズン|成績|記録|タイトル|最多|通算")
@@ -51,11 +52,11 @@ def clean(x):
     return "\n".join(res)
 
 for f in ("wiki_traits", "wiki_traits_mlb"):
-    d = json.load(open(f"{H}{f}.json", encoding="utf-8")); out, dropped, changed = {}, 0, 0
+    d = json.load(open(f"{W}{f}.json", encoding="utf-8")); out, dropped, changed = {}, 0, 0
     for k, v in d.items():
         x = clean(v["x"])
         if len(re.sub(r"【[^】]*】", "", x).replace("\n", "")) < 40: dropped += 1; continue
         if x != v["x"]: changed += 1
         v["x"] = x; out[k] = v
-    json.dump(out, open(f"{H}{f}.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    json.dump(out, open(f"{W}{f}.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(f, "文を整えた", changed, "/ 短くなりすぎて外した", dropped, "/ 残り", len(out))

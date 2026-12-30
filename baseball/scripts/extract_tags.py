@@ -3,6 +3,7 @@
 import json, re
 
 H = "docs/baseball/data/hub/"
+W = "baseball/wiki/"      # Wikipedia抜粋の作業ファイル(公開しない)
 NEG = r"(?!ではな|とは言え|でもな|ではあるが|とは言い|ほどではな|とまでは)"
 def has(pat, t): return re.search(pat + NEG, t)
 
@@ -43,7 +44,7 @@ def vmax(t):
 
 tot = {}
 for lg, tf in (("npb", "wiki_traits"), ("mlb", "wiki_traits_mlb")):
-    tr = json.load(open(f"{H}{tf}.json", encoding="utf-8"))
+    tr = json.load(open(f"{W}{tf}.json", encoding="utf-8"))
     for kind in ("pitcher", "batter"):
         f = f"{H}{lg}_{kind}.json"; d = json.load(open(f, encoding="utf-8")); n = 0
         for p in d["players"]:

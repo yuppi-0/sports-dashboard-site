@@ -11,3 +11,4 @@ __pycache__/
 *.tmp
 .parallel_*.log
 .pytest_cache/
+baseball/wiki/
