@@ -2,7 +2,7 @@
 出力: docs/rizin/data/events.json（大会→試合）、docs/rizin/data/videos.json（試合→動画。見つからなかった試合も記録）
 使い方: python rizin_update.py [--out DIR] [--no-videos] [--max-search N]
 """
-import argparse, json, os, re, sys, time, unicodedata
+import argparse, json, os, re, sys, time, unicodedata, unicodedata
 import requests
 
 API = "https://ja.wikipedia.org/w/api.php"
@@ -28,6 +28,7 @@ def wt(title):
 
 
 def clean(s):
+    s = re.sub(r"\{\{仮リンク\|([^|}]*)[^}]*\}\}", r"\1", s)
     s = re.sub(r"<ref[^>]*?/>|<ref.*?</ref>", "", s, flags=re.S)
     s = re.sub(r"\{\{Efn2?\|.*?\}\}", "", s)
     s = re.sub(r"\[\[(?:[^\]|]*\|)?([^\]]*)\]\]", r"\1", s)
@@ -226,7 +227,7 @@ def parse_career(w):
     if m:
         kv = {k.strip().lower(): v.strip() for k, v in re.findall(r"\|\s*([A-Za-z ]+?)\s*=\s*([^\n|]*)", m.group(1))}
         g = lambda k: int(re.match(r"\d+", kv.get(k, "") or "x").group(0)) if re.match(r"\d+", kv.get(k, "") or "x") else 0
-        rec = {"W": g("wins"), "L": g("losses"), "D": g("draws"), "N": g("no contests"),
+        rec = {"rb": 1, "W": g("wins"), "L": g("losses"), "D": g("draws"), "N": g("no contests"),
                "w": [g("kowins"), g("subwins"), g("decwins"), g("otherwins") + g("dqwins")],
                "l": [g("koloss"), g("subloss"), g("decloss"), g("otherloss") + g("dqloss")]}
     rows = []
@@ -303,6 +304,47 @@ def fetch_pages(titles):
     return out
 
 
+def nk(s):
+    return re.sub(r"[\s・･.\-'’“”\"＂]", "", unicodedata.normalize("NFKC", s or "")).lower()
+
+
+def supplement_events(evs, car):
+    """大会ページに載っていない試合を、選手ページの戦績表から補う（MMAと思われる試合のみ）"""
+    ev_by_date = {}
+    for e in evs:
+        ev_by_date.setdefault(e["date"], []).append(e)
+    have = set()
+    for e in evs:
+        for f in e["fights"]:
+            have.add((e["date"], nk(f["a"]["n"]), nk(f["b"]["n"]))); have.add((e["date"], nk(f["b"]["n"]), nk(f["a"]["n"])))
+    inv = {"W": "L", "L": "W", "D": "D", "N": "N"}
+    added = []
+    for n, c in car.items():
+        rc = c["rec"]
+        if not rc.get("rb") or len(c["fights"]) > rc["W"] + rc["L"] + rc["D"] + rc["N"] + 1:
+            continue                          # 戦績表がMMA以外の試合も含んでいる選手は、MMAかどうか判別できないので補わない
+        for r in c["fights"]:
+            es = ev_by_date.get(r["d"])
+            if not es or not re.match(r"(超)?RIZIN|THE MATCH", r["e"]):
+                continue
+            o = r["o"]
+            if (r["d"], nk(n), nk(o)) in have or re.search(r"[&＆{}（(]|^\s*$", o):
+                continue
+            if re.match(r"[123]分\d+R", r["m"]) or "判定なし" in r["m"] or r["m"] in ("勝利", ""):
+                continue                      # キックボクシング等・アマチュアと思われる試合は補わない
+            m = re.match(r"(?:(\d+)分)?(\d+)R(?:終了)?\s*(\d+:\d+)?\s*(.*)", r["m"])
+            f = {"no": "", "card": "補完した試合", "rule": "", "kg": None, "mma": True,
+                 "a": {"n": n, "f": "", "r": r["r"], "w": ""}, "b": {"n": o, "f": "", "r": inv[r["r"]], "w": ""},
+                 "rd": int(m.group(2)) if m else None, "tm": (m.group(3) if m else "") or "", "m": (m.group(4) if m else r["m"]).strip(), "sup": 1}
+            f["mc"] = method_class(f["m"])
+            es[0]["fights"].append(f)
+            have.add((r["d"], nk(n), nk(o))); have.add((r["d"], nk(o), nk(n)))
+            added.append((r["d"], es[0]["title"], n, o))
+    print("選手ページから補った試合:", len(added))
+    for x in added[:60]:
+        print("  補完", x)
+
+
 def canon_title_name(t):
     return re.sub(r"\s*[（(][^）)]*[）)]\s*$", "", t).strip()
 
@@ -338,6 +380,11 @@ def build_careers(evs):
                 if f[s]["n"] in alias:
                     f[s]["o"] = f[s]["n"]          # 元の表記（動画のタイトル照合に使う）
                     f[s]["n"] = alias[f[s]["n"]]
+    nkmap = {}
+    for e in evs:
+        for f in e["fights"]:
+            for sd in "ab":
+                nkmap.setdefault(nk(f[sd]["n"]), f[sd]["n"])
     car, nopage, norec = {}, 0, 0
     for n, t in names.items():
         c = alias.get(n, n)
@@ -350,7 +397,8 @@ def build_careers(evs):
         if not rec:
             norec += 1; continue
         for r in rows:
-            r["o"] = cname.get(ctitle(r.pop("ow", "")), alias.get(r["o"], r["o"]))
+            o2 = cname.get(ctitle(r.pop("ow", "")), alias.get(r["o"], r["o"]))
+            r["o"] = nkmap.get(nk(o2), o2)
         car[c] = {"w": ctitle(t), "rec": rec, "fights": rows}
     print("通算戦績あり", len(car), "/ ページなし", nopage, "/ 戦績表なし", norec)
     return car
@@ -366,6 +414,7 @@ if __name__ == "__main__":
     if not evs:
         sys.exit("大会が0件。Wikipediaの取得に失敗した可能性があるので、更新しません")
     car = build_careers(evs)
+    supplement_events(evs, car)
     ep = os.path.join(a.out, "events.json")
     if os.path.exists(ep):            # 今回取れなかった大会は、前回のデータを引き継ぐ（取得の一時的な失敗で消さない）
         have = {e["title"] for e in evs}
