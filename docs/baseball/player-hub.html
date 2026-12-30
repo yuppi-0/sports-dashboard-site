@@ -265,6 +265,10 @@
   html.app #detail .card .det{ border-top:0; margin-top:0; padding-top:4px; }
   /* 紹介の武器・弱点・球種 */
   .pw dd ul{ margin:0; padding-left:16px; } .pw dd li{ margin:0; }
+  /* 選手紹介の箇条書きは、ほかの欄と同じ大きさ */
+  .det .introsec ul.ovs{ font-size:14.5px; line-height:1.7; }
+  /* 球種別成績は閉じない */
+  .det .pcs .section-title{ cursor:default; } .det .pcs .chev{ display:none; }
 </style>
 </head>
 <body>
@@ -298,7 +302,7 @@
   <div>※ 誤りの指摘・掲載内容の削除依頼は <a href="https://github.com/yuppi-0/sports-dashboard-site/issues" target="_blank" rel="noopener noreferrer">こちら</a> からご連絡ください。</div>
 </footer>
 <button id="top" type="button" aria-label="先頭へ戻る">▲</button>
-<script src="pitch-section.js?v=20261231c"></script>
-<script src="player-hub.js?v=20261231c"></script>
+<script src="pitch-section.js?v=20261231d"></script>
+<script src="player-hub.js?v=20261231d"></script>
 </body>
 </html>
