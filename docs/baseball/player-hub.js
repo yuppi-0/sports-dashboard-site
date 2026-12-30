@@ -6,7 +6,7 @@ const fmtDur = (x) => x ? `${Math.floor(x / 60)}:${String(x % 60).padStart(2, "0
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; }
 // 列: [キー, 見出し, 小数桁, 合計できるか(sum)]
 const COLS = {
-  pitcher: [["g", "登板", 0, 1], ["ip", "投球回", 1, 1], ["era", "防御率", 2], ["w", "勝", 0, 1], ["l", "敗", 0, 1], ["s", "S", 0, 1], ["hld", "ホールド", 0, 1], ["cg", "完投", 0, 1], ["sho", "完封", 0, 1], ["so", "奪三振", 0, 1], ["bbn", "与四球", 0, 1], ["k", "K%", 1], ["bb", "BB%", 1], ["kbb", "K-BB%", 1], ["war", "WAR", 1, 1]],
+  pitcher: [["g", "登板", 0, 1], ["w", "勝", 0, 1], ["l", "敗", 0, 1], ["s", "S", 0, 1], ["hld", "ホールド", 0, 1], ["cg", "完投", 0, 1], ["sho", "完封", 0, 1], ["ip", "投球回", 1, 1], ["era", "防御率", 2], ["so", "奪三振", 0, 1], ["bbn", "与四球", 0, 1], ["k", "K%", 1], ["bb", "BB%", 1], ["kbb", "K-BB%", 1], ["war", "WAR", 1, 1]],
   batter: [["g", "試合", 0, 1], ["pa", "打席", 0, 1], ["h", "安打", 0, 1], ["d2", "二塁打", 0, 1], ["d3", "三塁打", 0, 1], ["avg", "打率", 3], ["obp", "出塁率", 3], ["slg", "長打率", 3], ["ops", "OPS", 3], ["hr", "本塁打", 0, 1], ["rbi", "打点", 0, 1], ["sb", "盗塁", 0, 1], ["so", "三振", 0, 1], ["bbn", "四球", 0, 1], ["k", "K%", 1], ["bb", "BB%", 1], ["war", "WAR", 1, 1]],
 };
 let have = new Set();     // 読み込んだデータに、1件でも値がある項目
@@ -16,7 +16,7 @@ const WEIGHT = { pitcher: "ip", batter: "pa" };
 const LOW_BETTER = { pitcher: new Set(["era", "bb", "bbn"]), batter: new Set(["k", "so"]) };     // 小さいほど良い項目（投手と野手で別）
 const lowBetter = (k) => LOW_BETTER[st.kind].has(k);
 const SUMMARY = { pitcher: ["ip", "era", "k", "bb", "kbb"], batter: ["avg", "hr", "rbi", "ops", "sb"] };
-const MINI = { pitcher: ["g", "w", "l", "ip", "era", "kbb"], batter: ["g", "pa", "avg", "hr", "rbi", "ops"] };
+const MINI = { pitcher: ["g", "w", "l", "ip", "era", "kbb", "k", "bb"], batter: ["g", "pa", "avg", "hr", "rbi", "ops"] };
 const SHORT = { pitcher: ["ip", "era"], batter: ["avg", "hr"] };
 const SUMX = { pitcher: ["ip", "era", "w", "l", "s", "kbb"], batter: ["pa", "avg", "hr", "rbi", "ops"] };     // 小さいほど良い項目は、最初のタップで昇順
 const st = { lg: "npb", kind: "pitcher", year: "all", team: "", fa: "", ch: "", minw: 10, q: "", key: "ip", dir: -1, show: 50, vs: "old" };
@@ -134,7 +134,7 @@ function usableWeak(p, A) {       // AIの特徴名と食い違う課題は出�
 function headline(p, sea) {      // 閉じた状態の見出し: 「チームのエース・最速158kmの速球派」など。AIの特徴名は、概要文の側に出す
   const pit = st.kind === "pitcher";
   const base = !sea ? "" : (pit ? roleWord(p, sea) : (st.lg === "npb" && sea.pos ? posName(sea.pos) : "野手"));
-  const A = analysis(sea), L = enough(sea) ? leaders(sea) : {}, parts = [], ty = A.strong.length ? A.strong[0].ty : "", tg = p.tg || [], has = (s) => parts.some(x => x.includes(s));
+  const A = analysis(sea), L = enough(sea) ? leaders(sea) : {}, parts = [], ty = A.strong.length ? A.strong[0].ty : "", tg = (p.tg || []).filter(x => x !== "オーバースロー"), has = (s) => parts.some(x => x.includes(s));
   if (pit) {
     parts.push(L.ace && L.ace.id === p.id ? "チームのエース" : L.closer && L.closer.id === p.id ? "チームの守護神" : base);
     if (p.vm && p.vm >= 155) parts.push(`最速${p.vm}kmの速球派`);
@@ -150,7 +150,7 @@ function headline(p, sea) {      // 閉じた状態の見出し: 「チームの
   return { text: parts.join("・"), dim: !enough(sea) };
 }
 function autoOv(p, sea) {      // 成績から自動で作る概要文(数値は出さない)
-  const pit = st.kind === "pitcher", tag = p.ai && p.ai.tag ? p.ai.tag + "。" : "", tg = p.tg || [], out = [];
+  const pit = st.kind === "pitcher", tag = p.ai && p.ai.tag ? p.ai.tag + "。" : "", tg = (p.tg || []).filter(x => x !== "オーバースロー"), out = [];
   const A = analysis(sea), W = usableWeak(p, A), small = !!sea && !qualifies(sea);
   if (tag) out.push(tag);
   else if (pit) { const f = tg.find(x => /スロー|クォーター/.test(x)), s = tg.find(x => /派|型/.test(x)), R = sea ? roleWord(p, sea) : "投手"; if (f || s) out.push(`${f ? f + "から投げる" : ""}${s ? s + "の" : (f ? "" : "")}${R}。`); }
@@ -176,7 +176,7 @@ function featList(p, sea) {      // カードを開いたときの特徴: [[ラ�
     if (!pit && L.speed && L.speed.id === p.id) out.push(["チーム内の立場", "チームで最も盗塁が多い。", ""]);
   }
   if (p.vm) out.push(["球速", `最速${p.vm}km/h`, "Wikipedia"]);
-  if (p.tg && p.tg.length) out.push([pit ? "投球の特徴" : "プレーの特徴", p.tg.join("、"), "Wikipedia"]);
+  const tw = (p.tg || []).filter(x => x !== "オーバースロー"); if (tw.length) out.push([pit ? "投球の特徴" : "プレーの特徴", tw.join("、"), "Wikipedia"]);
   if (p.ai && p.ai.f && p.ai.f.length && sea && sea.y === 2026) { p.ai.f.forEach(([l, t, src]) => out.push([l, t, src || "AI"])); return out; }
   if (enough(sea)) {
     const A = analysis(sea), W = usableWeak(p, A), by = {};
@@ -190,11 +190,11 @@ function featList(p, sea) {      // カードを開いたときの特徴: [[ラ�
 }
 function featBox(p, sea) {
   const L = featList(p, sea); if (!L.length) return el("div");
-  const box = el("div", "feat"), u = el("ul"), aiOn = L.some(x => x[2] === "AI");
-  L.forEach(([l, t, src]) => { const li = el("li"); li.appendChild(el("b", "fl", l + "　")); li.appendChild(document.createTextNode(t)); if (src) li.appendChild(el("span", "fsrc", src)); u.appendChild(li); });
-  box.appendChild(el("h3", "b", "特徴" + (aiOn ? "(AI解説をもとにした文章)" : "")));
+  const box = el("div", "feat"), u = el("ul");
+  L.forEach(([l, t, src]) => { const li = el("li"); li.appendChild(el("b", "fl", l + "　")); li.appendChild(document.createTextNode(t)); if (src === "Wikipedia") li.appendChild(el("span", "fsrc", src)); u.appendChild(li); });
+  box.appendChild(el("h3", "b", "選手特徴"));
   box.appendChild(u);
-  box.appendChild(el("div", "note", aiOn || L.some(x => /から$/.test(x[2])) ? "※ 数値や順位は載せず、特徴を文章でまとめています。「成績から」「打席データから」「投球データから」は、同じ年に一定以上出場した選手との比較による自動生成です。" : ""));
+  box.appendChild(el("div", "note", "※ 数値や順位は載せず、特徴を文章でまとめています。"));
   return box;
 }
 function ageOf(p, y) { if (!p.bd) return null; const [by, bm, bd] = p.bd.split("-").map(Number); return y - by - ((bm > 4 || (bm === 4 && bd > 1)) ? 1 : 0); }
@@ -268,7 +268,7 @@ function detail(p, sea) {
   ["年", "チーム", ...cols.map(c => c[1]), "特記"].forEach(h => hr.appendChild(el("th", null, h)));
   const th = el("thead"); th.appendChild(hr); t.appendChild(th);
   const tb = el("tbody");
-  p.seasons.forEach(s => { const L = lab[s.y] || [], r = el("tr"); [s.y, s.t, ...cols.map(c => fmt(s[c[0]], c[2])), L.join("・")].forEach((x, i, ar) => { const td = el("td", i === ar.length - 1 ? "lbl" : null, i === 1 ? "" : x); if (i === 1 && x) td.appendChild(teamTag(x)); r.appendChild(td); }); tb.appendChild(r); });
+  p.seasons.forEach(s => { const L = lab[s.y] || [], r = el("tr"); [s.y, s.t, ...cols.map(c => fmt(s[c[0]], c[2])), L.join("・")].forEach((x, i, ar) => { r.appendChild(el("td", i === ar.length - 1 ? "lbl" : null, x)); }); tb.appendChild(r); });
   if (p.seasons.length > 1) { const sm = summarize(p, st.kind), r = el("tr", "tot"); ["通算", "", ...cols.map(c => fmt(sm[c[0]], c[2])), ""].forEach(x => r.appendChild(el("td", null, x))); tb.appendChild(r); }
   t.appendChild(tb); sc.appendChild(t); d.appendChild(sc);
   if (p.wp) {
@@ -293,6 +293,12 @@ function teamTag(t) {      // チーム名を、チームカラーの小さな�
   const e = el("span", "tm", t), c = TEAM_COLOR[t]; if (c) { e.style.background = c; e.style.color = inkOn(c); } return e;
 }
 
+function bullets(text) {      // 概要は、1文ずつの箇条書き。大半の投手に当てはまる「オーバースロー」は出さない
+  const u = el("ul", "ovs");
+  String(text).replace(/オーバースロー(から(投げる)?|の)?/g, "").split("。").map(s => s.trim()).filter(Boolean).forEach(s => u.appendChild(el("li", null, s)));
+  return u;
+}
+
 function card(p, v, ls, rank) {
   const c = el("article", "card");
   const top = el("div", "top"); top.setAttribute("role", "button"); top.tabIndex = 0; top.setAttribute("aria-expanded", "false");
@@ -303,7 +309,7 @@ function card(p, v, ls, rank) {
   sub.appendChild(document.createTextNode([age != null ? age + "歳" : null, (st.kind === "batter" && st.lg === "npb" && ls.pos) ? posName(ls.pos) : null].filter(Boolean).join(" ・ ") + (st.year === "all" && y < 2026 ? `（${y}年）` : "")));
   l.appendChild(sub);
   top.appendChild(l); c.appendChild(top); c.appendChild(el("span", "arrow", "▾")); { const hl = headline(p, ls), useAi = p.ai && p.ai.ov && ls && ls.y === 2026, ovt = useAi ? p.ai.ov : autoOv(p, ls);
-    if (hl.text || ovt) { const o = el("div", "ov" + (hl.dim ? " dim" : "")); const h1 = el("div", "ovh"); h1.appendChild(el("span", "aib" + (useAi ? "" : " au"), useAi ? "AI" : "成績から")); if (hl.text) h1.appendChild(el("b", "ovl", hl.text)); o.appendChild(h1); if (ovt) o.appendChild(el("div", "ovs", ovt)); c.appendChild(o); } }
+    if (hl.text || ovt) { const o = el("div", "ov" + (hl.dim ? " dim" : "")); const h1 = el("div", "ovh"); if (hl.text) h1.appendChild(el("b", "ovl", hl.text)); o.appendChild(h1); if (ovt) o.appendChild(bullets(ovt)); c.appendChild(o); } }
   // 3行の小さな表: 表示中の年(または通算) / 初活躍年 / キャリアハイ  — 同じ項目で並べる
   const all = colsNow(), keys = MINI[st.kind].slice(); if (st.key && !keys.includes(st.key)) keys.push(st.key);
   const cols = keys.map(k => all.find(x => x[0] === k)).filter(Boolean);
@@ -319,11 +325,12 @@ function card(p, v, ls, rank) {
   const mt = el("table", "mt"), mh = el("tr"); mh.appendChild(el("th")); cols.forEach(([k, labl]) => mh.appendChild(el("th", k === st.key ? "on" : "", labl)));
   const mth = el("thead"); mth.appendChild(mh); mt.appendChild(mth); const mb = el("tbody");
   const chs = careerHigh(p), sameCH = st.year !== "all" && !!chs && chs.y === Number(st.year);     // 表示中の年がキャリアハイなら、同じ数字の2行目は出さず、札だけ付ける
-  [[st.year === "all" ? "通算" : "該当年度", st.year === "all" ? "" : st.year, v], ["キャリアハイ", chs ? chs.y : "", chs]].forEach(([name, yr, sea], i) => {
+  [[st.year === "all" ? "通算" : `${st.year}年`, "", v], ["キャリアハイ", chs ? `（${chs.y}年）` : "", chs]].forEach(([name, yr, sea], i) => {
     if (i && sameCH) return;
     const r = el("tr"), lc = el("td", "lb" + (i ? " g" : ""));
     lc.appendChild(el("span", "ln", name));
-    if (yr) { const s = el("span", "ly", `${yr}年`); if (!i && sameCH) s.appendChild(el("span", "bdg", "キャリアハイ")); lc.appendChild(s); }
+    if (yr) lc.appendChild(el("span", "ly", yr));
+    if (!i && sameCH) lc.appendChild(el("span", "bdg", "キャリアハイ"));
     r.appendChild(lc);
     cols.forEach(([k, , d]) => r.appendChild(el("td", k === st.key ? "on" : "", sea ? fmt(sea[k], d) : "—"))); mb.appendChild(r);
   });
@@ -418,7 +425,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261230k`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261230l`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
