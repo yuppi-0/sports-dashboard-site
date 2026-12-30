@@ -145,3 +145,6 @@ if a.sample:
         for pid in random.sample(sorted(outs[f]), min(a.sample, len(outs[f]))):
             p = next(x for x in data[f]["players"] if x["id"] == pid); print("##", f, p["name"], len(outs[f][pid]), "本")
             for v in sorted(outs[f][pid], key=lambda x: -x["n"])[:4]: print("    ", v["c"][:6], "|", v["t"][:60])
+
+import subprocess, sys
+if not a.dry: subprocess.run([sys.executable, "baseball/scripts/clean_videos.py"], check=True)      # 縦型・企画ものを除く
