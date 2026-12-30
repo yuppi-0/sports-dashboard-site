@@ -180,7 +180,7 @@
   header,.bar,.tools,.list,footer{ padding-left:10px; padding-right:10px; }
   .pcs{ margin-top:10px; font-size:13px; } .pcs table{ margin:0; }
   /* 広い画面では、成績の表を名前・概要のすぐ隣に置く */
-  @media(min-width:1280px){ .card{ grid-template-columns:180px minmax(260px,460px) auto; justify-content:start; column-gap:24px; } .card.open{ grid-template-columns:180px minmax(260px,460px) minmax(0,1fr); } .card.open .mt{ justify-self:start; } }
+  @media(min-width:1280px){ .card, .card.open{ grid-template-columns:180px minmax(0,460px) 600px minmax(0,1fr); justify-content:start; column-gap:24px; } .card .mt{ justify-self:start; margin-left:0; } .card .det{ min-width:0; } }
   /* 開いた中の見出しは、左に縦線 */
   .det h3, .det .featbox h3{ display:flex; align-items:center; gap:8px; color:var(--bright); font-size:14px; }
   .det h3::before{ content:""; flex:0 0 4px; align-self:stretch; min-height:14px; border-radius:2px; background:var(--blue); }
@@ -192,6 +192,15 @@
     .mt th{ padding-bottom:1px; } .mt td{ padding-top:2px; padding-bottom:2px; line-height:1.35; }
     .card .sub{ margin-top:0; }
   }
+  /* 年度別成績の色分け */
+  .st td.h.top15{ background:rgba(18,165,178,.45); } .st td.h.top30{ background:rgba(18,165,178,.28); } .st td.h.top40{ background:rgba(18,165,178,.14); }
+  .st td.h.bot60{ background:rgba(238,122,151,.10); } .st td.h.bot70{ background:rgba(238,122,151,.20); } .st td.h.bot85{ background:rgba(238,122,151,.40); }
+  /* 球種別成績の見出し・位置・文字の大きさを、他の欄にそろえる */
+  .det .pcs .section{ padding:0; margin:0; background:transparent; border:0; }
+  .det .pcs .section-title{ padding:0; margin:14px 0 6px; gap:8px; } .det .pcs .section-title .label{ font-size:14px; font-weight:700; letter-spacing:0; }
+  .det .pcs .pmix-scroll{ zoom:1.1; } .det .pcs .pmix-pname{ font-size:11.5px; }
+  .ndata{ min-height:240px; } .ndata:empty{ min-height:0; }
+  @media(max-width:899px){ .card.open .top{ margin-top:-8px; margin-bottom:-9px; } .det .pcs .pmix-scroll{ zoom:1; } }
 </style>
 </head>
 <body>
@@ -225,7 +234,7 @@
   <div>※ 誤りの指摘・掲載内容の削除依頼は <a href="https://github.com/yuppi-0/sports-dashboard-site/issues" target="_blank" rel="noopener noreferrer">こちら</a> からご連絡ください。</div>
 </footer>
 <button id="top" type="button" aria-label="先頭へ戻る">▲</button>
-<script src="pitch-section.js?v=20261230t"></script>
-<script src="player-hub.js?v=20261230t"></script>
+<script src="pitch-section.js?v=20261230u"></script>
+<script src="player-hub.js?v=20261230u"></script>
 </body>
 </html>

@@ -201,13 +201,6 @@ async function loadNumeric(year, ids) {      // 投手カードと同じ、球�
   return null;
 }
 const tierOf = (rk) => { if (!rk || rk.rank == null || !rk.total) return ""; const q = rk.rank / rk.total; return q <= .15 ? "top15" : q <= .3 ? "top30" : q <= .4 ? "top40" : q <= .6 ? "" : q <= .7 ? "bot60" : q <= .85 ? "bot70" : "bot85"; };
-function numCell(v, rk, f) {      // 値と、その下の「n位/m人中」
-  const td = el("td", tierOf(rk)); td.appendChild(el("b", null, v == null ? "—" : f === "avg" ? (v / 100).toFixed(3).replace(/^0\./, ".") : Number(v).toFixed(1) + (f || "")));
-  if (rk && rk.rank != null) td.appendChild(el("small", null, `${rk.rank}位/${rk.total}人中`));
-  return td;
-}
-const KPI = [["K-BB%", "k_bb_pct", "k_bb_pct"], ["K%", "k_pct_season", "k_pct"], ["BB%", "bb_pct_season", "bb_pct"], ["ゴロ率", "gb_pct", "gb_pct"], ["空振り率", "swstr_pct_season", "swstr_pct"], ["ボール球SW%", "chase_pct_season", "chase_pct"], ["ストライク率", "strike_pct_season", "strike_pct"], ["ゾーン率", "zone_pct_season", "zone_pct"]];
-function tableOf(head, rows) { const sc = el("div", "scroll"), t = el("table", "nt"), h = el("tr"), th = el("thead"), tb = el("tbody"); head.forEach(x => h.appendChild(el("th", null, x))); th.appendChild(h); rows.forEach(r => tb.appendChild(r)); t.appendChild(th); t.appendChild(tb); sc.appendChild(t); return sc; }
 const tagCache = {};
 async function pitchTags(year, d) {      // 投手カードの「特徴」列(球種ごとの短い言葉)
   const dir = st.lg === "npb" ? `data/プロ野球/${year}年/1軍/レギュラーシーズン` : `data/MLB/${year}年/公式戦`, base = `${dir}/pitcher_cards_llm/batches/`;
@@ -222,20 +215,14 @@ async function pitchTags(year, d) {      // 投手カードの「特徴」列(�
 function dataArea(p) {
   const area = el("div", "ndata"); area.appendChild(el("div", "none", "詳細データを読み込み中…"));
   const ids = [...new Set([p.id, p.alt, p.name.trim().replace(/[\s\u3000]+/g, "_")].filter(Boolean))];
-  const years = p.seasons.map(s => s.y).sort((a, b) => b - a);
-  Promise.all(years.map(y => loadNumeric(y, ids).then(d => d ? [y, d] : null))).then(list => {
-    list = list.filter(Boolean); area.textContent = "";
-    if (!list.length) return;
-    area.appendChild(el("h3", "b", "シーズン成績(詳細)"));
-    area.appendChild(tableOf(["年度", "結果", ...KPI.map(k => k[0])], list.map(([y, d]) => {
-      const r = el("tr"), R = d.rankings || {}; r.appendChild(el("td", "lb", `${y}年`));
-      r.appendChild(el("td", "res", `${d.games}登板 ${d.innings}回 防${d.era == null ? "—" : Number(d.era).toFixed(2)}\n${d.k}K ${d.bb}BB`));
-      KPI.forEach(([, key, rk]) => r.appendChild(numCell(d[key] ?? d[rk], R[rk], "%"))); return r;
-    })));
-    const [y, d] = list[0], host = el("div", "pcs");
-    area.appendChild(host);
-    pitchTags(y, d).then(tags => window.PitchSection.render(host, d, st.lg, tags));
-  });
+  const years = p.seasons.map(s => s.y).sort((a, b) => b - a).slice(0, 2);
+  (async () => {
+    let y, d; for (y of years) { d = await loadNumeric(y, ids); if (d) break; }
+    area.textContent = ""; if (!d) { area.className = ""; return; }
+    const host = el("div", "pcs"); area.appendChild(host);
+    window.PitchSection.render(host, d, st.lg, undefined);
+    pitchTags(y, d).then(tags => { const act = host.querySelector(".hand-btn.active"); if (!host.isConnected || !act || act.dataset.hand !== "all") return; window.PitchSection.render(host, d, st.lg, tags); });
+  })();
   return area;
 }
 const featData = {};
@@ -342,17 +329,30 @@ function videosBox(p) {
   return box;
 }
 
+// 年度別成績の色分け。比率(打率や防御率など)は上位・下位の両方、数(勝利や本塁打など)は上位だけ
+const HEAT = { pitcher: { rate: ["era", "k", "bb", "kbb"], count: ["w", "s", "hld", "cg", "sho", "ip", "so"] }, batter: { rate: ["avg", "obp", "slg", "ops", "k", "bb"], count: ["h", "d2", "d3", "hr", "rbi", "sb"] } };
+const heatCache = {};
+function heat(s, key) {
+  const pit = st.kind === "pitcher", rate = HEAT[st.kind].rate.includes(key), v = s[key];
+  if (v == null || (!rate && (!HEAT[st.kind].count.includes(key) || !v))) return null;
+  if (rate && (pit ? (s.ip || 0) < 20 : (s.pa || 0) < 100)) return null;      // 出場が少ない年の比率は、色を付けない
+  const id = `${st.lg}_${st.kind}_${s.y}_${key}`;
+  if (!heatCache[id]) heatCache[id] = players.map(p => p.seasons.find(x => x.y === s.y)).filter(x => x && x[key] != null && (pit ? (x.ip || 0) >= 30 : (x.pa || 0) >= 200)).map(x => x[key]).sort((a, b) => a - b);
+  const a = heatCache[id]; if (a.length < 30) return null;
+  let lo = 0, hi = 0; a.forEach(x => { if (x < v) lo++; if (x <= v) hi++; });
+  let r = (lo + hi) / 2 / a.length; if (LOW_BETTER[st.kind].has(key)) r = 1 - r;
+  const t = r >= .85 ? "top15" : r >= .7 ? "top30" : r >= .6 ? "top40" : r > .4 ? null : r > .3 ? "bot60" : r > .15 ? "bot70" : "bot85";
+  return t && (rate || t.startsWith("top")) ? "h " + t : null;
+}
 function detail(p, sea) {
   const d = el("div", "det"), cols = colsNow(), lab = {};
   (p.aw || []).forEach(([y, t]) => (lab[y] = lab[y] || []).push(t));
-  if (DATA_ON && st.kind === "pitcher") d.appendChild(dataArea(p));
-  d.appendChild(featArea(p, sea));
   d.appendChild(el("h3", "b", "年度別成績"));
   const sc = el("div", "scroll"), t = el("table", "st"), hr = el("tr");
   ["年", "チーム", ...cols.map(c => c[1]), "特記"].forEach(h => hr.appendChild(el("th", null, h)));
   const th = el("thead"); th.appendChild(hr); t.appendChild(th);
   const tb = el("tbody");
-  p.seasons.forEach(s => { const L = lab[s.y] || [], r = el("tr"); [s.y, s.t, ...cols.map(c => fmt(s[c[0]], c[2])), L.join("・")].forEach((x, i, ar) => { r.appendChild(el("td", i === ar.length - 1 ? "lbl" : null, x)); }); tb.appendChild(r); });
+  p.seasons.forEach(s => { const L = lab[s.y] || [], r = el("tr"); [s.y, s.t, ...cols.map(c => fmt(s[c[0]], c[2])), L.join("・")].forEach((x, i, ar) => { r.appendChild(el("td", i === ar.length - 1 ? "lbl" : (i >= 2 ? heat(s, cols[i - 2][0]) : null), x)); }); tb.appendChild(r); });
   if (p.seasons.length > 1) { const sm = summarize(p, st.kind), r = el("tr", "tot"); ["通算", "", ...cols.map(c => fmt(sm[c[0]], c[2])), ""].forEach(x => r.appendChild(el("td", null, x))); tb.appendChild(r); }
   t.appendChild(tb); sc.appendChild(t); d.appendChild(sc);
   if (p.wp) {
@@ -361,6 +361,9 @@ function detail(p, sea) {
     n.appendChild(document.createTextNode("」(CC BY-SA 4.0)の年度別成績を、当サイトの数字と年度ごとに照合して一致したものだけ取り込んでいます。"));
     d.appendChild(n);
   }
+  d.appendChild(el("div", "note", "※ 色は、同じ年に一定以上出場した選手の中の位置です(青緑が上位、赤が下位)。勝利や本塁打などの数は、上位だけに色を付けています。"));
+  if (DATA_ON && st.kind === "pitcher") d.appendChild(dataArea(p));
+  d.appendChild(featArea(p, sea));
   d.appendChild(videosBox(p));
   return d;
 }
@@ -508,11 +511,12 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261230t`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261230u`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
   st.minw = hashInit.minw != null ? hashInit.minw : defMin(); hashInit.minw = null; fillSort(); fillMin(); fillSelects(); st.show = 50; render();
+  (window.requestIdleCallback || ((f) => setTimeout(f, 800)))(() => { loadFeat(); loadVideos(); });
 }
 $("#lg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { st.lg = b.dataset.v; st.team = ""; st.fa = ""; st.ch = ""; load(); } });
 $("#kind").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { st.kind = b.dataset.v; st.team = ""; st.fa = ""; st.ch = ""; load(); } });
