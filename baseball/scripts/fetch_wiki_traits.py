@@ -1,6 +1,6 @@
 """(取り込み版) NPB選手(手元の選手まとめの全投手・全野手)のWikipedia(ja)年度別成績表を、まとめて取得して手元データと照合する。
 読み取り専用。50件ずつではなく20件ずつ、リクエスト間隔2秒。結果は wiki_hub_data.json(Wikipedia由来・CC BY-SA)に保存する。"""
-import json, re, time, urllib.parse, urllib.request, collections
+import os, json, re, time, urllib.parse, urllib.request, collections
 
 UA = "SportsDashboardResearch/0.1 (personal project; https://github.com/yuppi-0/sports-dashboard-site)"
 API = "https://ja.wikipedia.org/w/api.php"
@@ -145,7 +145,8 @@ for (k, kind), p in targets:
     if not r: stat[kind + ":特徴の文なし"] += 1; continue
     stat[kind + ":取り込み"] += 1
     res[f"{kind}|{p['id']}"] = {"t": pg["title"], "r": pg["revid"], "h": r[0], "x": r[1], "m": r[2]}
-json.dump(res, open("docs/baseball/data/hub/wiki_traits.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+os.makedirs("baseball/wiki", exist_ok=True)
+json.dump(res, open("baseball/wiki/wiki_traits.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 print("\n##### 集計 (リクエスト %d)" % reqs)
 for k, v in sorted(stat.items()): print(k, v)
 import random; random.seed(5)
