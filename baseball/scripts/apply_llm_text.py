@@ -28,6 +28,21 @@ def dedupe(players, w):
             for k, v in other.items():
                 if k not in main: main[k] = v
             drop.add(id(other))
+    # 「マルティネス (巨人)」と「Ｒ．マルティネス」のように名前の書き方が違う重複: 名前の本体が同じで、同じ年・球団の成績が一致するもの
+    core = lambda p: re.sub(r"^[a-z](?=[ァ-ヶ])", "", nk(re.sub(r"[(（].*?[)）]", "", p["name"])))
+    V = "era" if w == "ip" else "avg"
+    rest = sorted((p for p in players if id(p) not in drop), key=lambda p: (-len(p["seasons"]), p["id"]))
+    for i, main in enumerate(rest):
+        if id(main) in drop: continue
+        ys = {x["y"]: x for x in main["seasons"]}
+        for other in rest[i + 1:]:
+            if id(other) in drop or core(other) != core(main): continue
+            both = [x for x in other["seasons"] if x["y"] in ys]
+            if not both or any((x["t"], x.get(w), x.get(V)) != (ys[x["y"]]["t"], ys[x["y"]].get(w), ys[x["y"]].get(V)) for x in both) or max(x.get(w) or 0 for x in both) < (10 if w == "ip" else 30): continue
+            for x in other["seasons"]:
+                if x["y"] in ys: ys[x["y"]].update({k: v for k, v in x.items() if k not in ys[x["y"]]})
+                else: main["seasons"].append(x); ys[x["y"]] = x
+            main["seasons"].sort(key=lambda x: x["y"]); main.setdefault("alt", other["id"]); drop.add(id(other))
     return [p for p in players if id(p) not in drop]
 for lg in ("npb", "mlb"):
     ip = {}
