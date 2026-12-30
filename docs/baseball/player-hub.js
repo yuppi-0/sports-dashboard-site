@@ -455,7 +455,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261230n`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261230o`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
@@ -481,5 +481,9 @@ load();
     if (y < 120 || dy < -6) bar.classList.remove("hide"); else if (dy > 6) bar.classList.add("hide");
   }, { passive: true });
   top.addEventListener("click", () => scrollTo({ top: 0, behavior: "smooth" }));
+  // 開いたカードの選手名を固定する位置(上部バーの高さ。バーが隠れている間は0)
+  const stick = () => document.documentElement.style.setProperty("--barh", (bar.classList.contains("hide") ? 0 : bar.offsetHeight) + "px");
+  new MutationObserver(stick).observe(bar, { attributes: true, attributeFilter: ["class"] });
+  new ResizeObserver(stick).observe(bar); stick();
 }
 

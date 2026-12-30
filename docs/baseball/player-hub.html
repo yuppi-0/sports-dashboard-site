@@ -159,6 +159,16 @@
   .fsec.wide>ul{ list-style:none; padding-left:0; display:grid; gap:6px 14px; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); }
   .fsec.wide>ul>li .fl{ color:var(--bright); font-size:13.5px; }
   @media(min-width:900px){ .fgrid{ grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); } .fsec.wide{ grid-column:1/-1; } }
+  /* 開いたカードは、下へスクロールしても選手名が見えるようにする(PCは左の列、スマホは上) */
+  @media(min-width:900px){
+    .card.open .top{ grid-column:1; grid-row:1 / span 3; position:sticky; top:calc(var(--barh, 0px) + 12px); align-self:start; z-index:2; }
+    .card.open .ov, .card.open .mt{ grid-column:2; }
+    .card.open .det{ grid-column:2 / -1; min-width:0; }
+  }
+  @media(min-width:1280px){ .card.open .mt{ grid-column:3; } }
+  @media(max-width:899px){
+    .card.open .top{ position:sticky; top:var(--barh, 0px); z-index:3; background:var(--panel); margin:0 -12px; padding:8px 12px; border-bottom:1px solid var(--line); transition:top .2s; }
+  }
 </style>
 </head>
 <body>
@@ -192,6 +202,6 @@
   <div>※ 誤りの指摘・掲載内容の削除依頼は <a href="https://github.com/yuppi-0/sports-dashboard-site/issues" target="_blank" rel="noopener noreferrer">こちら</a> からご連絡ください。</div>
 </footer>
 <button id="top" type="button" aria-label="先頭へ戻る">▲</button>
-<script src="player-hub.js?v=20261230n"></script>
+<script src="player-hub.js?v=20261230o"></script>
 </body>
 </html>
