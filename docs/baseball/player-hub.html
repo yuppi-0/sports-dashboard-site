@@ -201,6 +201,14 @@
   .det .pcs .pmix-scroll{ zoom:1.1; } .det .pcs .pmix-pname{ font-size:11.5px; }
   .ndata{ min-height:240px; } .ndata:empty{ min-height:0; }
   @media(max-width:899px){ .card.open .top{ margin-top:-8px; margin-bottom:-9px; } .det .pcs .pmix-scroll{ zoom:1; } }
+  /* ひと目でわかる紹介 */
+  .prof .mihon{ font-size:10.5px; color:var(--dim); border:1px solid rgba(148,163,184,.35); border-radius:4px; padding:0 5px; font-weight:600; }
+  .catch{ font-size:19px; font-weight:800; color:var(--bright); margin:8px 0; line-height:1.45; }
+  .abil{ display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:4px 16px; max-width:640px; }
+  .ab1{ display:flex; justify-content:space-between; gap:8px; font-size:13.5px; } .dots{ letter-spacing:2px; white-space:nowrap; } .dots b{ color:var(--bt); } .dots i{ color:rgba(148,163,184,.28); font-style:normal; }
+  .pw{ display:grid; grid-template-columns:auto 1fr; gap:5px 12px; margin:12px 0 0; font-size:14.5px; line-height:1.6; } .pw dt{ color:var(--bt); font-weight:700; white-space:nowrap; } .pw dd{ margin:0; }
+  .trivia{ margin-top:12px; background:var(--panel2); border-radius:8px; padding:8px 12px; max-width:760px; } .trivia h4{ margin:0 0 2px; font-size:13.5px; color:var(--gold); } .trivia ul{ margin:0; padding-left:18px; font-size:14px; line-height:1.7; } .trivia a{ color:var(--bt); }
+  .more-feat{ margin-top:10px; } .more-feat>summary{ cursor:pointer; color:var(--bt); font-size:13.5px; padding:6px 0; }
 </style>
 </head>
 <body>
@@ -234,7 +242,7 @@
   <div>※ 誤りの指摘・掲載内容の削除依頼は <a href="https://github.com/yuppi-0/sports-dashboard-site/issues" target="_blank" rel="noopener noreferrer">こちら</a> からご連絡ください。</div>
 </footer>
 <button id="top" type="button" aria-label="先頭へ戻る">▲</button>
-<script src="pitch-section.js?v=20261230u"></script>
-<script src="player-hub.js?v=20261230u"></script>
+<script src="pitch-section.js?v=20261230v"></script>
+<script src="player-hub.js?v=20261230v"></script>
 </body>
 </html>
