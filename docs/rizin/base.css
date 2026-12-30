@@ -15,3 +15,7 @@ a{color:#7db0ff}
 .vid.thumb img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
 .vid.thumb b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:34px;height:34px;line-height:34px;text-align:center;border-radius:50%;background:rgba(220,38,38,.92);color:#fff;font-size:15px}
 .ext{font-size:11px;text-align:center;text-decoration:none;color:#7db0ff;border:1px solid var(--line);border-radius:7px;padding:4px 2px}
+
+/* サムネイルの大きさを全画面で統一（広い画面でも大きくなりすぎない） */
+.vid.thumb{width:112px;max-width:100%;flex:none}.vid.thumb img{width:100%;height:auto}
+@media(max-width:480px){.vid.thumb{width:96px}}
