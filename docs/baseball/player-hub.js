@@ -201,17 +201,6 @@ async function loadNumeric(year, ids) {      // 投手カードと同じ、球�
   return null;
 }
 const tierOf = (rk) => { if (!rk || rk.rank == null || !rk.total) return ""; const q = rk.rank / rk.total; return q <= .15 ? "top15" : q <= .3 ? "top30" : q <= .4 ? "top40" : q <= .6 ? "" : q <= .7 ? "bot60" : q <= .85 ? "bot70" : "bot85"; };
-const tagCache = {};
-async function pitchTags(year, d) {      // 投手カードの「特徴」列(球種ごとの短い言葉)
-  const dir = st.lg === "npb" ? `data/プロ野球/${year}年/1軍/レギュラーシーズン` : `data/MLB/${year}年/公式戦`, base = `${dir}/pitcher_cards_llm/batches/`;
-  const get = f => (tagCache[base + f] = tagCache[base + f] || fetch(encodeURI(base + f) + "?v=" + VERQ).then(r => r.ok ? r.json() : null).catch(() => null));
-  const find = b => Array.isArray(b) ? b.find(e => e && (e["選手名"] || e.player_name || e.name) === d.name) : (b || {})[d.name];
-  let hit = find(await get(`${d.team}_${d.role}.json`));
-  if (!hit) { const ix = await get("index.json"); for (const f of (ix && ix.batches) || []) { hit = find(await get(f)); if (hit) break; } }
-  const data = hit, out = { all: {}, vsR: {}, vsL: {} }, tag = v => !v ? "" : typeof v === "string" ? v : v.tag || "";
-  ((data && data.pitch_evaluations) || []).forEach(x => { out.all[x.name] = tag(x.all) || tag(x.tag); out.vsR[x.name] = tag(x.vs_right); out.vsL[x.name] = tag(x.vs_left); });
-  return out;
-}
 function dataArea(p) {
   const area = el("div", "ndata"); area.appendChild(el("div", "none", "詳細データを読み込み中…"));
   const ids = [...new Set([p.id, p.alt, p.name.trim().replace(/[\s\u3000]+/g, "_")].filter(Boolean))];
@@ -221,7 +210,6 @@ function dataArea(p) {
     area.textContent = ""; if (!d) { area.className = ""; return; }
     const host = el("div", "pcs"); area.appendChild(host);
     window.PitchSection.render(host, d, st.lg, undefined);
-    pitchTags(y, d).then(tags => { const act = host.querySelector(".hand-btn.active"); if (!host.isConnected || !act || act.dataset.hand !== "all") return; window.PitchSection.render(host, d, st.lg, tags); });
   })();
   return area;
 }
@@ -259,7 +247,11 @@ function profileBox(x) {
   const box = el("div", "prof"), h = el("h3", "b", "ひと目でわかる紹介"); h.appendChild(el("span", "mihon", "見本")); box.appendChild(h);
   box.appendChild(el("p", "catch", x.catch));
   const g = el("div", "abil");
-  x.stats.forEach(([name, n]) => { const c = el("div", "ab1"); c.appendChild(el("span", "an", name)); const d = el("span", "dots"); d.setAttribute("aria-label", `5段階で${n}`); d.appendChild(el("b", null, "●".repeat(n))); d.appendChild(el("i", null, "●".repeat(5 - n))); c.appendChild(d); g.appendChild(c); });
+  x.stats.forEach(([name, n, note]) => {
+    const c = el("div", "ab1 lv" + n); c.appendChild(el("span", "an", name));
+    const bar = el("span", "seg5"); bar.setAttribute("aria-label", `5段階で${n}`); for (let i = 1; i <= 5; i++) bar.appendChild(el("i", i <= n ? "on" : "")); c.appendChild(bar);
+    c.appendChild(el("span", "am", note || "")); g.appendChild(c);
+  });
   box.appendChild(g);
   const dl = el("dl", "pw"); [["武器", x.weapon], ["弱点", x.weak], ["見どころ", x.watch]].forEach(([k, v]) => { dl.appendChild(el("dt", null, k)); dl.appendChild(el("dd", null, v)); }); box.appendChild(dl);
   if (x.trivia.length) {
@@ -267,7 +259,7 @@ function profileBox(x) {
     if (x.src) { const n = el("div", "note", "出典: "); const a = el("a", null, "日本語版Wikipedia"); a.href = encodeURI(x.src); a.target = "_blank"; a.rel = "noopener noreferrer"; n.appendChild(a); n.appendChild(document.createTextNode("(CC BY-SA 4.0)をもとに要約")); t.appendChild(n); }
     box.appendChild(t);
   }
-  box.appendChild(el("div", "note", "※ ●は2026年の同じ役割(先発・救援)の投手の中の位置で、5つが上位2割です。文章はAIが成績をもとに書いています。"));
+  box.appendChild(el("div", "note", "※ 帯は2026年の同じ役割(先発・救援)の投手の中の位置で、5つすべてが上位2割です。文章はAIが成績をもとに書いています。"));
   return box;
 }
 function withStyle(secs, p, sea) {
@@ -382,7 +374,7 @@ function detail(p, sea) {
   ["年", "チーム", ...cols.map(c => c[1]), "特記"].forEach(h => hr.appendChild(el("th", null, h)));
   const th = el("thead"); th.appendChild(hr); t.appendChild(th);
   const tb = el("tbody");
-  p.seasons.forEach(s => { const L = lab[s.y] || [], r = el("tr"); [s.y, s.t, ...cols.map(c => fmt(s[c[0]], c[2])), L.join("・")].forEach((x, i, ar) => { r.appendChild(el("td", i === ar.length - 1 ? "lbl" : (i >= 2 ? heat(s, cols[i - 2][0]) : null), x)); }); tb.appendChild(r); });
+  p.seasons.forEach(s => { const L = lab[s.y] || [], r = el("tr"); [s.y, s.t, ...cols.map(c => fmt(s[c[0]], c[2])), L.join("・")].forEach((x, i, ar) => { const td = el("td", i === ar.length - 1 ? "lbl" : (i >= 2 ? heat(s, cols[i - 2][0]) : (i === 1 ? "tmc" : null)), x); if (i === 1 && TEAM_COLOR[x]) td.style.setProperty("--tc", TEAM_COLOR[x]); r.appendChild(td); }); tb.appendChild(r); });
   if (p.seasons.length > 1) { const sm = summarize(p, st.kind), r = el("tr", "tot"); ["通算", "", ...cols.map(c => fmt(sm[c[0]], c[2])), ""].forEach(x => r.appendChild(el("td", null, x))); tb.appendChild(r); }
   t.appendChild(tb); sc.appendChild(t); d.appendChild(sc);
   if (p.wp) {
@@ -488,7 +480,10 @@ function card(p, v, ls, rank, pinned) {      // pinned: PCの右側に出す、�
     if (d) { d.remove(); c.classList.remove("open"); top.setAttribute("aria-expanded", "false"); return; }
     c.appendChild(detail(p, ls)); c.classList.add("open"); top.setAttribute("aria-expanded", "true");
   };
-  if (pinned) { c.classList.add("open"); c.appendChild(detail(p, ls)); top.removeAttribute("role"); top.removeAttribute("tabindex"); top.removeAttribute("aria-expanded"); return c; }
+  if (pinned) { c.classList.add("open"); const d = detail(p, ls), ov = c.querySelector(".ov");
+    c.querySelectorAll(".mt, .blks").forEach(x => x.remove());
+    if (ov) { const sec = el("div", "introsec"); sec.appendChild(el("h3", "b", "選手紹介")); sec.appendChild(ov); d.prepend(sec); }
+    c.appendChild(d); top.removeAttribute("role"); top.removeAttribute("tabindex"); top.removeAttribute("aria-expanded"); return c; }
   c.addEventListener("click", (e) => { if (e.target.closest(".det,a,button,iframe")) return; toggle(); });
   top.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
   return c;
@@ -610,7 +605,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261230x`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261230y`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }

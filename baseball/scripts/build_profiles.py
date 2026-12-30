@@ -33,6 +33,15 @@ P = {  # 名前: (ひとこと, 武器, 弱点, 見どころ, 小話[], Wikipedi
    ["育成選手として中日と契約し、支配下登録をつかんだ。", "2026年に通算250セーブ。育成出身と外国人投手では史上初。"], "ライデル・マルティネス"),
  "大勢": ("試合終盤を任される、速球とフォークの右腕", "空振りを奪うフォーク", "打たれた時は長打になりやすい", "追い込んでからのフォーク", [], None),
 }
+NOTE = {
+ "制球": ["四球がかなり多い", "四球はやや多い", "四球の数は平均的", "四球が少ない", "四球をほとんど出さない"],
+ "奪三振": ["打たせて取る", "三振は少なめ", "三振の数は平均的", "三振を多く取れる", "三振の山を築く"],
+ "空振り": ["空振りは取りにくい", "空振りはやや少ない", "空振りの数は平均的", "空振りを取れる", "バットに当てさせない"],
+ "ゴロ": ["打球がよく上がる", "打球は上がりやすい", "ゴロとフライは平均的", "ゴロを打たせる", "ゴロを打たせる名手"],
+ "球の速さ": ["速さでは勝負しない", "速球は遅め", "速球は平均的", "速球が速い", "球界屈指の速球"],
+ "投げる量": ["投げた回は少ない", "投げた回はやや少ない", "投げた回は平均的", "長い回を任される", "先発の柱として投げ抜く"],
+ "登板の多さ": ["登板は少なかった", "登板はやや少ない", "登板数は平均的", "登板が多い", "ほぼ毎試合に備える働き"],
+}
 seas = [(p, p["seasons"][-1]) for p in hub if p["seasons"][-1]["y"] == 2026]
 out = {}
 for name, (catch, weapon, weak, watch, trivia, page) in P.items():
@@ -48,6 +57,7 @@ for name, (catch, weapon, weak, watch, trivia, page) in P.items():
     col = "ip" if role(s) == "先発" else "g"
     peers = [x.get(col) or 0 for _, x in seas if role(x) == role(s) and (x.get("ip") or 0) >= 30]
     stats.append(["投げる量" if col == "ip" else "登板の多さ", dots(1 + sum(x > s[col] for x in peers), max(len(peers), 1))])
+    stats = [[n_, lv, NOTE[n_][lv - 1]] for n_, lv in stats]      # 観点ごとの一言(段階1〜5)
     out[p["id"]] = {"catch": catch, "stats": stats, "weapon": weapon, "weak": weak, "watch": watch, "trivia": trivia, "src": (W + page) if page and trivia else None}
     print(name, stats)
 json.dump(out, open(R + "hub/profile_npb_pitcher.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
