@@ -331,7 +331,7 @@ function bullets(text) {      // 概要は、1文ずつの箇条書き。大半�
   return u;
 }
 
-function card(p, v, ls, rank) {
+function card(p, v, ls, rank, pinned) {      // pinned: PCの右側に出す、常に開いたカード
   const c = el("article", "card");
   const top = el("div", "top"); top.setAttribute("role", "button"); top.tabIndex = 0; top.setAttribute("aria-expanded", "false");
   const l = el("div", "who"), nmEl = el("div", "nm");
@@ -370,6 +370,7 @@ function card(p, v, ls, rank) {
     if (d) { d.remove(); c.classList.remove("open"); top.setAttribute("aria-expanded", "false"); return; }
     c.appendChild(detail(p, ls)); c.classList.add("open"); top.setAttribute("aria-expanded", "true");
   };
+  if (pinned) { c.classList.add("open"); c.appendChild(detail(p, ls)); top.removeAttribute("role"); top.removeAttribute("tabindex"); top.removeAttribute("aria-expanded"); return c; }
   c.addEventListener("click", (e) => { if (e.target.closest(".det,a,button,iframe")) return; toggle(); });
   top.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
   return c;
@@ -404,6 +405,33 @@ function resetFilters() {
   fillMin(); fillSelects(); render();
 }
 
+const PC = window.matchMedia("(min-width:900px)");
+const seaOf = (p) => st.year === "all" ? latest(p) : p.seasons.find(s => String(s.y) === st.year);
+function splitView(list) {      // PC: 左に選手の一覧(固定・単独でスクロール)、右に選んだ選手の詳細
+  const box = el("div", "split"), side = el("nav", "side"), main = el("div", "pane"); side.setAttribute("aria-label", "選手の一覧");
+  const col = colsNow().find(c => c[0] === st.key);
+  let at = Math.max(0, list.findIndex(x => x.p.id === st.sel));
+  const show = (i) => {
+    const { p, v } = list[i]; st.sel = p.id;
+    [...side.children].forEach((b, k) => { b.classList.toggle("on", k === i); if (k === i) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
+    main.textContent = ""; main.appendChild(card(p, v, seaOf(p), i + 1, true));
+  };
+  list.forEach(({ p, v }, i) => {
+    const s = seaOf(p), b = el("button", "item"); b.type = "button";
+    const n = el("span", "in"); n.appendChild(el("span", "rk", i + 1)); n.appendChild(document.createTextNode(niceName(p.name))); b.appendChild(n);
+    const m = el("span", "im"); if (s.t) m.appendChild(teamTag(s.t)); if (TEAM_COLOR[s.t]) b.style.setProperty("--tc", TEAM_COLOR[s.t]);
+    const role = st.kind === "pitcher" ? roleWord(p, s) : (st.lg === "npb" && s.pos ? posName(s.pos) : "");
+    if (role) m.appendChild(document.createTextNode(role));
+    if (col) { m.appendChild(el("span", "ik", `${col[1]} `)); m.appendChild(el("b", null, fmt(v[col[0]], col[2]))); }
+    b.appendChild(m);
+    b.addEventListener("click", () => { show(i); const y = box.getBoundingClientRect().top + scrollY - $("#bar").offsetHeight; if (scrollY > y) scrollTo(0, y); });
+    side.appendChild(b);
+  });
+  box.appendChild(side); box.appendChild(main); show(at);
+  return box;
+}
+PC.addEventListener("change", () => { if (players.length) render(); });
+
 function render() {
   updFtog();
   const list = filtered();
@@ -411,6 +439,7 @@ function render() {
   const wrap = $("#wrap"); wrap.textContent = "";
   saveHash();
   if (!list.length) { const e = el("div", "empty", "該当する選手がいません。"); const b = el("button", "more", "条件をリセット"); b.type = "button"; b.addEventListener("click", resetFilters); e.appendChild(el("br")); e.appendChild(b); wrap.appendChild(e); return; }
+  if (PC.matches) { wrap.appendChild(splitView(list)); return; }
   const box = el("div", "list");
   list.slice(0, st.show).forEach(({ p, v }, i) => box.appendChild(card(p, v, st.year === "all" ? latest(p) : p.seasons.find(s => String(s.y) === st.year), i + 1)));
   wrap.appendChild(box);
@@ -455,7 +484,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261230o`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261230p`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }

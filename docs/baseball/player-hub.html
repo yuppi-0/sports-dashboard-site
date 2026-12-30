@@ -169,6 +169,17 @@
   @media(max-width:899px){
     .card.open .top{ position:sticky; top:var(--barh, 0px); z-index:3; background:var(--panel); margin:0 -12px; padding:8px 12px; border-bottom:1px solid var(--line); transition:top .2s; }
   }
+  /* PC: 左に選手の一覧を固定し、右に詳細を出す */
+  .split{ display:grid; grid-template-columns:270px minmax(0,1fr); gap:12px; align-items:start; padding:8px max(12px,calc((100% - 1280px)/2 + 12px)) 4px; }
+  .side{ position:sticky; top:calc(var(--barh, 0px) + 8px); max-height:calc(100vh - var(--barh, 0px) - 16px); overflow-y:auto; overscroll-behavior:contain; display:flex; flex-direction:column; gap:4px; padding-right:4px; }
+  .item{ flex:0 0 auto; text-align:left; background:transparent; border:1px solid transparent; border-left:4px solid var(--tc, var(--line)); border-radius:10px; color:var(--text); padding:7px 10px; cursor:pointer; font:inherit; }
+  .item:hover{ background:var(--panel); } .item.on{ background:var(--panel); border-color:rgba(59,130,246,.55); border-left-color:var(--tc, var(--bt)); }
+  .item .in{ display:block; font-size:15px; font-weight:700; color:var(--bright); } .item .rk{ min-width:22px; height:20px; line-height:20px; font-size:11px; margin-right:7px; }
+  .item .im{ display:block; font-size:12px; color:var(--dim); margin-top:2px; } .item .im .tm{ font-size:12px; } .item .ik{ margin-left:8px; } .item .im b{ color:var(--bright); }
+  .split .pane{ min-width:0; }
+  .split .pane .card{ display:block; cursor:default; padding:14px 16px; }
+  .split .pane .card .top{ position:static; } .split .pane .card .arrow{ display:none; }
+  .split .pane .card .ov{ margin-top:8px; } .split .pane .card .mt{ width:600px; max-width:100%; margin:10px 0 0; } .split .pane .card .det{ margin-top:10px; }
 </style>
 </head>
 <body>
@@ -202,6 +213,6 @@
   <div>※ 誤りの指摘・掲載内容の削除依頼は <a href="https://github.com/yuppi-0/sports-dashboard-site/issues" target="_blank" rel="noopener noreferrer">こちら</a> からご連絡ください。</div>
 </footer>
 <button id="top" type="button" aria-label="先頭へ戻る">▲</button>
-<script src="player-hub.js?v=20261230o"></script>
+<script src="player-hub.js?v=20261230p"></script>
 </body>
 </html>
