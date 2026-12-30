@@ -200,9 +200,8 @@
   /* 球種別成績の見出し・位置・文字の大きさを、他の欄にそろえる */
   .det .pcs .section{ padding:0; margin:0; background:transparent; border:0; }
   .det .pcs .section-title{ padding:0; margin:14px 0 6px; gap:8px; } .det .pcs .section-title .label{ font-size:14px; font-weight:700; letter-spacing:0; }
-  .det .pcs .pmix-scroll{ zoom:1.1; } .det .pcs .pmix-pname{ font-size:11.5px; }
   .ndata{ min-height:240px; } .ndata:empty{ min-height:0; }
-  @media(max-width:899px){ .card.open .top{ margin-top:-8px; margin-bottom:-9px; } .det .pcs .pmix-scroll{ zoom:1; } }
+  @media(max-width:899px){ .card.open .top{ margin-top:-8px; margin-bottom:-9px; } }
   /* ひと目でわかる紹介 */
   .prof .mihon{ font-size:10.5px; color:var(--dim); border:1px solid rgba(148,163,184,.35); border-radius:4px; padding:0 5px; font-weight:600; }
   .catch{ font-size:19px; font-weight:800; color:var(--bright); margin:8px 0; line-height:1.45; }
@@ -211,11 +210,6 @@
   .pw{ display:grid; grid-template-columns:auto 1fr; gap:5px 12px; margin:12px 0 0; font-size:14.5px; line-height:1.6; } .pw dt{ color:var(--bt); font-weight:700; white-space:nowrap; } .pw dd{ margin:0; }
   .trivia{ margin-top:12px; background:var(--panel2); border-radius:8px; padding:8px 12px; max-width:760px; } .trivia h4{ margin:0 0 2px; font-size:13.5px; color:var(--gold); } .trivia ul{ margin:0; padding-left:18px; font-size:14px; line-height:1.7; } .trivia a{ color:var(--bt); }
   .more-feat{ margin-top:10px; } .more-feat>summary{ cursor:pointer; color:var(--bt); font-size:13.5px; padding:6px 0; }
-  /* 球種別成績の行間を詰める */
-  .det .pcs .pmix-table th{ padding-top:4px; padding-bottom:4px; }
-  .det .pcs .pmix-table td{ padding-top:2px; padding-bottom:2px; line-height:1.2; }
-  .det .pcs .pmix-val{ line-height:1.15; } .det .pcs .prk{ margin-top:0; padding-top:0; padding-bottom:0; line-height:1.2; }
-  .det .pcs .pmix-count-sub{ margin-top:0; }
   /* PC: 左に一覧を固定し、右だけがスクロールする(RIZINの画面と同じ形) */
   html.app, html.app body{ height:100%; margin:0; overflow:hidden; }
   html.app body{ display:flex; flex-direction:column; height:100vh; height:100dvh; }
@@ -250,24 +244,27 @@
   .introsec .ov{ margin-top:6px !important; }
   /* 年度別成績: 左の余白、チーム名の色、横にはみ出さない詰め方 */
   .det .st th:first-child, .det .st td:first-child{ padding-left:12px; }
-  .st td.tmc{ color:color-mix(in srgb, var(--tc, #e2e8f0) 62%, #fff); font-weight:700; box-shadow:inset 3px 0 0 var(--tc, transparent); padding-left:10px !important; }
+  .st td.tmc{ color:color-mix(in srgb, var(--tc, #e2e8f0) 62%, #fff); font-weight:700; }
   .det .st th, .det .st td{ padding-left:8px; padding-right:8px; } .det .st td.lbl{ white-space:normal; min-width:90px; }
-  /* 球種別成績: PCでは横スクロールなしで最後の列まで出す */
+  /* 球種別成績: 文字と余白はダッシュボードと同じまま、横幅を欄に合わせて最後の列まで出す */
   @media(min-width:900px){
-    .det .pcs .pmix-scroll{ zoom:1; }
     .det .pcs .pmix-table{ width:100% !important; table-layout:auto; }
-    .det .pcs .pmix-table th, .det .pcs .pmix-table td{ width:auto !important; padding-left:5px; padding-right:4px; white-space:nowrap; overflow:visible; }
-    .det .pcs .pmix-table th{ font-size:10px; } .det .pcs .pmix-val{ font-size:12px; } .det .pcs .prk{ font-size:9.5px; }
+    .det .pcs .pmix-table th, .det .pcs .pmix-table td{ width:auto !important; white-space:nowrap; overflow:visible; }
     .det .pcs .pmix-table th:nth-child(-n+2), .det .pcs .pmix-table td:nth-child(-n+2){ position:static; box-shadow:none; }
   }
-  @media(min-width:900px) and (max-width:1300px){ .det .pcs .pmix-table th, .det .pcs .pmix-table td{ padding-left:3px; padding-right:2px; } .det .pcs .pmix-val{ font-size:11px; } .det .pcs .prk{ font-size:8.5px; } .det .pcs .pmix-table th{ font-size:9px; white-space:normal; } }
-  @media(min-width:900px) and (max-width:1300px){ .det .st{ font-size:12px; } .det .st th, .det .st td{ padding-left:4px; padding-right:4px; font-size:11.5px; } .det .st th:first-child, .det .st td:first-child{ padding-left:6px; } .st td.tmc{ padding-left:6px !important; white-space:normal; min-width:44px; } .det .st td.lbl{ min-width:60px; } }
+  @media(min-width:900px) and (max-width:1300px){ .det .st{ font-size:12px; } .det .st th, .det .st td{ padding-left:4px; padding-right:4px; font-size:11.5px; } .det .st th:first-child, .det .st td:first-child{ padding-left:6px; } .st td.tmc{ white-space:normal; min-width:44px; } .det .st td.lbl{ min-width:60px; } }
   /* 能力: 観点ごとに、帯と一言 */
   .abil{ display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:8px; max-width:780px; }
   .ab1{ display:grid; grid-template-columns:1fr auto; gap:4px 8px; align-items:center; background:var(--panel2); border-radius:8px; padding:8px 10px; }
   .ab1 .an{ font-size:14px; font-weight:800; color:var(--bright); } .ab1 .am{ grid-column:1/-1; font-size:12.5px; color:var(--text); }
   .seg5{ display:flex; gap:3px; } .seg5 i{ width:16px; height:8px; border-radius:2px; background:rgba(148,163,184,.22); }
   .ab1.lv5 .seg5 i.on, .ab1.lv4 .seg5 i.on{ background:#2dd4bf; } .ab1.lv3 .seg5 i.on{ background:#94a3b8; } .ab1.lv2 .seg5 i.on, .ab1.lv1 .seg5 i.on{ background:#f08ba3; }
+  html.app #detail .card{ padding-top:0; }
+  html.app #detail .card .top{ position:sticky; top:0; z-index:6; background:var(--bg); padding:12px 0 8px; border-bottom:1px solid var(--line); }
+  html.app #detail .card .nm .rk{ display:none; }
+  html.app #detail .card .det{ border-top:0; margin-top:0; padding-top:4px; }
+  /* 紹介の武器・弱点・球種 */
+  .pw dd ul{ margin:0; padding-left:16px; } .pw dd li{ margin:0; }
 </style>
 </head>
 <body>
@@ -301,7 +298,7 @@
   <div>※ 誤りの指摘・掲載内容の削除依頼は <a href="https://github.com/yuppi-0/sports-dashboard-site/issues" target="_blank" rel="noopener noreferrer">こちら</a> からご連絡ください。</div>
 </footer>
 <button id="top" type="button" aria-label="先頭へ戻る">▲</button>
-<script src="pitch-section.js?v=20261230y"></script>
-<script src="player-hub.js?v=20261230y"></script>
+<script src="pitch-section.js?v=20261230z"></script>
+<script src="player-hub.js?v=20261230z"></script>
 </body>
 </html>
