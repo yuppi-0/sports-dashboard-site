@@ -167,14 +167,6 @@ function autoOv(p, sea) {      // 成績から自動で作る概要文(数値は
 function featList(p, sea) {      // カードを開いたときの特徴: [[ラベル, 文, 出典]]。数値・順位は出さない
   const out = [], pit = st.kind === "pitcher";
   if (!pit && st.lg === "npb" && sea && sea.pos) out.push(["守備位置", /^[打走]+$/.test(sea.pos) ? "代打・代走での出場が中心" : posName(sea.pos), ""]);
-  if (enough(sea)) {
-    const L = leaders(sea);
-    if (pit && L.ace && L.ace.id === p.id) out.push(["チーム内の立場", "チームの先発で、最も多く投げている。", ""]);
-    else if (pit && L.closer && L.closer.id === p.id) out.push(["チーム内の立場", "チームで最も多くセーブを挙げている。", ""]);
-    if (!pit && L.slug && L.slug.id === p.id) out.push(["チーム内の立場", "チームで最も本塁打が多い。", ""]);
-    else if (!pit && L.core && L.core.id === p.id) out.push(["チーム内の立場", "チームでOPSが最も高い、打線の中心。", ""]);
-    if (!pit && L.speed && L.speed.id === p.id) out.push(["チーム内の立場", "チームで最も盗塁が多い。", ""]);
-  }
   if (p.vm) out.push(["球速", `最速${p.vm}km/h`, "Wikipedia"]);
   const tw = (p.tg || []).filter(x => x !== "オーバースロー"); if (tw.length) out.push([pit ? "投球の特徴" : "プレーの特徴", tw.join("、"), "Wikipedia"]);
   if (p.ai && p.ai.f && p.ai.f.length && sea && sea.y === 2026) { p.ai.f.forEach(([l, t, src]) => out.push([l, t, src || "AI"])); return out; }
@@ -418,10 +410,36 @@ function bullets(text) {      // 概要は、1文ずつの箇条書き。大半�
 // 受賞・タイトル(2021年以降)は p.aw = [[年, 賞の名前], ...]。年度別成績の「タイトル」に出す
 // ---- 閉じたカードの紹介(最大3行): 今季の受賞 → 過去の主な受賞 → 通算の節目 → 今の立ち位置 ----
 const MAJOR = ["MVP", "沢村賞", "サイ・ヤング賞", "新人王"];
+function firsts(p, sea) {      // 2026年の節目: 「自身初の2桁勝利」「3年連続の2桁勝利」など。手元の記録で確かめられるものだけ
+  if (!sea || sea.y !== 2026) return [];
+  const pit = st.kind === "pitcher", npb = st.lg === "npb", before = p.seasons.filter(s => s.y < 2026), out = [];
+  const full = Math.min(...p.seasons.map(s => s.y)) > (npb ? 2005 : 2021);      // 手元の記録の始まりより後に出た選手だけ「自身初」と言える
+  const list = pit ? [["w", [10], () => "2桁勝利"], ["ip", [npb ? 143 : 162], () => "規定投球回到達"], ["s", [30, 20, 10], (n) => `${n}セーブ`], ["hld", [30, 20], (n) => `${n}ホールド`], ["g", [50], () => "50試合登板"]]
+    : [["hr", [30, 20, 10], (n) => `${n}本塁打`], ["h", [150, 100], (n) => `${n}安打`], ["pa", [npb ? 443 : 502], () => "規定打席到達"], ["sb", [30, 20], (n) => `${n}盗塁`]];
+  list.forEach(([k, steps, label]) => {
+    const step = steps.find(n => (sea[k] || 0) >= n); if (!step) return;
+    let run = 1; for (let y = 2025; before.some(s => s.y === y && (s[k] || 0) >= step); y--) run++;
+    const minor = step <= (k === "hr" || k === "sb" ? 10 : k === "g" || k === "s" || k === "hld" ? 20 : 0);      // 小さな区切りは、初めての年だけ書く
+    if (minor && before.some(s => (s[k] || 0) >= step)) return;
+    if (run >= 2) out.push([2, `${run}年${!full && run === p.seasons.length ? "以上" : ""}連続の${label(step)}`]);
+    else if (full && before.some(s => (s[k] || 0) >= step)) out.push([3, `${before.filter(s => (s[k] || 0) >= step).length + 1}度目の${label(step)}`]);
+    else if (full && before.length && before.every(s => s[k] != null)) out.push([1, `2026年に自身初の${label(step)}`]);
+  });
+  const sum = (k) => before.reduce((a, s) => a + (s[k] || 0), 0);
+  if (full && before.length) {
+    if (pit && sea.w > 0 && !sum("w") && before.every(s => s.w != null)) out.push([1, "2026年にプロ初勝利"]);
+    if (!pit && sea.hr > 0 && !sum("hr") && before.every(s => s.hr != null)) out.push([1, "2026年にプロ初本塁打"]);
+  }
+  const reg = (s) => pit ? (s.ip || 0) >= 50 : (s.pa || 0) >= 200, k = pit ? "era" : "ops", past = before.filter(reg);
+  if (reg(sea) && past.length >= 2 && past.every(s => s[k] != null) && past.every(s => pit ? sea[k] < s[k] : sea[k] > s[k])) out.push([2, full ? `自己最高の${pit ? "防御率" : "OPS"}を記録` : ""]);
+  return out.filter(x => x[1]).sort((a, b) => a[0] - b[0]).slice(0, 2).map(x => x[1]);
+}
+const ACE = /エース|主砲|打線の中心|大黒柱|守護神|先発の柱|中心打者|軸格/;
 function intro(p, sea) {
   const pit = st.kind === "pitcher", npb = st.lg === "npb", W0 = WEIGHT[st.kind], out = [], aw = p.aw || [];
   const now = aw.filter(a => a[0] === 2026).map(a => a[1]).sort((a, b) => (MAJOR.indexOf(a) + 1 || 9) - (MAJOR.indexOf(b) + 1 || 9));
   if (now.length) out.push(`2026年の${now.slice(0, 3).join("・")}${now.length > 3 ? "など" : ""}`);
+  out.push(...firsts(p, sea));
   const past = aw.filter(a => a[0] < 2026), big = MAJOR.map(t => [t, past.filter(a => a[1] === t).map(a => a[0]).sort()]).filter(x => x[1].length);
   if (big.length === 1 && big[0][1].length === 1) out.push(`${big[0][1][0]}年に${big[0][0]}を受賞`);
   else if (big.length) out.push(big.slice(0, 2).map(([t, ys]) => `${t}（${ys.length > 3 ? ys.length + "回" : ys.join("・") + "年"}）`).join("・") + "の受賞経験");
@@ -442,11 +460,11 @@ function intro(p, sea) {
   else if (best && main) who = `${young}今季は自己最多の${unit}`;
   else if (prev && main && (sea[W0] || 0) >= 2 * (prev[W0] || 0)) who = "今季は出番を大きく増やした";
   else if (young) who = `${age}歳の若手`;
-  else who = main ? `${nth}の主力` : nth;
+  else who = nth;
   out.push(who);
-  return out.length > 3 ? [...out.slice(0, 2), out[out.length - 1]] : out;
+  return out.slice(0, 3);
 }
-const styleLines = (p, sea) => p.ai && p.ai.ov && sea && sea.y === 2026 ? String(p.ai.ov).replace(/オーバースロー(から(投げる)?|の)?/g, "").split("。").map(s => s.trim()).filter(Boolean) : [];
+const styleLines = (p, sea) => p.ai && p.ai.ov && sea && sea.y === 2026 ? String(p.ai.ov).replace(/オーバースロー(から(投げる)?|の)?/g, "").split("。").map(s => s.trim()).filter(s => s && !ACE.test(s)) : [];
 
 function card(p, v, ls, rank, pinned) {      // pinned: PCの右側に出す、常に開いたカード
   const c = el("article", "card");
@@ -458,7 +476,7 @@ function card(p, v, ls, rank, pinned) {      // pinned: PCの右側に出す、�
   sub.appendChild(document.createTextNode([age != null ? age + "歳" : null, (st.kind === "batter" && st.lg === "npb" && ls.pos) ? posName(ls.pos) : null].filter(Boolean).join(" ・ ") + (st.year === "all" && y < 2026 ? `（${y}年）` : "")));
   l.appendChild(sub);
   top.appendChild(l); c.appendChild(top); c.appendChild(el("span", "arrow", "▾")); { const hl = headline(p, ls), useAi = p.ai && p.ai.ov && ls && ls.y === 2026, ovt = useAi ? p.ai.ov : autoOv(p, ls);
-    if (hl.text || ovt) { const o = el("div", "ov" + (hl.dim ? " dim" : "")); const h1 = el("div", "ovh"); if (hl.text) h1.appendChild(el("b", "ovl", hl.text)); o.appendChild(h1); if (ls && ls.y === 2026) o.appendChild(bullets(intro(p, ls))); else if (ovt) o.appendChild(bullets(ovt)); c.appendChild(o); } }
+    if ((ls && ls.y === 2026) || ovt) { const o = el("div", "ov" + (hl.dim ? " dim" : "")); if (ls && ls.y === 2026) o.appendChild(bullets(intro(p, ls))); else if (ovt) o.appendChild(bullets(ovt)); c.appendChild(o); } }
   // 3行の小さな表: 表示中の年(または通算) / 初活躍年 / キャリアハイ  — 同じ項目で並べる
   const all = colsNow(), keys = MINI[st.kind].slice(); if (st.key && !keys.includes(st.key)) keys.push(st.key);
   const cols = keys.map(k => all.find(x => x[0] === k)).filter(Boolean);
@@ -612,7 +630,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261231a`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261231b`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
