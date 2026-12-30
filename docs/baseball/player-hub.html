@@ -216,6 +216,36 @@
   .det .pcs .pmix-table td{ padding-top:2px; padding-bottom:2px; line-height:1.2; }
   .det .pcs .pmix-val{ line-height:1.15; } .det .pcs .prk{ margin-top:0; padding-top:0; padding-bottom:0; line-height:1.2; }
   .det .pcs .pmix-count-sub{ margin-top:0; }
+  /* PC: 左に一覧を固定し、右だけがスクロールする(RIZINの画面と同じ形) */
+  html.app, html.app body{ height:100%; margin:0; overflow:hidden; }
+  html.app body{ display:flex; flex-direction:column; height:100vh; height:100dvh; }
+  html.app header, html.app #top{ display:none; }
+  html.app .bar{ position:static; flex:none; padding:8px 12px; }
+  html.app .bar .brand{ font-size:15px; font-weight:800; color:var(--bright); margin-right:8px; align-self:center; white-space:nowrap; }
+  #app{ flex:1; min-height:0; display:grid; grid-template-columns:320px minmax(0,1fr); }
+  #left{ display:flex; flex-direction:column; min-height:0; border-right:1px solid var(--line); }
+  #left #q{ margin:8px 10px 6px; font-size:15px; background:var(--panel); color:var(--text); border:1px solid rgba(148,163,184,.2); border-radius:8px; padding:8px 10px; }
+  #left #filters{ display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:0 10px; overflow:visible; }
+  #left select{ min-width:0; background:var(--panel); color:var(--text); border:1px solid rgba(148,163,184,.2); border-radius:7px; padding:5px 4px; font-size:12.5px; }
+  #left .tools{ display:flex; flex-wrap:wrap; gap:6px; padding:6px 10px 8px; margin:0; border-bottom:1px solid var(--line); }
+  #left .tools .count{ flex:1 1 100%; font-size:12px; margin:0; } #left .tools select{ flex:1; } #left .dirb{ padding:4px 8px; font-size:12.5px; }
+  #left #wrap{ flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; }
+  #left .empty{ padding:20px 12px; font-size:13px; }
+  .side{ display:block; }
+  .item{ display:flex; align-items:center; gap:10px; width:100%; text-align:left; background:transparent; border:0; border-bottom:1px solid var(--line); border-left:4px solid transparent; color:var(--text); padding:9px 10px; cursor:pointer; font:inherit; }
+  .item:hover{ background:var(--panel2); } .item.on{ background:var(--panel); border-left-color:var(--tc, var(--blue)); }
+  .item .ino{ flex:0 0 26px; font-size:11.5px; color:var(--dim); text-align:right; }
+  .item .iwho{ flex:1; min-width:0; } .item .in{ display:block; font-size:15px; font-weight:700; color:var(--bright); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .item .im{ display:block; font-size:12px; color:var(--dim); white-space:nowrap; overflow:hidden; } .item .im .tm{ font-size:12px; font-weight:500; }
+  .item .ik{ flex:none; text-align:right; } .item .ik b{ display:block; font-size:14px; color:var(--bright); } .item .ik span{ display:block; font-size:11px; color:var(--dim); }
+  #pane{ min-width:0; min-height:0; overflow-y:auto; }
+  #pane footer{ padding-left:20px; padding-right:20px; }
+  html.app #detail .card{ display:block; cursor:default; border:0; border-radius:0; background:transparent; padding:16px 20px; }
+  html.app #detail .card .top{ position:static; background:transparent; } html.app #detail .card .arrow{ display:none; }
+  html.app #detail .card .nm{ font-size:24px; } html.app #detail .card .sub{ font-size:13px; }
+  html.app #detail .card .ov{ margin-top:10px; } html.app #detail .card .mt{ width:600px; max-width:100%; margin:10px 0 0; }
+  html.app #detail .card .det{ margin-top:12px; } html.app #detail .scroll{ background:none; }
+  #left select{ text-overflow:ellipsis; }
 </style>
 </head>
 <body>
@@ -249,7 +279,7 @@
   <div>※ 誤りの指摘・掲載内容の削除依頼は <a href="https://github.com/yuppi-0/sports-dashboard-site/issues" target="_blank" rel="noopener noreferrer">こちら</a> からご連絡ください。</div>
 </footer>
 <button id="top" type="button" aria-label="先頭へ戻る">▲</button>
-<script src="pitch-section.js?v=20261230w"></script>
-<script src="player-hub.js?v=20261230w"></script>
+<script src="pitch-section.js?v=20261230x"></script>
+<script src="player-hub.js?v=20261230x"></script>
 </body>
 </html>
