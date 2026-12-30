@@ -1,6 +1,6 @@
 // RIZIN共通: データ読み込み・選手ごとの集計
 var RZ = (function () {
-  var VER = '20261230a';
+  var VER = '20261230c';
   function flagEmoji(c) {
     if (!c || !/^[A-Za-z]{2}$/.test(c)) return '';
     var map = {JPN: '🇯🇵'}; return map[c] || '';
@@ -14,8 +14,9 @@ var RZ = (function () {
     return Promise.all([fetch('data/events.json' + t).then(function (r) { return r.json(); }),
       fetch('data/videos.json' + t).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
       fetch('data/fighters.json' + t).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
-      fetch('data/profiles.json' + t).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })]).then(function (a) {
-      var prof = a[3] || {};
+      fetch('data/profiles.json' + t).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
+      fetch('data/videos_other.json' + t).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })]).then(function (a) {
+      var prof = a[3] || {}, vo = a[4] || {};
       var evs = a[0].events, vids = a[1] || {}, car = (a[2] || {}).fighters || {}, fm = {}, byDN = {};
       evs.forEach(function (e) {
         e.fights.forEach(function (f, idx) {
@@ -45,7 +46,7 @@ var RZ = (function () {
         }
         o.fights = cr.fights.slice().sort(function (x, y) { return x.d < y.d ? 1 : -1; }).map(function (x) {
           var lk = byDN[x.d + '|' + o.name], isR = !!lk;
-          var pf = {e: {date: x.d, title: x.e + (x.n ? '【' + x.n + '】' : '')}, m: x.m, rd: null, tm: '', mma: true, v: lk ? lk.v : null, a: {n: o.name}, b: {n: x.o}, q: isR ? null : x.o + ' vs ' + o.name + ' ' + x.e, rz: isR || /^(超?RIZIN|THE MATCH)/.test(x.e)};
+          var pf = {e: {date: x.d, title: x.e + (x.n ? '【' + x.n + '】' : '')}, m: x.m, rd: null, tm: '', mma: true, v: lk ? lk.v : (vo[x.d + '|' + o.name + '|' + x.o] || null), a: {n: o.name}, b: {n: x.o}, q: isR ? null : x.o + ' vs ' + o.name + ' ' + x.e, rz: isR || /^(超?RIZIN|THE MATCH)/.test(x.e)};
           return {f: pf, me: {r: x.r}, op: {n: x.o}};
         });
       });
@@ -86,6 +87,7 @@ var RZ = (function () {
     if (/^ONE|^ONE /i.test(t)) return 'ONE';
     if (/^GLORY/i.test(t)) return 'GLORY';
     if (/^THE OUTSIDER/i.test(t)) return 'THE OUTSIDER';
+    if (/^FIGHT CLUB/i.test(t)) return 'FIGHT CLUB';
     if (/^ボクシング|^BOXING/i.test(t)) return 'ボクシング';
     return 'その他';
   }
