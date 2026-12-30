@@ -207,8 +207,18 @@ function numCell(v, rk, f) {      // 値と、その下の「n位/m人中」
   return td;
 }
 const KPI = [["K-BB%", "k_bb_pct", "k_bb_pct"], ["K%", "k_pct_season", "k_pct"], ["BB%", "bb_pct_season", "bb_pct"], ["ゴロ率", "gb_pct", "gb_pct"], ["空振り率", "swstr_pct_season", "swstr_pct"], ["ボール球SW%", "chase_pct_season", "chase_pct"], ["ストライク率", "strike_pct_season", "strike_pct"], ["ゾーン率", "zone_pct_season", "zone_pct"]];
-const PCOL = [["空振り率", "swstr_pct", "空振り率", "%"], ["ボール球SW%", "chase_pct", "ゾーン外スイング率", "%"], ["ストライク率", "strike_pct", "ストライク率", "%"], ["ゾーン率", "zone_pct", "ゾーン率", "%"], ["ゴロ率", "gb_pct", "ゴロ率", "%"], ["平均球速", "avg_vel", null, "km/h"], ["最高球速", "max_vel", null, "km/h"], ["被打率", "hit_pct", "被打率", "avg"], ["被長打割合", "xbh_pct", "被長打割合", "avg"]];
 function tableOf(head, rows) { const sc = el("div", "scroll"), t = el("table", "nt"), h = el("tr"), th = el("thead"), tb = el("tbody"); head.forEach(x => h.appendChild(el("th", null, x))); th.appendChild(h); rows.forEach(r => tb.appendChild(r)); t.appendChild(th); t.appendChild(tb); sc.appendChild(t); return sc; }
+const tagCache = {};
+async function pitchTags(year, d) {      // 投手カードの「特徴」列(球種ごとの短い言葉)
+  const dir = st.lg === "npb" ? `data/プロ野球/${year}年/1軍/レギュラーシーズン` : `data/MLB/${year}年/公式戦`, base = `${dir}/pitcher_cards_llm/batches/`;
+  const get = f => (tagCache[base + f] = tagCache[base + f] || fetch(encodeURI(base + f) + "?v=" + VERQ).then(r => r.ok ? r.json() : null).catch(() => null));
+  const find = b => Array.isArray(b) ? b.find(e => e && (e["選手名"] || e.player_name || e.name) === d.name) : (b || {})[d.name];
+  let hit = find(await get(`${d.team}_${d.role}.json`));
+  if (!hit) { const ix = await get("index.json"); for (const f of (ix && ix.batches) || []) { hit = find(await get(f)); if (hit) break; } }
+  const data = hit, out = { all: {}, vsR: {}, vsL: {} }, tag = v => !v ? "" : typeof v === "string" ? v : v.tag || "";
+  ((data && data.pitch_evaluations) || []).forEach(x => { out.all[x.name] = tag(x.all) || tag(x.tag); out.vsR[x.name] = tag(x.vs_right); out.vsL[x.name] = tag(x.vs_left); });
+  return out;
+}
 function dataArea(p) {
   const area = el("div", "ndata"); area.appendChild(el("div", "none", "詳細データを読み込み中…"));
   const ids = [...new Set([p.id, p.alt, p.name.trim().replace(/[\s\u3000]+/g, "_")].filter(Boolean))];
@@ -222,22 +232,9 @@ function dataArea(p) {
       r.appendChild(el("td", "res", `${d.games}登板 ${d.innings}回 防${d.era == null ? "—" : Number(d.era).toFixed(2)}\n${d.k}K ${d.bb}BB`));
       KPI.forEach(([, key, rk]) => r.appendChild(numCell(d[key] ?? d[rk], R[rk], "%"))); return r;
     })));
-    const [y, d] = list[0];
-    area.appendChild(el("h3", "b", `球種別成績(${y}年)`));
-    const tabs = el("div", "ntabs"), body = el("div");
-    const draw = (hand, btn) => {
-      [...tabs.children].forEach(b => b.classList.toggle("on", b === btn)); body.textContent = "";
-      const rows = ((d.season_pitch_detail || {})[hand] || []).slice().sort((a, b) => b.count - a.count).map(x => {
-        const r = el("tr"); r.appendChild(el("td", "lb", x.name)); const c = el("td", "res"); c.textContent = `${x.count}\n(${Number(x.pct).toFixed(1)}%)`; r.appendChild(c);
-        PCOL.forEach(([, key, , f]) => r.appendChild(numCell(x[key], (x.ranks || {})[key], f))); return r;
-      });
-      const T = (d.season_totals || {})[hand], R = hand === "all" ? d.rankings : (d.rankings_by_hand || {})[hand];
-      if (T) { const r = el("tr", "tot"), n = ((d.season_pitch_detail || {})[hand] || []).reduce((a, x) => a + x.count, 0); r.appendChild(el("td", "lb", "合計")); r.appendChild(el("td", "res", String(n)));
-        PCOL.forEach(([, key, tk, f]) => r.appendChild(tk ? numCell(T[tk], (R || {})[key], f) : el("td", null, "—"))); rows.push(r); }
-      body.appendChild(tableOf(["球種", "投球数", ...PCOL.map(c => c[0])], rows));
-    };
-    [["all", "全体"], ["vsR", "対右"], ["vsL", "対左"]].forEach(([h, l], i) => { const b = el("button", null, l); b.type = "button"; b.addEventListener("click", () => draw(h, b)); tabs.appendChild(b); if (!i) setTimeout(() => draw(h, b), 0); });
-    area.appendChild(tabs); area.appendChild(body);
+    const [y, d] = list[0], host = el("div", "pcs");
+    area.appendChild(host);
+    pitchTags(y, d).then(tags => window.PitchSection.render(host, d, st.lg, tags));
   });
   return area;
 }
@@ -346,10 +343,10 @@ function videosBox(p) {
 }
 
 function detail(p, sea) {
-  const d = el("div", "det"), cols = colsNow(), lab = labelsOf(p);
-  if (p.aw) d.appendChild(awardBox(p));
-  d.appendChild(featArea(p, sea));
+  const d = el("div", "det"), cols = colsNow(), lab = {};
+  (p.aw || []).forEach(([y, t]) => (lab[y] = lab[y] || []).push(t));
   if (DATA_ON && st.kind === "pitcher") d.appendChild(dataArea(p));
+  d.appendChild(featArea(p, sea));
   d.appendChild(el("h3", "b", "年度別成績"));
   const sc = el("div", "scroll"), t = el("table", "st"), hr = el("tr");
   ["年", "チーム", ...cols.map(c => c[1]), "特記"].forEach(h => hr.appendChild(el("th", null, h)));
@@ -386,27 +383,8 @@ function bullets(text) {      // 概要は、1文ずつの箇条書き。大半�
   return u;
 }
 
-// ---- 受賞・タイトル(2021年以降)。p.aw = [[年, 賞の名前], ...] ----
-const AWARD_ORDER = ["MVP", "沢村賞", "サイ・ヤング賞", "新人王"];
-const AWARD_DESC = { "MVP": "リーグで最も活躍した選手", "沢村賞": "その年の最も優れた先発投手", "サイ・ヤング賞": "リーグで最も優れた投手", "新人王": "その年に最も活躍した新人",
-  "首位打者": "打率がリーグ1位", "本塁打王": "本塁打の数がリーグ1位", "打点王": "打点の数がリーグ1位", "盗塁王": "盗塁の数がリーグ1位",
-  "最多勝": "勝利の数がリーグ1位", "最多セーブ": "セーブの数がリーグ1位", "最優秀防御率": "防御率がリーグ1位", "最多奪三振": "奪った三振の数がリーグ1位" };
-const awardsOf = (p) => (p.aw || []).slice().sort((a, b) => b[0] - a[0] || (AWARD_ORDER.indexOf(a[1]) + 1 || 9) - (AWARD_ORDER.indexOf(b[1]) + 1 || 9));
-function awardChips(p, limit) {
-  const L = awardsOf(p); if (!L.length) return null;
-  const box = el("div", "aws"); L.slice(0, limit).forEach(([y, t]) => { const c = el("span", "aw" + (AWARD_ORDER.includes(t) ? " big" : ""), `${y} ${t}`); c.title = AWARD_DESC[t] || ""; box.appendChild(c); });
-  if (L.length > limit) box.appendChild(el("span", "aw more-aw", `ほか${L.length - limit}`));
-  return box;
-}
-function awardBox(p) {      // 開いた中: 年ごとの受賞と、賞の意味
-  const box = el("div", "awbox"), by = {}; awardsOf(p).forEach(([y, t]) => (by[y] = by[y] || []).push(t));
-  box.appendChild(el("h3", "b", "受賞歴・タイトル"));
-  const u = el("ul"); Object.keys(by).sort((a, b) => b - a).forEach(y => { const li = el("li"); li.appendChild(el("b", null, `${y}年　`)); li.appendChild(document.createTextNode(by[y].join("、"))); u.appendChild(li); }); box.appendChild(u);
-  const d = el("div", "note"); d.textContent = [...new Set(awardsOf(p).map(a => a[1]))].filter(t => AWARD_DESC[t]).map(t => `${t}＝${AWARD_DESC[t]}`).join(" ／ "); box.appendChild(d);
-  return box;
-}
-
-function card(p, v, ls, rank, pinned) {      // pinned: PCの右側に出す、常に開いたカード
+// 受賞・タイトル(2021年以降)は p.aw = [[年, 賞の名前], ...]。年度別成績の「特記」に出す
+function card(p, v, ls, rank) {
   const c = el("article", "card");
   const top = el("div", "top"); top.setAttribute("role", "button"); top.tabIndex = 0; top.setAttribute("aria-expanded", "false");
   const l = el("div", "who"), nmEl = el("div", "nm");
@@ -417,7 +395,6 @@ function card(p, v, ls, rank, pinned) {      // pinned: PCの右側に出す、�
   l.appendChild(sub);
   top.appendChild(l); c.appendChild(top); c.appendChild(el("span", "arrow", "▾")); { const hl = headline(p, ls), useAi = p.ai && p.ai.ov && ls && ls.y === 2026, ovt = useAi ? p.ai.ov : autoOv(p, ls);
     if (hl.text || ovt) { const o = el("div", "ov" + (hl.dim ? " dim" : "")); const h1 = el("div", "ovh"); if (hl.text) h1.appendChild(el("b", "ovl", hl.text)); o.appendChild(h1); if (ovt) o.appendChild(bullets(ovt)); c.appendChild(o); } }
-  const aws = awardChips(p, pinned ? 6 : 3); if (aws) c.insertBefore(aws, c.querySelector(".ov"));
   // 3行の小さな表: 表示中の年(または通算) / 初活躍年 / キャリアハイ  — 同じ項目で並べる
   const all = colsNow(), keys = MINI[st.kind].slice(); if (st.key && !keys.includes(st.key)) keys.push(st.key);
   const cols = keys.map(k => all.find(x => x[0] === k)).filter(Boolean);
@@ -446,7 +423,6 @@ function card(p, v, ls, rank, pinned) {      // pinned: PCの右側に出す、�
     if (d) { d.remove(); c.classList.remove("open"); top.setAttribute("aria-expanded", "false"); return; }
     c.appendChild(detail(p, ls)); c.classList.add("open"); top.setAttribute("aria-expanded", "true");
   };
-  if (pinned) { c.classList.add("open"); c.appendChild(detail(p, ls)); top.removeAttribute("role"); top.removeAttribute("tabindex"); top.removeAttribute("aria-expanded"); return c; }
   c.addEventListener("click", (e) => { if (e.target.closest(".det,a,button,iframe")) return; toggle(); });
   top.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
   return c;
@@ -481,33 +457,6 @@ function resetFilters() {
   fillMin(); fillSelects(); render();
 }
 
-const PC = window.matchMedia("(min-width:900px)");
-const seaOf = (p) => st.year === "all" ? latest(p) : p.seasons.find(s => String(s.y) === st.year);
-function splitView(list) {      // PC: 左に選手の一覧(固定・単独でスクロール)、右に選んだ選手の詳細
-  const box = el("div", "split"), side = el("nav", "side"), main = el("div", "pane"); side.setAttribute("aria-label", "選手の一覧");
-  const col = colsNow().find(c => c[0] === st.key);
-  let at = Math.max(0, list.findIndex(x => x.p.id === st.sel));
-  const show = (i) => {
-    const { p, v } = list[i]; st.sel = p.id;
-    [...side.children].forEach((b, k) => { b.classList.toggle("on", k === i); if (k === i) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
-    main.textContent = ""; main.appendChild(card(p, v, seaOf(p), i + 1, true));
-  };
-  list.forEach(({ p, v }, i) => {
-    const s = seaOf(p), b = el("button", "item"); b.type = "button";
-    const n = el("span", "in"); n.appendChild(el("span", "rk", i + 1)); n.appendChild(document.createTextNode(niceName(p.name))); b.appendChild(n);
-    const m = el("span", "im"); if (s.t) m.appendChild(teamTag(s.t)); if (TEAM_COLOR[s.t]) b.style.setProperty("--tc", TEAM_COLOR[s.t]);
-    const role = st.kind === "pitcher" ? roleWord(p, s) : (st.lg === "npb" && s.pos ? posName(s.pos) : "");
-    if (role) m.appendChild(document.createTextNode(role));
-    if (col) { m.appendChild(el("span", "ik", `${col[1]} `)); m.appendChild(el("b", null, fmt(v[col[0]], col[2]))); }
-    b.appendChild(m);
-    b.addEventListener("click", () => { show(i); const y = box.getBoundingClientRect().top + scrollY - $("#bar").offsetHeight; if (scrollY > y) scrollTo(0, y); });
-    side.appendChild(b);
-  });
-  box.appendChild(side); box.appendChild(main); show(at);
-  return box;
-}
-PC.addEventListener("change", () => { if (players.length) render(); });
-
 function render() {
   updFtog();
   const list = filtered();
@@ -515,7 +464,6 @@ function render() {
   const wrap = $("#wrap"); wrap.textContent = "";
   saveHash();
   if (!list.length) { const e = el("div", "empty", "該当する選手がいません。"); const b = el("button", "more", "条件をリセット"); b.type = "button"; b.addEventListener("click", resetFilters); e.appendChild(el("br")); e.appendChild(b); wrap.appendChild(e); return; }
-  if (PC.matches) { wrap.appendChild(splitView(list)); return; }
   const box = el("div", "list");
   list.slice(0, st.show).forEach(({ p, v }, i) => box.appendChild(card(p, v, st.year === "all" ? latest(p) : p.seasons.find(s => String(s.y) === st.year), i + 1)));
   wrap.appendChild(box);
@@ -560,7 +508,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261230r`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261230s`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
