@@ -252,7 +252,7 @@ function profileBox(x) {
     c.appendChild(el("span", "am", note || "")); g.appendChild(c);
   });
   box.appendChild(g);
-  const dl = el("dl", "pw"); [["強みの球種", x.pitches], ["武器", x.weapon], ["弱点", x.weak], ["見どころ", x.watch]].forEach(([k, v]) => {
+  const dl = el("dl", "pw"); [["武器", x.weapon], ["強みの球種", x.pitches], ["弱点", x.weak], ["見どころ", x.watch]].forEach(([k, v]) => {
     if (!v || !v.length) return; const dd = el("dd"); if (Array.isArray(v)) { const u = el("ul"); v.forEach(t => u.appendChild(el("li", null, t))); dd.appendChild(u); } else dd.textContent = v;
     dl.appendChild(el("dt", null, k)); dl.appendChild(dd);
   }); box.appendChild(dl);
@@ -632,7 +632,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261231d`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261231e`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
