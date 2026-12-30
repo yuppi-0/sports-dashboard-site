@@ -1,6 +1,6 @@
 // RIZIN共通: データ読み込み・選手ごとの集計
 var RZ = (function () {
-  var VER = '20261230c';
+  var VER = '20261231a';
   function flagEmoji(c) {
     if (!c || !/^[A-Za-z]{2}$/.test(c)) return '';
     var map = {JPN: '🇯🇵'}; return map[c] || '';
