@@ -1,4 +1,5 @@
-"""選手まとめの「ひと目でわかる紹介」(見本10人)を docs/baseball/data/hub/profile_npb_pitcher.json に作る。
+"""選手まとめの「ひと目でわかる紹介」を docs/baseball/data/hub/profile_{npb,mlb}_pitcher.json に作る。
+10人は手で書いた文章(P, WW)。ほかの投手(2026年に投球回20以上)は、同じ形の文章を成績の順位から自動で組み立てる。
 能力の5段階は、2026年の同じ役割の投手の中の順位(上位2割=5、以下2割ずつ)。文章はAIが成績をもとに書いたもの。
 小話は日本語版Wikipediaの本文にある事実を短くまとめたもの(2026-12確認)。
 使い方: python baseball/scripts/build_profiles.py"""
@@ -51,23 +52,70 @@ def strong_pitches(d):      # 同じ球種を投げる投手の中で上位4分�
         good = [t for k, t in lab if (x := r.get("ranks", {}).get(k)) and x.get("rank") and x["rank"] / x["total"] <= .25]
         if good: out.append(r["name"] + "：" + "、".join(good[:3]))
     return out
-seas = [(p, p["seasons"][-1]) for p in hub if p["seasons"][-1]["y"] == 2026]
-out = {}
-for name, (catch, weapon, weak, watch, trivia, page) in P.items():
-    p, s = next((p, s) for p, s in seas if p["name"] == name)
-    k = re.sub(r"[\s_.．]", "", unicodedata.normalize("NFKC", name))
-    f = files.get(k) or next(v for kk, v in files.items() if k.lstrip("R") and kk.startswith(k.lstrip("R")))
-    d = json.load(gzip.open(BASE + f, "rt", encoding="utf-8"))
-    rk = d["rankings"]
-    stats = [[lab, dots(rk[key]["rank"], rk[key]["total"])] for lab, key in (("制球", "bb_pct"), ("奪三振", "k_pct"), ("空振り", "swstr_pct"), ("ゴロ", "gb_pct"))]
-    fb = next((r for r in d["season_pitch_detail"]["all"] if r["name"] == "ストレート"), None)
-    v = (fb or {}).get("ranks", {}).get("avg_vel")
-    if v: stats.append(["球の速さ", dots(v["rank"], v["total"])])
-    col = "ip" if role(s) == "先発" else "g"
-    peers = [x.get(col) or 0 for _, x in seas if role(x) == role(s) and (x.get("ip") or 0) >= 30]
-    stats.append(["投げる量" if col == "ip" else "登板の多さ", dots(1 + sum(x > s[col] for x in peers), max(len(peers), 1))])
-    stats = [[n_, lv, NOTE[n_][lv - 1]] for n_, lv in stats]      # 観点ごとの一言(段階1〜5)
-    weapon, weak = WW[name]
-    out[p["id"]] = {"pitches": strong_pitches(d), "catch": catch, "stats": stats, "weapon": weapon, "weak": weak, "watch": watch, "trivia": trivia, "src": (W + page) if page and trivia else None}
-    print(name, stats)
-json.dump(out, open(R + "hub/profile_npb_pitcher.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+
+# ---- 自動で組み立てる文章 ----
+WEAPON = {"制球": ("四球をほとんど出さない", "四球が少ない"), "奪三振": ("三振を奪う力が際立つ", "三振を多く取れる"), "空振り": ("空振りを量産できる", "空振りを取れる"),
+          "ゴロ": ("ゴロを量産できる", "ゴロを打たせられる"), "球の速さ": ("球界でも指折りの速球", "速球が速い"), "打たれにくさ": ("ヒットをほとんど許さない", "ヒットを打たれにくい"), "長打": ("長打をほとんど許さない", "長打を許しにくい")}
+WEAK = {"制球": ("四球の多さが課題", "四球はやや多め"), "奪三振": ("三振は多く取らない", "三振はやや少なめ"), "空振り": ("空振りは取りにくい", "空振りはやや少なめ"),
+        "ゴロ": ("フライを打たれることが多い", "打球はやや上がりやすい"), "球の速さ": ("球の速さで押すタイプではない", "速球はやや遅め"), "打たれにくさ": ("ヒットを打たれやすい", "ヒットはやや打たれやすい"), "長打": ("長打を浴びやすい", "長打はやや浴びやすい")}
+CATCH = {"制球": "四球を出さない", "奪三振": "三振を奪える", "空振り": "空振りが取れる", "ゴロ": "ゴロを打たせる", "球の速さ": "速球で押す", "打たれにくさ": "打たれにくい", "長打": "長打を許さない"}
+
+def auto_text(levels, d, rl, s):
+    good = [k for lv in (5, 4) for k, v in levels.items() if v == lv]
+    bad = [k for lv in (1, 2) for k, v in levels.items() if v == lv]
+    weapon = [WEAPON[k][0 if levels[k] == 5 else 1] for k in good][:4] or ["大きく抜けた項目はなく、まとまりで勝負する"]
+    weak = [WEAK[k][0 if levels[k] == 1 else 1] for k in bad][:3] or ["目立つ弱点は少ない"]
+    who = "先発" if rl == "先発" else ("抑え" if (s.get("s") or 0) >= 15 else "救援")
+    if len(good) >= 2: catch = f"{CATCH[good[0]]}うえに、{CATCH[good[1]]}{who}" if good[0] != "球の速さ" else f"速球で押し、{CATCH[good[1]]}{who}"
+    elif good: catch = f"{CATCH[good[0]]}{who}"
+    else: catch = f"まとまりで勝負する{who}" if len(bad) < 3 else f"これから武器を磨く{who}"
+    rows = [r for r in d["season_pitch_detail"]["all"] if r["pct"] >= 12]
+    def best(k):
+        c = [(r["ranks"][k]["rank"] / r["ranks"][k]["total"], r["name"]) for r in rows if r.get("ranks", {}).get(k, {}).get("rank")]
+        return min(c) if c else (1, None)
+    sw, gb = best("swstr_pct"), best("gb_pct")
+    main = max(d["season_pitch_detail"]["all"], key=lambda r: r["count"])["name"]
+    if sw[0] <= .3: watch = f"{sw[1]}で空振りを奪う場面"
+    elif gb[0] <= .3: watch = f"{gb[1]}でゴロを打たせる場面"
+    else: watch = f"軸の{main}をどう使って打ち取るか"
+    return catch, weapon, weak, watch
+
+NOTE_KEYS = (("制球", "bb_pct"), ("奪三振", "k_pct"), ("空振り", "swstr_pct"), ("ゴロ", "gb_pct"))
+for lg, base in (("npb", BASE), ("mlb", R + "MLB/2026年/公式戦/pitcher_cards_numeric/")):
+    hub = json.load(open(R + f"hub/{lg}_pitcher.json", encoding="utf-8"))["players"]
+    norm = lambda n: re.sub(r"^h_|[\s_.．]", "", unicodedata.normalize("NFKC", n))
+    files = {norm(f[:-8]): f for f in os.listdir(base) if f.endswith(".gz")}
+    seas = [(p, p["seasons"][-1]) for p in hub if p["seasons"][-1]["y"] == 2026]
+    out = {}
+    for p, s in seas:
+        hand = lg == "npb" and p["name"] in P
+        if not hand and (s.get("ip") or 0) < 20: continue
+        k = norm(p["name"]) if lg == "npb" else norm(p["id"])
+        f = files.get(k) or files.get(norm(p["id"]))
+        if not f and lg == "npb":
+            short = re.sub(r"^[A-Za-z]", "", k)
+            c = [v for kk, v in files.items() if len(short) >= 3 and (kk == short or re.sub(r"^[A-Za-z]", "", kk) == short)]
+            f = c[0] if len(c) == 1 else None
+        if not f: continue
+        d = json.load(gzip.open(base + f, "rt", encoding="utf-8"))
+        rk = d["rankings"]
+        stats = [[lab, dots(rk[key]["rank"], rk[key]["total"])] for lab, key in NOTE_KEYS if rk.get(key, {}).get("rank")]
+        fb = next((r for r in d["season_pitch_detail"]["all"] if r["name"] in ("ストレート", "フォーシーム")), None)
+        v = (fb or {}).get("ranks", {}).get("avg_vel")
+        if v and v.get("rank"): stats.append(["球の速さ", dots(v["rank"], v["total"])])
+        levels = dict(stats)
+        for lab, key in (("打たれにくさ", "hit_pct"), ("長打", "xbh_pct")):
+            if rk.get(key, {}).get("rank"): levels[lab] = dots(rk[key]["rank"], rk[key]["total"])
+        rl = role(s); col = "ip" if rl == "先発" else "g"
+        peers = [x.get(col) or 0 for _, x in seas if role(x) == rl and (x.get("ip") or 0) >= 30]
+        stats.append(["投げる量" if col == "ip" else "登板の多さ", dots(1 + sum(x > (s.get(col) or 0) for x in peers), max(len(peers), 1))])
+        stats = [[n, lv, NOTE[n][lv - 1]] for n, lv in stats]
+        if hand:
+            catch, _, _, watch, trivia, page = P[p["name"]]; weapon, weak = WW[p["name"]]
+        else:
+            catch, weapon, weak, watch = auto_text(levels, d, rl, s); trivia, page = [], None
+        x = {"catch": catch, "stats": stats, "pitches": strong_pitches(d), "weapon": weapon, "weak": weak, "watch": watch, "trivia": trivia, "src": (W + page) if page and trivia else None}
+        if not hand: x["auto"] = 1
+        out[p["id"]] = x
+    json.dump(out, open(R + f"hub/profile_{lg}_pitcher.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    print(lg, "紹介", len(out), "手書き", sum("auto" not in x for x in out.values()), "対象(投球回20以上)", sum((s.get("ip") or 0) >= 20 for _, s in seas))

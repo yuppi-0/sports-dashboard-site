@@ -235,13 +235,15 @@ function featSections(secs) {      // [[見出し, [文, ...] または [[球種
   box.appendChild(el("div", "note", "※ 2026年の記録を、同じ年の他の選手(球種の評価は同じ球種を投げる投手)と比べて自動で作っています。「かなり」は上位2割が目安です。数値は載せていません。"));
   return box;
 }
-let profiles = null;
-async function loadProfiles() {      // ひと目でわかる紹介(見本)。今はNPB投手の10人だけ
-  if (!profiles) { try { const r = await fetch("data/hub/profile_npb_pitcher.json?v=" + VERQ); profiles = r.ok ? await r.json() : {}; } catch (e) { profiles = {}; } }
-  return st.lg === "npb" && st.kind === "pitcher" ? profiles : {};
+const profiles = {};
+async function loadProfiles() {      // ひと目でわかる紹介(投手)。カードを開いた時に読み込む
+  if (st.kind !== "pitcher") return {};
+  const f = `profile_${st.lg}_pitcher`;
+  if (!profiles[f]) { try { const r = await fetch(`data/hub/${f}.json?v=` + VERQ); profiles[f] = r.ok ? await r.json() : {}; } catch (e) { profiles[f] = {}; } }
+  return profiles[f];
 }
 function profileBox(x) {
-  const box = el("div", "prof"), h = el("h3", "b", "ひと目でわかる紹介"); h.appendChild(el("span", "mihon", "見本")); box.appendChild(h);
+  const box = el("div", "prof"); box.appendChild(el("h3", "b", "ひと目でわかる紹介"));
   box.appendChild(el("p", "catch", x.catch));
   const g = el("div", "abil");
   x.stats.forEach(([name, n, note]) => {
@@ -259,7 +261,7 @@ function profileBox(x) {
     if (x.src) { const n = el("div", "note", "出典: "); const a = el("a", null, "日本語版Wikipedia"); a.href = encodeURI(x.src); a.target = "_blank"; a.rel = "noopener noreferrer"; n.appendChild(a); n.appendChild(document.createTextNode("(CC BY-SA 4.0)をもとに要約")); t.appendChild(n); }
     box.appendChild(t);
   }
-  box.appendChild(el("div", "note", "※ 帯は2026年の同じ役割(先発・救援)の投手の中の位置で、5つすべてが上位2割です。文章はAIが成績をもとに書いています。"));
+  box.appendChild(el("div", "note", "※ 帯は2026年の同じ役割(先発・救援)の投手の中の位置で、5つすべてが上位2割です。" + (x.auto ? "文章は成績の順位から自動で組み立てています。" : "文章はAIが成績をもとに書いています。")));
   return box;
 }
 function withStyle(secs, p, sea) {
@@ -630,7 +632,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261231b`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261231c`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
