@@ -192,9 +192,11 @@
     .mt th{ padding-bottom:1px; } .mt td{ padding-top:2px; padding-bottom:2px; line-height:1.35; }
     .card .sub{ margin-top:0; }
   }
-  /* 年度別成績の色分け */
-  .st td.h.top15{ background:rgba(18,165,178,.45); } .st td.h.top30{ background:rgba(18,165,178,.28); } .st td.h.top40{ background:rgba(18,165,178,.14); }
-  .st td.h.bot60{ background:rgba(238,122,151,.10); } .st td.h.bot70{ background:rgba(238,122,151,.20); } .st td.h.bot85{ background:rgba(238,122,151,.40); }
+  /* 年度別成績: 背景は塗らず、上位は青緑・下位は赤の文字。1行おきに薄い帯、通算の行は別の色 */
+  .st tbody tr:nth-child(even) td{ background:rgba(255,255,255,.03); }
+  .st td.h.top15{ color:#5eead4; font-weight:800; } .st td.h.top30, .st td.h.top40{ color:#8fd9d0; }
+  .st td.h.bot60, .st td.h.bot70{ color:#f0a9bb; } .st td.h.bot85{ color:#ff8fab; font-weight:800; }
+  .st tbody tr.tot td{ background:rgba(59,130,246,.24); border-top:2px solid var(--blue); color:#fff; font-weight:800; }
   /* 球種別成績の見出し・位置・文字の大きさを、他の欄にそろえる */
   .det .pcs .section{ padding:0; margin:0; background:transparent; border:0; }
   .det .pcs .section-title{ padding:0; margin:14px 0 6px; gap:8px; } .det .pcs .section-title .label{ font-size:14px; font-weight:700; letter-spacing:0; }
@@ -209,6 +211,11 @@
   .pw{ display:grid; grid-template-columns:auto 1fr; gap:5px 12px; margin:12px 0 0; font-size:14.5px; line-height:1.6; } .pw dt{ color:var(--bt); font-weight:700; white-space:nowrap; } .pw dd{ margin:0; }
   .trivia{ margin-top:12px; background:var(--panel2); border-radius:8px; padding:8px 12px; max-width:760px; } .trivia h4{ margin:0 0 2px; font-size:13.5px; color:var(--gold); } .trivia ul{ margin:0; padding-left:18px; font-size:14px; line-height:1.7; } .trivia a{ color:var(--bt); }
   .more-feat{ margin-top:10px; } .more-feat>summary{ cursor:pointer; color:var(--bt); font-size:13.5px; padding:6px 0; }
+  /* 球種別成績の行間を詰める */
+  .det .pcs .pmix-table th{ padding-top:4px; padding-bottom:4px; }
+  .det .pcs .pmix-table td{ padding-top:2px; padding-bottom:2px; line-height:1.2; }
+  .det .pcs .pmix-val{ line-height:1.15; } .det .pcs .prk{ margin-top:0; padding-top:0; padding-bottom:0; line-height:1.2; }
+  .det .pcs .pmix-count-sub{ margin-top:0; }
 </style>
 </head>
 <body>
@@ -242,7 +249,7 @@
   <div>※ 誤りの指摘・掲載内容の削除依頼は <a href="https://github.com/yuppi-0/sports-dashboard-site/issues" target="_blank" rel="noopener noreferrer">こちら</a> からご連絡ください。</div>
 </footer>
 <button id="top" type="button" aria-label="先頭へ戻る">▲</button>
-<script src="pitch-section.js?v=20261230v"></script>
-<script src="player-hub.js?v=20261230v"></script>
+<script src="pitch-section.js?v=20261230w"></script>
+<script src="player-hub.js?v=20261230w"></script>
 </body>
 </html>
