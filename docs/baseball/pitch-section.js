@@ -233,9 +233,8 @@ function render(host, d, league, tags) {
   const table = hand => pitchDetailTableHtml((d.season_pitch_detail || {})[hand], d.season_totals && d.season_totals[hand], undefined, (tags && tags[hand]) || undefined, ranks(hand));
   host.innerHTML = '<div class="section section-pitchdetail">' + sectionHeader({ bar: "var(--blue)", label: "シーズン球種別成績", labelColor: "var(--text-bright)" }) +
     '<div class="section-body"><div class="hand-toggle season-pmix-hand-toggle"><button class="hand-btn active" data-hand="all">全体</button><button class="hand-btn" data-hand="vsR">対右</button><button class="hand-btn" data-hand="vsL">対左</button></div><div class="pmix-wrap">' + table("all") + "</div></div></div>";
-  const bar = host.querySelector(".hand-toggle"), wrap = host.querySelector(".pmix-wrap"), title = host.querySelector(".section-title");
+  const bar = host.querySelector(".hand-toggle"), wrap = host.querySelector(".pmix-wrap");
   bar.addEventListener("click", e => { const btn = e.target.closest(".hand-btn"); if (!btn) return; bar.querySelectorAll(".hand-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); wrap.innerHTML = table(btn.dataset.hand); });
-  title.addEventListener("click", () => { const body = title.nextElementSibling, c = body.classList.toggle("collapsed"); title.querySelector(".chev").style.transform = c ? "rotate(-90deg)" : "rotate(0deg)"; });
 }
 return { render };
 })();
