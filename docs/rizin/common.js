@@ -1,6 +1,6 @@
 // RIZIN共通: データ読み込み・選手ごとの集計
 var RZ = (function () {
-  var VER = '20261231a';
+  var VER = '20261231b';
   function flagEmoji(c) {
     if (!c || !/^[A-Za-z]{2}$/.test(c)) return '';
     var map = {JPN: '🇯🇵'}; return map[c] || '';
@@ -15,12 +15,13 @@ var RZ = (function () {
       fetch('data/videos.json' + t).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
       fetch('data/fighters.json' + t).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
       fetch('data/profiles.json' + t).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
-      fetch('data/videos_other.json' + t).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })]).then(function (a) {
-      var prof = a[3] || {}, vo = a[4] || {};
+      fetch('data/videos_other.json' + t).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
+      fetch('data/fightnotes.json' + t).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })]).then(function (a) {
+      var prof = a[3] || {}, vo = a[4] || {}, fnotes = a[5] || {};
       var evs = a[0].events, vids = a[1] || {}, car = (a[2] || {}).fighters || {}, fm = {}, byDN = {};
       evs.forEach(function (e) {
         e.fights.forEach(function (f, idx) {
-          f.e = e; f.k = key(e, f); f.v = vids[f.k] || null; byDN[e.date + '|' + f.a.n] = f; byDN[e.date + '|' + f.b.n] = f;
+          f.e = e; f.k = key(e, f); f.v = vids[f.k] || null; f.hn = fnotes[f.k] || null; byDN[e.date + '|' + f.a.n] = f; byDN[e.date + '|' + f.b.n] = f;
           [['a', 'b'], ['b', 'a']].forEach(function (p) {
             var me = f[p[0]], op = f[p[1]];
             var o = fm[me.n] || (fm[me.n] = {name: me.n, flag: me.f, W: 0, L: 0, D: 0, N: 0, win: {KO: 0, 一本: 0, 判定: 0, 反則: 0}, loss: {KO: 0, 一本: 0, 判定: 0, 反則: 0}, fights: [], last: ''});

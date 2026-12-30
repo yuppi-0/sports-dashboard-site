@@ -16,7 +16,7 @@ input{flex:1;font-size:16px}
 .f{padding:10px 12px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center}
 .f:first-child{border-top:0}
 .vs{font-size:14px;line-height:1.5}
-.w{font-weight:800;color:#fff}.l{color:var(--dim)}
+.w{font-weight:800;color:#fff}.l{color:var(--dim)}.rs{display:inline-block;min-width:22px;text-align:center;border-radius:5px;padding:1px 5px;font-size:11px;font-weight:800;margin-right:4px;vertical-align:1px}.rs.W{background:var(--win);color:#06101f}.rs.L{border:1px solid #6b2630;color:#f08a94}.rs.D,.rs.N{background:var(--draw);color:#06101f}.fct{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.fct span{font-size:11px;border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:#b9c6e4;background:#0b1426}.hn{margin-top:5px;font-size:12px;line-height:1.6;color:#d3dcf0}.hn i{font-style:normal;font-size:10px;color:#c4b5fd;border:1px solid #5b4a9c;border-radius:5px;padding:0 5px;margin-right:6px}
 .mm{font-size:12px;color:var(--dim);grid-column:1}
 .f .vl2{grid-row:1/3;grid-column:2}
 </style></head><body>
@@ -26,10 +26,25 @@ input{flex:1;font-size:16px}
 <script>
 var D=null,E=RZ.esc,openSet={};
 function nm(s){return '<span class="name" data-n="'+E(s.n)+'">'+RZ.flag(s.f)+E(s.n)+'</span>'}
-function fight(f){var wa=f.a.r==='W',wb=f.b.r==='W';
-  return '<div class="f"><div class="vs"><span class="'+(wa?'w':'l')+'">'+(wa?'○ ':'')+nm(f.a)+'</span> vs <span class="'+(wb?'w':'l')+'">'+nm(f.b)+(wb?' ○':'')+'</span>'+(f.mma?'':'<span class="tagk">MMA以外</span>')+'</div>'+
+function sd(s){return '<span class="rs '+s.r+'">'+({W:'勝',L:'負',D:'分',N:'NC'}[s.r]||'')+'</span>'+nm(s)}
+var NOTE={},MEET={};
+function prep(){
+  D.fighters.forEach(function(o){if(o.career)o.career.fights.forEach(function(x){if(x.n)NOTE[x.d+'|'+o.name]=x.n})});
+  D.events.forEach(function(e){e.fights.forEach(function(f){var k=[f.a.n,f.b.n].sort().join('|');(MEET[k]=MEET[k]||[]).push({d:e.date,f:f})})});
+}
+function facts(f){
+  var t=[],n=NOTE[f.e.date+'|'+f.a.n]||NOTE[f.e.date+'|'+f.b.n];if(n)t.push(n);
+  var k=[f.a.n,f.b.n].sort().join('|'),prev=(MEET[k]||[]).filter(function(m){return m.d<f.e.date}).sort(function(x,y){return x.d<y.d?1:-1});
+  if(prev.length){var p=prev[0],w=p.f.a.r==='W'?p.f.a.n:p.f.b.r==='W'?p.f.b.n:null;t.push('再戦（前回 '+p.d.slice(0,4)+'年'+(+p.d.slice(5,7))+'月：'+(w?w+'の勝ち':'勝敗なし')+'）')}
+  if(f.rd===1&&(f.mc==='KO'||f.mc==='一本'))t.push('1ラウンド決着');
+  else if(f.mc==='判定'&&f.rd>=3)t.push('フルラウンドの判定決着');
+  return t;
+}
+function fight(f){
+  var ft=facts(f).map(function(x){return '<span>'+E(x)+'</span>'}).join('');
+  return '<div class="f"><div class="vs"><span class="'+(f.a.r==='W'?'w':'l')+'">'+sd(f.a)+'</span> vs <span class="'+(f.b.r==='W'?'w':'l')+'">'+sd(f.b)+'</span>'+(f.mma?'':'<span class="tagk">MMA以外</span>')+'</div>'+
    '<span class="vl2">'+RZ.videoHtml(f)+'</span>'+
-   '<div class="mm">'+E(f.no)+' '+(f.kg?f.kg+'kg ':'')+'｜'+E(f.m)+(f.rd?'（'+f.rd+'R'+(f.tm?' '+E(f.tm):'')+'）':'')+'</div></div>'}
+   '<div class="mm">'+E(f.no)+' '+(f.kg?f.kg+'kg ':'')+'｜'+E(RZ.resultText(f))+(ft?'<div class="fct">'+ft+'</div>':'')+(f.hn?'<div class="hn"><i>🤖 見どころ</i>'+E(f.hn)+'</div>':'')+'</div></div>'}
 function render(){
   var q=document.getElementById('q').value.trim().toLowerCase(),y=document.getElementById('yr').value,out='';
   D.events.forEach(function(e){
@@ -42,7 +57,7 @@ function render(){
   });
   document.getElementById('m').innerHTML=out||'<div class="msg">該当なし</div>';
 }
-RZ.load().then(function(d){D=d;var ys={};d.events.forEach(function(e){ys[e.date.slice(0,4)]=1});
+RZ.load().then(function(d){D=d;prep();var ys={};d.events.forEach(function(e){ys[e.date.slice(0,4)]=1});
   document.getElementById('yr').innerHTML='<option value="">全期間</option>'+Object.keys(ys).sort().reverse().map(function(y){return '<option>'+y+'</option>'}).join('');
   openSet[d.events[0].title]=true;render()},function(){document.getElementById('m').innerHTML='<div class="msg">データを読み込めませんでした（まだ最初の取り込みが終わっていない可能性があります）</div>'});
 document.getElementById('q').oninput=render;document.getElementById('yr').onchange=render;
