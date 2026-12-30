@@ -30,6 +30,11 @@ MLB = {
  "最優秀防御率": "robbie ray/corbin burnes|justin verlander/julio urias|gerrit cole/blake snell|tarik skubal/chris sale|tarik skubal/paul skenes|cam schlittler/jacob misiorowski",
  "最多奪三振": "robbie ray/zack wheeler|gerrit cole/corbin burnes|kevin gausman/spencer strider|tarik skubal/chris sale|garrett crochet/logan webb|gavin williams/jacob misiorowski",
 }
+# 2020年以前の沢村賞・MVP・新人王(2026年に在籍するNPB選手ぶん)。出典は同じWikipediaの各賞のページ
+NPB_OLD = {"沢村賞": {"前田健太": [2010, 2015], "大野雄大": [2020], "涌井秀章": [2009], "田中将大": [2011, 2013]},
+ "MVP": {"坂本勇人": [2019], "山川穂高": [2018], "山田哲人": [2015], "柳田悠岐": [2015, 2020], "田中将大": [2013]},
+ "新人王": {"京田陽太": [2017], "則本昂大": [2013], "坂本勇人": [2008], "大瀬良大地": [2014], "小川泰弘": [2013], "山﨑康晃": [2015], "平良海馬": [2020], "戸郷翔征": [2020], "有原航平": [2015],
+            "森下暢仁": [2020], "源田壮亮": [2017], "田中将大": [2007], "益田直也": [2012], "石川雅規": [2002], "近本光司": [2019], "高梨裕稔": [2016]}}
 BAT = {"首位打者", "本塁打王", "打点王", "盗塁王"}
 PIT = {"沢村賞", "サイ・ヤング賞", "最多勝", "最優秀防御率", "最多奪三振", "最多セーブ"}
 
@@ -60,6 +65,11 @@ for lg, table in (("npb", NPB), ("mlb", MLB)):
                 elif len({key(p["name"]) for p in hit}) > 1: missing.append(f"{y} {title} {name}(候補が複数)")
                 else:
                     for p in hit: p.setdefault("aw", []).append([y, title])
+    for title, who in (NPB_OLD.items() if lg == "npb" else []):
+        for name, years in who.items():
+            hit = [p for k in ("pitcher", "batter") for p in idx.get((k, key(name)), []) if any(x["y"] == 2026 for x in p["seasons"])]
+            if not hit: missing.append(f"旧 {title} {name}")
+            for p in hit: p.setdefault("aw", []).extend([y, title] for y in years)
     for kind, d in data.items():
         for p in d["players"]:
             if "aw" in p: p["aw"].sort(key=lambda a: -a[0])

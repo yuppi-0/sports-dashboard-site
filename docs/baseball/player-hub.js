@@ -270,15 +270,20 @@ function profileBox(x) {
   box.appendChild(el("div", "note", "※ ●は2026年の同じ役割(先発・救援)の投手の中の位置で、5つが上位2割です。文章はAIが成績をもとに書いています。"));
   return box;
 }
+function withStyle(secs, p, sea) {
+  const out = secs.filter(s => s[0] !== "球種構成").map(s => [s[0], s[1].slice()]), d = out.find(s => s[0] === "選手詳細");
+  if (d) d[1] = [...new Set([...styleLines(p, sea), ...d[1].filter(t => t !== "目立った偏りがなく、平均的な内容" || !styleLines(p, sea).length)])];
+  return out;
+}
 function featArea(p, sea) {
   if (!sea || sea.y !== 2026) return featBox(p, sea);
   const area = el("div");
   area.appendChild(el("div", "none", "読み込み中…"));
   Promise.all([loadFeat(), loadProfiles()]).then(([d, pr]) => {
     const s = d[p.id] || d[p.alt], x = pr[p.id]; area.textContent = "";
-    if (!x) { area.appendChild(s ? featSections(s) : featBox(p, sea)); return; }
+    if (!x) { area.appendChild(s ? featSections(withStyle(s, p, sea)) : featBox(p, sea)); return; }
     area.appendChild(profileBox(x));      // 紹介がある選手は、細かい特徴は折りたたむ
-    if (s) { const det = el("details", "more-feat"); det.appendChild(el("summary", null, "くわしい特徴(球種ごとの評価)")); det.appendChild(featSections(s)); area.appendChild(det); }
+    if (s) { const det = el("details", "more-feat"); det.appendChild(el("summary", null, "くわしい特徴(球種ごとの評価)")); det.appendChild(featSections(withStyle(s, p, sea))); area.appendChild(det); }
   });
   return area;
 }
@@ -386,7 +391,7 @@ function detail(p, sea) {
     n.appendChild(document.createTextNode("」(CC BY-SA 4.0)の年度別成績を、当サイトの数字と年度ごとに照合して一致したものだけ取り込んでいます。"));
     d.appendChild(n);
   }
-  d.appendChild(el("div", "note", "※ 色は、同じ年に一定以上出場した選手の中の位置です(青緑が上位、赤が下位)。勝利や本塁打などの数は、上位だけに色を付けています。"));
+  d.appendChild(el("div", "note", "※ 文字の色は、同じ年に一定以上出場した選手の中の位置です(青緑が上位、赤が下位)。勝利や本塁打などの数は、上位だけに色を付けています。"));
   if (DATA_ON && st.kind === "pitcher") d.appendChild(dataArea(p));
   d.appendChild(featArea(p, sea));
   d.appendChild(videosBox(p));
@@ -407,12 +412,44 @@ function teamTag(t) {      // チーム名を、チームカラーの小さな�
 
 function bullets(text) {      // 概要は、1文ずつの箇条書き。大半の投手に当てはまる「オーバースロー」は出さない
   const u = el("ul", "ovs");
-  String(text).replace(/オーバースロー(から(投げる)?|の)?/g, "").split("。").map(s => s.trim()).filter(Boolean).forEach(s => u.appendChild(el("li", null, s)));
+  (Array.isArray(text) ? text : String(text).replace(/オーバースロー(から(投げる)?|の)?/g, "").split("。").map(s => s.trim()).filter(Boolean)).forEach(s => u.appendChild(el("li", null, s)));
   return u;
 }
 
 // 受賞・タイトル(2021年以降)は p.aw = [[年, 賞の名前], ...]。年度別成績の「特記」に出す
-function card(p, v, ls, rank) {
+// ---- 閉じたカードの紹介(最大3行): 今季の受賞 → 過去の主な受賞 → 通算の節目 → 今の立ち位置 ----
+const MAJOR = ["MVP", "沢村賞", "サイ・ヤング賞", "新人王"];
+function intro(p, sea) {
+  const pit = st.kind === "pitcher", npb = st.lg === "npb", W0 = WEIGHT[st.kind], out = [], aw = p.aw || [];
+  const now = aw.filter(a => a[0] === 2026).map(a => a[1]).sort((a, b) => (MAJOR.indexOf(a) + 1 || 9) - (MAJOR.indexOf(b) + 1 || 9));
+  if (now.length) out.push(`2026年の${now.slice(0, 3).join("・")}${now.length > 3 ? "など" : ""}`);
+  const past = aw.filter(a => a[0] < 2026), big = MAJOR.map(t => [t, past.filter(a => a[1] === t).map(a => a[0]).sort()]).filter(x => x[1].length);
+  if (big.length === 1 && big[0][1].length === 1) out.push(`${big[0][1][0]}年に${big[0][0]}を受賞`);
+  else if (big.length) out.push(big.slice(0, 2).map(([t, ys]) => `${t}（${ys.length > 3 ? ys.length + "回" : ys.join("・") + "年"}）`).join("・") + "の受賞経験");
+  else if (past.length && !now.length) { const last = past.slice().sort((a, b) => b[0] - a[0])[0]; out.push(`${last[0]}年の${last[1]}`); }
+  // 通算の成績。手元の記録はNPBが2005年、MLBが2021年からなので、その年から出ている選手は「以上」にする
+  const first = Math.min(...p.seasons.map(s => s.y)), full = first > (npb ? 2005 : 2021), head = npb ? "通算" : (full ? "通算" : "2021年以降で"), tail = full ? "" : "以上";
+  const sum = (k) => p.seasons.reduce((a, s) => a + (s[k] || 0), 0);
+  const total = (list) => { const got = list.filter(([k, min]) => sum(k) >= min).map(([k, , unit]) => `${sum(k)}${unit}`); if (got.length) out.push(head + got.slice(0, 2).join("・") + tail); };
+  total(pit ? [["w", 20, "勝"], ["s", 20, "セーブ"], ["hld", 30, "ホールド"]] : [["h", 200, "安打"], ["hr", 30, "本塁打"]]);
+  // 立ち位置
+  const age = npb ? ageOf(p, 2026) : null, prev = p.seasons.find(s => s.y === 2025), ch = careerHigh(p), best = !!ch && ch.y === 2026 && p.seasons.length > 1, unit = pit ? "投球回" : "打席";
+  const main = (sea[W0] || 0) >= (pit ? (roleOf(sea) === "先発" ? 80 : 30) : 250), nth = `1軍${p.seasons.length}年目${tail}`, young = age != null && age <= 24 ? `${age}歳の若手。` : "";
+  let who;
+  if (p.seasons.length === 1) who = `${age != null && age <= 25 ? age + "歳、" : ""}今季が1軍1年目`;
+  else if (age != null && age >= 33) who = best ? `${age}歳のベテランながら、今季がキャリアハイ` : main ? `${age}歳のベテランとしてチームを支える` : `${age}歳のベテラン`;
+  else if (prev && prev.t !== sea.t) who = `今季から${sea.t}でプレー`;
+  else if (pit && prev && roleOf(prev) !== roleOf(sea) && roleOf(sea) === "先発" && main) who = "今季は先発に回って投げた";
+  else if (best && main) who = `${young}今季は自己最多の${unit}`;
+  else if (prev && main && (sea[W0] || 0) >= 2 * (prev[W0] || 0)) who = "今季は出番を大きく増やした";
+  else if (young) who = `${age}歳の若手`;
+  else who = main ? `${nth}の主力` : nth;
+  out.push(who);
+  return out.length > 3 ? [...out.slice(0, 2), out[out.length - 1]] : out;
+}
+const styleLines = (p, sea) => p.ai && p.ai.ov && sea && sea.y === 2026 ? String(p.ai.ov).replace(/オーバースロー(から(投げる)?|の)?/g, "").split("。").map(s => s.trim()).filter(Boolean) : [];
+
+function card(p, v, ls, rank, pinned) {      // pinned: PCの右側に出す、常に開いたカード
   const c = el("article", "card");
   const top = el("div", "top"); top.setAttribute("role", "button"); top.tabIndex = 0; top.setAttribute("aria-expanded", "false");
   const l = el("div", "who"), nmEl = el("div", "nm");
@@ -422,7 +459,7 @@ function card(p, v, ls, rank) {
   sub.appendChild(document.createTextNode([age != null ? age + "歳" : null, (st.kind === "batter" && st.lg === "npb" && ls.pos) ? posName(ls.pos) : null].filter(Boolean).join(" ・ ") + (st.year === "all" && y < 2026 ? `（${y}年）` : "")));
   l.appendChild(sub);
   top.appendChild(l); c.appendChild(top); c.appendChild(el("span", "arrow", "▾")); { const hl = headline(p, ls), useAi = p.ai && p.ai.ov && ls && ls.y === 2026, ovt = useAi ? p.ai.ov : autoOv(p, ls);
-    if (hl.text || ovt) { const o = el("div", "ov" + (hl.dim ? " dim" : "")); const h1 = el("div", "ovh"); if (hl.text) h1.appendChild(el("b", "ovl", hl.text)); o.appendChild(h1); if (ovt) o.appendChild(bullets(ovt)); c.appendChild(o); } }
+    if (hl.text || ovt) { const o = el("div", "ov" + (hl.dim ? " dim" : "")); const h1 = el("div", "ovh"); if (hl.text) h1.appendChild(el("b", "ovl", hl.text)); o.appendChild(h1); if (ls && ls.y === 2026) o.appendChild(bullets(intro(p, ls))); else if (ovt) o.appendChild(bullets(ovt)); c.appendChild(o); } }
   // 3行の小さな表: 表示中の年(または通算) / 初活躍年 / キャリアハイ  — 同じ項目で並べる
   const all = colsNow(), keys = MINI[st.kind].slice(); if (st.key && !keys.includes(st.key)) keys.push(st.key);
   const cols = keys.map(k => all.find(x => x[0] === k)).filter(Boolean);
@@ -451,6 +488,7 @@ function card(p, v, ls, rank) {
     if (d) { d.remove(); c.classList.remove("open"); top.setAttribute("aria-expanded", "false"); return; }
     c.appendChild(detail(p, ls)); c.classList.add("open"); top.setAttribute("aria-expanded", "true");
   };
+  if (pinned) { c.classList.add("open"); c.appendChild(detail(p, ls)); top.removeAttribute("role"); top.removeAttribute("tabindex"); top.removeAttribute("aria-expanded"); return c; }
   c.addEventListener("click", (e) => { if (e.target.closest(".det,a,button,iframe")) return; toggle(); });
   top.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
   return c;
@@ -485,13 +523,49 @@ function resetFilters() {
   fillMin(); fillSelects(); render();
 }
 
+// ---- PC: 左に選手の一覧(固定)、右に選んだ選手の詳細。画面の高さいっぱいを使い、左右を別々にスクロールする ----
+const APP = window.matchMedia("(min-width:900px)").matches;
+window.matchMedia("(min-width:900px)").addEventListener("change", () => location.reload());
+if (APP) {
+  document.documentElement.classList.add("app");
+  const app = el("div"), left = el("aside"), main = el("main"), host = el("div"); app.id = "app"; left.id = "left"; main.id = "pane"; host.id = "detail"; left.setAttribute("aria-label", "選手の一覧");
+  const bar = $("#bar"); bar.querySelector(".row.main").prepend(el("b", "brand", "選手まとめ"));
+  left.appendChild($("#q")); left.appendChild($("#filters")); left.appendChild($(".tools")); left.appendChild($("#wrap"));
+  main.appendChild(host); main.appendChild($("footer")); app.appendChild(left); app.appendChild(main); bar.after(app);
+}
+const seaOf = (p) => st.year === "all" ? latest(p) : p.seasons.find(s => String(s.y) === st.year);
+function sideList(list) {
+  const side = el("div", "side"), pane = $("#detail");
+  const col = colsNow().find(c => c[0] === st.key);
+  const show = (i) => {
+    const { p, v } = list[i]; st.sel = p.id;
+    [...side.children].forEach((b, k) => { b.classList.toggle("on", k === i); if (k === i) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
+    pane.textContent = ""; pane.appendChild(card(p, v, seaOf(p), i + 1, true)); $("#pane").scrollTop = 0;
+  };
+  list.forEach(({ p, v }, i) => {
+    const s = seaOf(p), b = el("button", "item"); b.type = "button";
+    b.appendChild(el("span", "ino", i + 1));
+    const who = el("span", "iwho"); who.appendChild(el("span", "in", niceName(p.name)));
+    const m = el("span", "im"); if (s.t) m.appendChild(teamTag(s.t)); if (TEAM_COLOR[s.t]) b.style.setProperty("--tc", TEAM_COLOR[s.t]);
+    m.appendChild(document.createTextNode(st.kind === "pitcher" ? roleWord(p, s) : (st.lg === "npb" && s.pos ? posName(s.pos) : "野手"))); who.appendChild(m); b.appendChild(who);
+    if (col) { const k = el("span", "ik"); k.appendChild(el("b", null, fmt(v[col[0]], col[2]))); k.appendChild(el("span", null, col[1])); b.appendChild(k); }
+    b.addEventListener("click", () => show(i));
+    side.appendChild(b);
+  });
+  const at = Math.max(0, list.findIndex(x => x.p.id === st.sel));
+  show(at);
+  return side;
+}
+
 function render() {
   updFtog();
   const list = filtered();
   $("#count").textContent = `${list.length}人`;
   const wrap = $("#wrap"); wrap.textContent = "";
+  if (APP) $("#detail").textContent = "";
   saveHash();
   if (!list.length) { const e = el("div", "empty", "該当する選手がいません。"); const b = el("button", "more", "条件をリセット"); b.type = "button"; b.addEventListener("click", resetFilters); e.appendChild(el("br")); e.appendChild(b); wrap.appendChild(e); return; }
+  if (APP) { wrap.appendChild(sideList(list)); return; }
   const box = el("div", "list");
   list.slice(0, st.show).forEach(({ p, v }, i) => box.appendChild(card(p, v, st.year === "all" ? latest(p) : p.seasons.find(s => String(s.y) === st.year), i + 1)));
   wrap.appendChild(box);
@@ -536,7 +610,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261230v`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261230x`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
