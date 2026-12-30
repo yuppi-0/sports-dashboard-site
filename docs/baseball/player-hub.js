@@ -322,15 +322,13 @@ function card(p, v, ls, rank) {
   });
   c.appendChild(blks);
   // スマホ用: 同じ内容を、3行の小さな表にして高さを詰める（PCではCSSで非表示）
-  const mt = el("table", "mt"), mh = el("tr"); mh.appendChild(el("th")); cols.forEach(([k, labl]) => mh.appendChild(el("th", k === st.key ? "on" : "", labl)));
+  const mt = el("table", "mt"), mh = el("tr"); mh.appendChild(el("th")); cols.forEach(([k, labl]) => mh.appendChild(el("th", (["g", "w", "l"].includes(k) ? "nw " : "") + (k === st.key ? "on" : ""), labl)));
   const mth = el("thead"); mth.appendChild(mh); mt.appendChild(mth); const mb = el("tbody");
-  const chs = careerHigh(p), sameCH = st.year !== "all" && !!chs && chs.y === Number(st.year);     // 表示中の年がキャリアハイなら、同じ数字の2行目は出さず、札だけ付ける
+  const chs = careerHigh(p);     // キャリアハイが表示中の年と同じでも、必ず2行にして、選手ごとの高さと列の位置を揃える
   [[st.year === "all" ? "通算" : `${st.year}年`, "", v], ["キャリアハイ", chs ? `（${chs.y}年）` : "", chs]].forEach(([name, yr, sea], i) => {
-    if (i && sameCH) return;
     const r = el("tr"), lc = el("td", "lb" + (i ? " g" : ""));
     lc.appendChild(el("span", "ln", name));
     if (yr) lc.appendChild(el("span", "ly", yr));
-    if (!i && sameCH) lc.appendChild(el("span", "bdg", "キャリアハイ"));
     r.appendChild(lc);
     cols.forEach(([k, , d]) => r.appendChild(el("td", k === st.key ? "on" : "", sea ? fmt(sea[k], d) : "—"))); mb.appendChild(r);
   });
@@ -425,7 +423,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261230l`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261230m`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
