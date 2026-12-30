@@ -120,6 +120,14 @@
   .ovh{ display:block; } .ovs{ margin-top:3px; font-size:14px; line-height:1.6; color:var(--text); font-weight:400; } .ov.dim .ovs{ color:var(--dim); }
   .fl{ color:var(--bt); font-weight:700; font-size:13px; } .feat li{ margin-top:5px; }
   @media(min-width:900px){ .card .ov{ -webkit-line-clamp:3; } }
+
+  /* チームカラー: カードの左の帯と、チーム名の札 */
+  .card{ border-left:4px solid var(--tc, var(--line)); }
+  .tm{ display:inline-block; padding:1px 7px; border-radius:5px; font-size:11.5px; font-weight:700; line-height:1.6; margin-right:6px; background:rgba(148,163,184,.2); white-space:nowrap; }
+  .det .st .tm{ margin-right:0; font-size:11px; padding:0 5px; }
+  /* 成績の行見出し: 「該当年度」「キャリアハイ」と年の2段 */
+  .mt td.lb .ln{ display:block; line-height:1.35; } .mt td.lb .ly{ display:block; font-size:10.5px; font-weight:600; color:var(--dim); line-height:1.35; white-space:nowrap; }
+  .mt td.lb .bdg{ margin-left:4px; }
 </style>
 </head>
 <body>
@@ -153,6 +161,6 @@
   <div>※ 誤りの指摘・掲載内容の削除依頼は <a href="https://github.com/yuppi-0/sports-dashboard-site/issues" target="_blank" rel="noopener noreferrer">こちら</a> からご連絡ください。</div>
 </footer>
 <button id="top" type="button" aria-label="先頭へ戻る">▲</button>
-<script src="player-hub.js?v=20261230j"></script>
+<script src="player-hub.js?v=20261230k"></script>
 </body>
 </html>
