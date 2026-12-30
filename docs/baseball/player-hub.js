@@ -188,6 +188,38 @@ function featList(p, sea) {      // カードを開いたときの特徴: [[ラ�
   } else out.push(["補足", "出場が少なく、傾向はまだ判断できません。", ""]);
   return out;
 }
+const featData = {};
+async function loadFeat() {      // 球種別・打席の記録から作った「選手特徴」。カードを開いた時に読み込む
+  const f = `feat_${st.lg}_${st.kind}`;
+  if (!featData[f]) { try { const r = await fetch(`data/hub/${f}.json?v=` + VERQ); featData[f] = r.ok ? await r.json() : {}; } catch (e) { featData[f] = {}; } }
+  return featData[f];
+}
+function featSections(secs) {      // [[見出し, [文, ...] または [[球種, [文, ...]], ...]]]
+  const box = el("div", "feat");
+  box.appendChild(el("h3", "b", "選手特徴"));
+  const grid = el("div", "fgrid");
+  secs.forEach(([name, items]) => {
+    const s = el("section", "fsec" + (Array.isArray(items[0]) ? " wide" : "")), u = el("ul");
+    s.appendChild(el("h4", null, name));
+    items.forEach(it => {
+      const li = el("li");
+      if (Array.isArray(it)) { li.appendChild(el("b", "fl", it[0])); const sub = el("ul"); it[1].forEach(t => sub.appendChild(el("li", null, t))); li.appendChild(sub); }
+      else li.textContent = it;
+      u.appendChild(li);
+    });
+    s.appendChild(u); grid.appendChild(s);
+  });
+  box.appendChild(grid);
+  box.appendChild(el("div", "note", "※ 2026年の記録を、同じ年の他の選手(球種の評価は同じ球種を投げる投手)と比べて自動で作っています。「かなり」は上位2割が目安です。数値は載せていません。"));
+  return box;
+}
+function featArea(p, sea) {
+  if (!sea || sea.y !== 2026) return featBox(p, sea);
+  const area = el("div");
+  area.appendChild(el("div", "none", "読み込み中…"));
+  loadFeat().then(d => { const s = d[p.id] || d[p.alt]; area.textContent = ""; area.appendChild(s ? featSections(s) : featBox(p, sea)); });
+  return area;
+}
 function featBox(p, sea) {
   const L = featList(p, sea); if (!L.length) return el("div");
   const box = el("div", "feat"), u = el("ul");
@@ -262,7 +294,7 @@ function videosBox(p) {
 
 function detail(p, sea) {
   const d = el("div", "det"), cols = colsNow(), lab = labelsOf(p);
-  d.appendChild(featBox(p, sea));
+  d.appendChild(featArea(p, sea));
   d.appendChild(el("h3", "b", "年度別成績"));
   const sc = el("div", "scroll"), t = el("table", "st"), hr = el("tr");
   ["年", "チーム", ...cols.map(c => c[1]), "特記"].forEach(h => hr.appendChild(el("th", null, h)));
@@ -423,7 +455,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261230m`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261230n`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }

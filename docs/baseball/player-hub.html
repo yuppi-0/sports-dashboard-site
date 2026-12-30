@@ -151,6 +151,14 @@
   @media(max-width:899px){ .mt th:first-child, .mt td.lb{ width:74px; } .mt th, .mt td{ overflow:visible; } }
   @media(max-width:380px){ .mt th:first-child, .mt td.lb{ width:66px; } .mt td{ font-size:10.5px !important; } .mt th{ font-size:9px !important; } }
   @media(max-width:899px){ .mt th.nw{ width:25px; } }
+  /* 選手特徴: 見出しごとに分ける */
+  .fgrid{ display:grid; gap:8px; grid-template-columns:1fr; margin-top:6px; }
+  .fsec{ background:var(--panel2); border-radius:8px; padding:8px 10px; }
+  .fsec h4{ margin:0 0 2px; font-size:13px; color:var(--bt); }
+  .feat .fsec ul{ margin:0; padding-left:18px; font-size:13.5px; line-height:1.65; } .feat .fsec li{ margin-top:2px; }
+  .fsec.wide>ul{ list-style:none; padding-left:0; display:grid; gap:6px 14px; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); }
+  .fsec.wide>ul>li .fl{ color:var(--bright); font-size:13.5px; }
+  @media(min-width:900px){ .fgrid{ grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); } .fsec.wide{ grid-column:1/-1; } }
 </style>
 </head>
 <body>
@@ -184,6 +192,6 @@
   <div>※ 誤りの指摘・掲載内容の削除依頼は <a href="https://github.com/yuppi-0/sports-dashboard-site/issues" target="_blank" rel="noopener noreferrer">こちら</a> からご連絡ください。</div>
 </footer>
 <button id="top" type="button" aria-label="先頭へ戻る">▲</button>
-<script src="player-hub.js?v=20261230m"></script>
+<script src="player-hub.js?v=20261230n"></script>
 </body>
 </html>
