@@ -268,7 +268,7 @@ function detail(p, sea) {
   ["年", "チーム", ...cols.map(c => c[1]), "特記"].forEach(h => hr.appendChild(el("th", null, h)));
   const th = el("thead"); th.appendChild(hr); t.appendChild(th);
   const tb = el("tbody");
-  p.seasons.forEach(s => { const L = lab[s.y] || [], r = el("tr"); [s.y, s.t, ...cols.map(c => fmt(s[c[0]], c[2])), L.join("・")].forEach((x, i, ar) => r.appendChild(el("td", i === ar.length - 1 ? "lbl" : null, x))); tb.appendChild(r); });
+  p.seasons.forEach(s => { const L = lab[s.y] || [], r = el("tr"); [s.y, s.t, ...cols.map(c => fmt(s[c[0]], c[2])), L.join("・")].forEach((x, i, ar) => { const td = el("td", i === ar.length - 1 ? "lbl" : null, i === 1 ? "" : x); if (i === 1 && x) td.appendChild(teamTag(x)); r.appendChild(td); }); tb.appendChild(r); });
   if (p.seasons.length > 1) { const sm = summarize(p, st.kind), r = el("tr", "tot"); ["通算", "", ...cols.map(c => fmt(sm[c[0]], c[2])), ""].forEach(x => r.appendChild(el("td", null, x))); tb.appendChild(r); }
   t.appendChild(tb); sc.appendChild(t); d.appendChild(sc);
   if (p.wp) {
@@ -281,13 +281,27 @@ function detail(p, sea) {
   return d;
 }
 
+// チームカラー(暗い背景でも見分けられるように、公式の色より明るめにしたものがある)
+const TEAM_COLOR = {
+  "巨人": "#f97709", "阪神": "#ffe201", "DeNA": "#0a8fd6", "広島": "#e60012", "ヤクルト": "#00a95f", "中日": "#3c66d6",
+  "ソフトバンク": "#f9c700", "日本ハム": "#4c9fd0", "楽天": "#b3173f", "西武": "#2756a8", "ロッテ": "#c9ced6", "オリックス": "#b99b45",
+  ATH: "#0e8a5b", ATL: "#ce1141", AZ: "#a71930", BAL: "#df4601", BOS: "#bd3039", CHC: "#1f62c9", CIN: "#c6011f", CLE: "#e31937", COL: "#6b4fb5", CWS: "#c4c9d1",
+  DET: "#35629b", HOU: "#eb6e1f", KC: "#2a6fc9", LAA: "#ba0021", LAD: "#1478cc", MIA: "#00a3e0", MIL: "#ffc52f", MIN: "#d31145", NYM: "#ff5910", NYY: "#5b7bbd",
+  PHI: "#e81828", PIT: "#fdb827", SD: "#b8893f", SEA: "#14918a", SF: "#fd5a1e", STL: "#c41e3a", TB: "#6cb4ee", TEX: "#2f5fb3", TOR: "#3b82d6", WSH: "#ab0003" };
+const inkOn = (hex) => { const n = parseInt(hex.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) > 150 ? "#0b1220" : "#fff"; };
+function teamTag(t) {      // チーム名を、チームカラーの小さな札にする
+  const e = el("span", "tm", t), c = TEAM_COLOR[t]; if (c) { e.style.background = c; e.style.color = inkOn(c); } return e;
+}
+
 function card(p, v, ls, rank) {
   const c = el("article", "card");
   const top = el("div", "top"); top.setAttribute("role", "button"); top.tabIndex = 0; top.setAttribute("aria-expanded", "false");
   const l = el("div", "who"), nmEl = el("div", "nm");
   nmEl.appendChild(el("span", "rk", rank)); nmEl.appendChild(document.createTextNode(niceName(p.name))); l.appendChild(nmEl);
   const y = st.year === "all" ? latest(p).y : Number(st.year), age = st.lg === "npb" ? ageOf(p, y) : null;
-  l.appendChild(el("div", "sub", [ls.t, age != null ? age + "歳" : null, (st.kind === "batter" && st.lg === "npb" && ls.pos) ? posName(ls.pos) : null].filter(Boolean).join(" ・ ") + (st.year === "all" && y < 2026 ? `（${y}年）` : "")));
+  const sub = el("div", "sub"); if (ls.t) { sub.appendChild(teamTag(ls.t)); if (TEAM_COLOR[ls.t]) c.style.setProperty("--tc", TEAM_COLOR[ls.t]); }
+  sub.appendChild(document.createTextNode([age != null ? age + "歳" : null, (st.kind === "batter" && st.lg === "npb" && ls.pos) ? posName(ls.pos) : null].filter(Boolean).join(" ・ ") + (st.year === "all" && y < 2026 ? `（${y}年）` : "")));
+  l.appendChild(sub);
   top.appendChild(l); c.appendChild(top); c.appendChild(el("span", "arrow", "▾")); { const hl = headline(p, ls), useAi = p.ai && p.ai.ov && ls && ls.y === 2026, ovt = useAi ? p.ai.ov : autoOv(p, ls);
     if (hl.text || ovt) { const o = el("div", "ov" + (hl.dim ? " dim" : "")); const h1 = el("div", "ovh"); h1.appendChild(el("span", "aib" + (useAi ? "" : " au"), useAi ? "AI" : "成績から")); if (hl.text) h1.appendChild(el("b", "ovl", hl.text)); o.appendChild(h1); if (ovt) o.appendChild(el("div", "ovs", ovt)); c.appendChild(o); } }
   // 3行の小さな表: 表示中の年(または通算) / 初活躍年 / キャリアハイ  — 同じ項目で並べる
@@ -304,11 +318,12 @@ function card(p, v, ls, rank) {
   // スマホ用: 同じ内容を、3行の小さな表にして高さを詰める（PCではCSSで非表示）
   const mt = el("table", "mt"), mh = el("tr"); mh.appendChild(el("th")); cols.forEach(([k, labl]) => mh.appendChild(el("th", k === st.key ? "on" : "", labl)));
   const mth = el("thead"); mth.appendChild(mh); mt.appendChild(mth); const mb = el("tbody");
-  const chs = careerHigh(p), sameCH = st.year !== "all" && !!chs && chs.y === Number(st.year);     // 今年がキャリアハイなら、同じ数字の2行目は出さず「最高」の印だけ付ける
-  [[st.year === "all" ? "通算(参考)" : `${st.year}年`, "", v], ["キャリアハイ", "最高", chs]].forEach(([full, short, sea], i) => {
-    const r = el("tr"), lc = el("td", "lb" + (i ? " g" : ""));
+  const chs = careerHigh(p), sameCH = st.year !== "all" && !!chs && chs.y === Number(st.year);     // 表示中の年がキャリアハイなら、同じ数字の2行目は出さず、札だけ付ける
+  [[st.year === "all" ? "通算" : "該当年度", st.year === "all" ? "" : st.year, v], ["キャリアハイ", chs ? chs.y : "", chs]].forEach(([name, yr, sea], i) => {
     if (i && sameCH) return;
-    if (i) { lc.appendChild(el("span", "lf", full + (sea ? " " + sea.y + "年" : ""))); lc.appendChild(el("span", "ls", short + (sea ? " " + sea.y : ""))); } else { lc.appendChild(document.createTextNode(full)); if (sameCH) lc.appendChild(el("span", "bdg", "最高")); }
+    const r = el("tr"), lc = el("td", "lb" + (i ? " g" : ""));
+    lc.appendChild(el("span", "ln", name));
+    if (yr) { const s = el("span", "ly", `${yr}年`); if (!i && sameCH) s.appendChild(el("span", "bdg", "キャリアハイ")); lc.appendChild(s); }
     r.appendChild(lc);
     cols.forEach(([k, , d]) => r.appendChild(el("td", k === st.key ? "on" : "", sea ? fmt(sea[k], d) : "—"))); mb.appendChild(r);
   });
@@ -403,7 +418,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261230j`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261230k`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
