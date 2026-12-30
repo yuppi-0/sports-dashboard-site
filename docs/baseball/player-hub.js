@@ -250,11 +250,36 @@ function featSections(secs) {      // [[見出し, [文, ...] または [[球種
   box.appendChild(el("div", "note", "※ 2026年の記録を、同じ年の他の選手(球種の評価は同じ球種を投げる投手)と比べて自動で作っています。「かなり」は上位2割が目安です。数値は載せていません。"));
   return box;
 }
+let profiles = null;
+async function loadProfiles() {      // ひと目でわかる紹介(見本)。今はNPB投手の10人だけ
+  if (!profiles) { try { const r = await fetch("data/hub/profile_npb_pitcher.json?v=" + VERQ); profiles = r.ok ? await r.json() : {}; } catch (e) { profiles = {}; } }
+  return st.lg === "npb" && st.kind === "pitcher" ? profiles : {};
+}
+function profileBox(x) {
+  const box = el("div", "prof"), h = el("h3", "b", "ひと目でわかる紹介"); h.appendChild(el("span", "mihon", "見本")); box.appendChild(h);
+  box.appendChild(el("p", "catch", x.catch));
+  const g = el("div", "abil");
+  x.stats.forEach(([name, n]) => { const c = el("div", "ab1"); c.appendChild(el("span", "an", name)); const d = el("span", "dots"); d.setAttribute("aria-label", `5段階で${n}`); d.appendChild(el("b", null, "●".repeat(n))); d.appendChild(el("i", null, "●".repeat(5 - n))); c.appendChild(d); g.appendChild(c); });
+  box.appendChild(g);
+  const dl = el("dl", "pw"); [["武器", x.weapon], ["弱点", x.weak], ["見どころ", x.watch]].forEach(([k, v]) => { dl.appendChild(el("dt", null, k)); dl.appendChild(el("dd", null, v)); }); box.appendChild(dl);
+  if (x.trivia.length) {
+    const t = el("div", "trivia"); t.appendChild(el("h4", null, "そうなんだ話")); const u = el("ul"); x.trivia.forEach(s => u.appendChild(el("li", null, s))); t.appendChild(u);
+    if (x.src) { const n = el("div", "note", "出典: "); const a = el("a", null, "日本語版Wikipedia"); a.href = encodeURI(x.src); a.target = "_blank"; a.rel = "noopener noreferrer"; n.appendChild(a); n.appendChild(document.createTextNode("(CC BY-SA 4.0)をもとに要約")); t.appendChild(n); }
+    box.appendChild(t);
+  }
+  box.appendChild(el("div", "note", "※ ●は2026年の同じ役割(先発・救援)の投手の中の位置で、5つが上位2割です。文章はAIが成績をもとに書いています。"));
+  return box;
+}
 function featArea(p, sea) {
   if (!sea || sea.y !== 2026) return featBox(p, sea);
   const area = el("div");
   area.appendChild(el("div", "none", "読み込み中…"));
-  loadFeat().then(d => { const s = d[p.id] || d[p.alt]; area.textContent = ""; area.appendChild(s ? featSections(s) : featBox(p, sea)); });
+  Promise.all([loadFeat(), loadProfiles()]).then(([d, pr]) => {
+    const s = d[p.id] || d[p.alt], x = pr[p.id]; area.textContent = "";
+    if (!x) { area.appendChild(s ? featSections(s) : featBox(p, sea)); return; }
+    area.appendChild(profileBox(x));      // 紹介がある選手は、細かい特徴は折りたたむ
+    if (s) { const det = el("details", "more-feat"); det.appendChild(el("summary", null, "くわしい特徴(球種ごとの評価)")); det.appendChild(featSections(s)); area.appendChild(det); }
+  });
   return area;
 }
 function featBox(p, sea) {
@@ -511,7 +536,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261230u`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261230v`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
