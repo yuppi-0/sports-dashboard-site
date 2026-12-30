@@ -12,10 +12,15 @@ src = open("baseball/scripts/build_player_hub.py", encoding="utf-8").read()
 OFFICIAL = ast.literal_eval(re.sub(r"#[^\n]*", "", re.search(r"OFFICIAL = (\{.*?\n\})", src, re.S).group(1)))
 TEAMS = ["DeNA", "楽天", "ソフトバンク", "阪神", "ロッテ", "ヤクルト", "日本ハム", "オリックス", "西武", "巨人", "中日", "広島"]
 TEAM_KEY = {"巨人": "ジャイアンツ", "広島": "カープ"}
-nk = lambda s: re.sub(r"[\s.．・]", "", unicodedata.normalize("NFKC", s or "")).lower()
+def nk(s):      # 照合用に正規化(空白・点を除き、英字のアクセント記号を外す)
+    d = unicodedata.normalize("NFKD", s or "")
+    d = "".join(c for c in d if not "\u0300" <= c <= "\u036f")
+    return re.sub(r"[\s.．・]", "", unicodedata.normalize("NFKC", d)).lower()
+strip_initial = lambda n: re.sub(r"^[A-Za-zＡ-Ｚａ-ｚ]+[.．]", "", n.strip())
+PACIFIC = {"ソフトバンク", "日本ハム", "ロッテ", "楽天", "オリックス", "西武"}
 # --- タイトルによる選別 ---
 EXCLUDE = re.compile(r"\btalks?\b|interview|speaks on|press conference|On the Links|(?<!背中で)語る|語った|インタビュー|対談|座談|トーク|質問|ノック|密着|会見|入団|自主トレ|キャンプ|オフ|舞台裏|ドッキリ|企画|クイズ|ゲーム|誕生日|引退|セレモニー|メッセージ|ファンサ|サイン|プレゼント|私服|グルメ|ランチ|おでかけ|バラエティ|テレビ出演|出演|ラジオ|ベンチ裏|ロッカー|お立ち台|取材|コメント|喜びの声|歓喜の声|就任|契約|更改|入寮|ドラフト|表彰|イベント|ファンフェス|OB|レジェンド|ものまね|デスターシャ|チャレンジ|vlog|ルーティン|ヒーローインタビュー|仲良し|同級生|世代|先輩|後輩|社長|名言|素顔|裏側|ファン感|ユニフォーム姿|差し入れ|差入れ|撮影|グッズ|公開練習|練習|移籍|獲得|トレード|発表|記者|質問|アフター|ガチャ|ランキング|ルール|ver\.|歌|ダンス|ラップ|クリスマス|お正月|ハロウィン|バレンタイン|水着|ユニ|似顔|似てる|そっくり|コラボ|MV|トレーニング|リハビリ|オーラ|ミーティング|円陣|声出し|ダイジェスト(?=.*(?:シーズン|年間))", re.I)
-PLAY = re.compile(r"ハイライト|勝目|マウンド|開幕投手|ホームラン|本塁打|HR|打点|安打|ヒット(?!マン)|タイムリー|サヨナラ|決勝|逆転|満塁|好投|快投|完封|完投|無失点|無安打|ノーヒット|奪三振|三振|勝利|初勝利|勝ち投手|セーブ|ホールド|登板|先発|好守|ファインプレー|ダイビング|盗塁|送球|牽制|ピンチ|抑え|ピッチング|投球|打撃|守備|プレー|球速|最速|フォーク|スライダー|カーブ|ストレート|直球|変化球|ホームイン|アーチ|スーパー|名シーン|好プレー|フルスイング|Highlights?|home ?run|strike ?out|walk-?off|save|RBI|double|triple|steal|catch|robs|grand slam|shutout|no-?hitter|complete game|punch ?out|K['’]?s|dinger|bomb|gem|dominant", re.I)
+PLAY = re.compile(r"ハイライト|勝目|マウンド|開幕投手|ホームラン|本塁打|HR|打点|安打|ヒット(?!マン)|タイムリー|サヨナラ|決勝|逆転|満塁|好投|快投|完封|完投|無失点|無安打|ノーヒット|奪三振|三振|勝利|初勝利|勝ち投手|セーブ|ホールド|登板|先発|好守|ファインプレー|ダイビング|盗塁|送球|牽制|ピンチ|抑え|ピッチング|投球|打撃|守備|プレー|球速|最速|フォーク|スライダー|カーブ|ストレート|直球|変化球|ホームイン|アーチ|スーパー|名シーン|好プレー|フルスイング|Highlights?|home ?run|strike ?out|walk-?off|save|RBI|double|triple|steal|catch|robs|grand slam|shutout|no-?hitter|complete game|punch ?out|K['’]?s|dinger|bomb|gem|dominant|throw|\\bplay|homer|\\bhits?\\b|single|\\bgrab|\\bdiv|snag|\\bslam|blast|goes deep|strikes? out|pitch|inning|\\bscore|\\bslide|\\btag|nasty|filthy", re.I)
 HIGH = re.compile(r"ハイライト|Highlights?", re.I)
 calls = 0
 
@@ -74,7 +79,10 @@ for lg in ("npb",):      # 姓だけで照合するための、同じ球団内�
     for f in (f"{lg}_pitcher", f"{lg}_batter"):
         for p in data[f]["players"]:
             fam = nk(re.split(r"[\s\u3000]", p["name"].strip())[0])
-            for t in {s["t"] for s in p["seasons"] if s.get("t")}: seen[(t, fam)].add(nk(p["name"]))
+            sur = nk(strip_initial(p["name"]))
+            for t in {s["t"] for s in p["seasons"] if s.get("t")}:
+                seen[(t, fam)].add(nk(p["name"]))
+                if sur != fam: seen[(t, sur)].add(nk(p["name"]))
     for k, v in seen.items(): famteam[k] = len(v)
 
 vid_players = defaultdict(set)      # 動画 -> 名前が出てくる選手(複数なら企画系の可能性)
@@ -93,6 +101,11 @@ for f in files:
             if len(full) >= (5 if re.search(r"[a-z]", full) else 3) and (has_given or mine): hit |= find_all(cid, full)
             if lg == "npb" and has_given and mine and len(fam) >= 2 and all(famteam[(t, fam)] == 1 for t in teams if t in TEAMS):      # 姓+投手/選手 は、同じ球団のチャンネルで、姓がその球団の中で一意のとき
                 for role in ("投手", "選手", "捕手", "内野手", "外野手"): hit |= find_all(cid, fam + role)
+            # 名前が1語の選手(外国人選手など)は、短すぎたりイニシャル付きだったりして題名と一致しないので、「名前+選手/投手/『」で照合する
+            sur = nk(strip_initial(p["name"]))
+            if lg == "npb" and not has_given and len(sur) >= 2 and all(famteam[(t, sur)] <= 1 for t in teams if t in TEAMS) and (mine or (label.startswith("パ・リーグ") and teams & PACIFIC)):
+                txt, offs = idx[cid]
+                for m in re.finditer(r"(?<![ァ-ヶー])" + re.escape(sur) + r"(?=投手|選手|『)", txt): hit.add(bisect.bisect_right(offs, m.start()) - 1)
             for i in hit: got[cache[cid][i][0]] = (cache[cid][i][1], label, cache[cid][i][2])
         for v in got: vid_players[v].add(full)
         if got: cands[(f, p["id"])] = got
