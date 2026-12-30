@@ -1,6 +1,6 @@
 // RIZIN共通: データ読み込み・選手ごとの集計
 var RZ = (function () {
-  var VER = '20261229a';
+  var VER = '20261230a';
   function flagEmoji(c) {
     if (!c || !/^[A-Za-z]{2}$/.test(c)) return '';
     var map = {JPN: '🇯🇵'}; return map[c] || '';
@@ -39,6 +39,10 @@ var RZ = (function () {
         cr.fights.forEach(function (x) { if (x.d > o.lastAll) o.lastAll = x.d; });
         var r = cr.rec; o.career = cr; o.W = r.W; o.L = r.L; o.D = r.D; o.N = r.N; o.n = r.W + r.L + r.D + r.N;
         o.win = {KO: r.w[0], 一本: r.w[1], 判定: r.w[2], その他: r.w[3]}; o.loss = {KO: r.l[0], 一本: r.l[1], 判定: r.l[2], その他: r.l[3]};
+        if (!r.rb) {   // MMAの合計欄が無い選手（主にキックボクシングの選手）は、試合の記録から数える
+          o.win = {KO: 0, 一本: 0, 判定: 0, その他: 0}; o.loss = {KO: 0, 一本: 0, 判定: 0, その他: 0};
+          cr.fights.forEach(function (x) { var k = mclass(x.m); if (!k) return; if (x.r === 'W') o.win[k]++; else if (x.r === 'L') o.loss[k]++; });
+        }
         o.fights = cr.fights.slice().sort(function (x, y) { return x.d < y.d ? 1 : -1; }).map(function (x) {
           var lk = byDN[x.d + '|' + o.name], isR = !!lk;
           var pf = {e: {date: x.d, title: x.e + (x.n ? '【' + x.n + '】' : '')}, m: x.m, rd: null, tm: '', mma: true, v: lk ? lk.v : null, a: {n: o.name}, b: {n: x.o}, q: isR ? null : x.o + ' vs ' + o.name + ' ' + x.e, rz: isR || /^(超?RIZIN|THE MATCH)/.test(x.e)};
@@ -64,13 +68,42 @@ var RZ = (function () {
   // 動画ボタン: 動画があればサムネイル(タップでその場再生)＋「YouTubeで開く」(別タブ)。なければ検索リンク
   function videoHtml(f) {
     var v = videoLink(f);
-    if (!v.direct) return '<a class="vid" href="' + v.url + '" target="_blank" rel="noopener noreferrer">🔍 YouTube検索</a>';
-    return '<span class="vbox"><a class="vid thumb" href="' + v.url + '" target="_blank" rel="noopener noreferrer" title="YouTubeを別タブで開く"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/' + f.v.id + '/mqdefault.jpg"><b>▶</b></a>' +
-      '<a class="ext" href="' + v.url + '" target="_blank" rel="noopener noreferrer">↗ YouTubeで開く</a>' +
-      '<a class="ext vid direct play" href="' + v.url + '">▶ ここで再生</a></span>';
+    if (!v.direct) return '<a class="vid" href="' + v.url + '" target="_blank" rel="noopener noreferrer">🔍 検索</a>';
+    return '<a class="vid thumb" href="' + v.url + '" target="_blank" rel="noopener noreferrer" title="YouTubeで見る（別タブ）"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/' + f.v.id + '/mqdefault.jpg"><b>▶</b></a>';
+  }
+  // 大会名から団体を判定（絞り込み用）
+  function org(t) {
+    t = t || '';
+    if (/^(超)?RIZIN|^THE MATCH/i.test(t)) return 'RIZIN';
+    if (/^RISE|^RISE /i.test(t)) return 'RISE';
+    if (/^K-?1|^Krush|^KRUSH/i.test(t)) return 'K-1';
+    if (/^DEEP/i.test(t)) return 'DEEP';
+    if (/^UFC/i.test(t)) return 'UFC';
+    if (/^Bellator|^BELLATOR/.test(t)) return 'Bellator';
+    if (/^ROAD ?FC/i.test(t)) return 'ROAD FC';
+    if (/^パンクラス|^PANCRASE|^Pancrase/i.test(t)) return 'パンクラス';
+    if (/^修斗|^SHOOTO|^プロフェッショナル修斗/i.test(t)) return '修斗';
+    if (/^ONE|^ONE /i.test(t)) return 'ONE';
+    if (/^GLORY/i.test(t)) return 'GLORY';
+    if (/^THE OUTSIDER/i.test(t)) return 'THE OUTSIDER';
+    if (/^ボクシング|^BOXING/i.test(t)) return 'ボクシング';
+    return 'その他';
+  }
+  function jpDate(d) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || ''); return m ? m[1] + '年' + (+m[2]) + '月' + (+m[3]) + '日' : (d || ''); }
+  function resultText(f) {
+    var m = f.m || '';
+    if (f.rd && !/^\s*(\d+分)?\d+R/.test(m)) return f.rd + 'R' + (f.tm ? ' ' + f.tm : '') + ' ' + m;
+    return m;
+  }
+  function mclass(m) {
+    if (/判定|ドロー|引き分け/.test(m)) return /ドロー|引き分け/.test(m) ? null : '判定';
+    if (/ノーコンテスト|無効/.test(m)) return null;
+    if (/KO/.test(m)) return 'KO';
+    if (/絞|固め|アーム|ロック|チョーク|一本|サブミッション|ギブアップ|ホールド|ツイスター|ストレート・?フット|ネックシザース/.test(m)) return '一本';
+    return 'その他';
   }
   function recStr(o) { return o.W + '勝' + o.L + '敗' + (o.D ? o.D + '分' : '') + (o.N ? o.N + 'NC' : ''); }
-  return {videoHtml: videoHtml, load: load, esc: esc, flag: flag, videoLink: videoLink, recStr: recStr};
+  return {videoHtml: videoHtml, org: org, jpDate: jpDate, resultText: resultText, load: load, esc: esc, flag: flag, videoLink: videoLink, recStr: recStr};
 })();
 // 動画をその場で再生（埋め込みが禁止されている動画は「YouTubeで開く」から見られる）
 (function () {
