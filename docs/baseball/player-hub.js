@@ -378,7 +378,7 @@ function detail(p, sea) {
   (p.aw || []).forEach(([y, t]) => (lab[y] = lab[y] || []).push(t));
   d.appendChild(el("h3", "b", "年度別成績"));
   const sc = el("div", "scroll"), t = el("table", "st"), hr = el("tr");
-  ["年", "チーム", ...cols.map(c => c[1]), "特記"].forEach(h => hr.appendChild(el("th", null, h)));
+  ["年", "チーム", ...cols.map(c => c[1]), "タイトル"].forEach(h => hr.appendChild(el("th", null, h)));
   const th = el("thead"); th.appendChild(hr); t.appendChild(th);
   const tb = el("tbody");
   p.seasons.forEach(s => { const L = lab[s.y] || [], r = el("tr"); [s.y, s.t, ...cols.map(c => fmt(s[c[0]], c[2])), L.join("・")].forEach((x, i, ar) => { const td = el("td", i === ar.length - 1 ? "lbl" : (i >= 2 ? heat(s, cols[i - 2][0]) : (i === 1 ? "tmc" : null)), x); if (i === 1 && TEAM_COLOR[x]) td.style.setProperty("--tc", TEAM_COLOR[x]); r.appendChild(td); }); tb.appendChild(r); });
@@ -415,7 +415,7 @@ function bullets(text) {      // 概要は、1文ずつの箇条書き。大半�
   return u;
 }
 
-// 受賞・タイトル(2021年以降)は p.aw = [[年, 賞の名前], ...]。年度別成績の「特記」に出す
+// 受賞・タイトル(2021年以降)は p.aw = [[年, 賞の名前], ...]。年度別成績の「タイトル」に出す
 // ---- 閉じたカードの紹介(最大3行): 今季の受賞 → 過去の主な受賞 → 通算の節目 → 今の立ち位置 ----
 const MAJOR = ["MVP", "沢村賞", "サイ・ヤング賞", "新人王"];
 function intro(p, sea) {
@@ -612,7 +612,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261230z`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261231a`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
