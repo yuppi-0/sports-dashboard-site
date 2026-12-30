@@ -159,13 +159,7 @@
   .fsec.wide>ul{ list-style:none; padding-left:0; display:grid; gap:6px 14px; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); }
   .fsec.wide>ul>li .fl{ color:var(--bright); font-size:13.5px; }
   @media(min-width:900px){ .fgrid{ grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); } .fsec.wide{ grid-column:1/-1; } }
-  /* 開いたカードは、下へスクロールしても選手名が見えるようにする(PCは左の列、スマホは上) */
-  @media(min-width:900px){
-    .card.open .top{ grid-column:1; grid-row:1 / span 3; position:sticky; top:calc(var(--barh, 0px) + 12px); align-self:start; z-index:2; }
-    .card.open .ov, .card.open .mt{ grid-column:2; }
-    .card.open .det{ grid-column:2 / -1; min-width:0; }
-  }
-  @media(min-width:1280px){ .card.open .mt{ grid-column:3; } }
+  /* スマホ: 開いたカードは、下へスクロールしても選手名が見えるようにする */
   @media(max-width:899px){
     .card.open .top{ position:sticky; top:var(--barh, 0px); z-index:3; background:var(--panel); margin:0 -12px; padding:8px 12px; border-bottom:1px solid var(--line); transition:top .2s; }
   }
@@ -186,7 +180,18 @@
   header,.bar,.tools,.list,footer{ padding-left:10px; padding-right:10px; }
   .pcs{ margin-top:10px; font-size:13px; } .pcs table{ margin:0; }
   /* 広い画面では、成績の表を名前・概要のすぐ隣に置く */
-  @media(min-width:1280px){ .card{ grid-template-columns:180px minmax(260px,460px) auto; justify-content:start; column-gap:24px; } .card.open{ grid-template-columns:180px minmax(260px,460px) minmax(0,1fr); } }
+  @media(min-width:1280px){ .card{ grid-template-columns:180px minmax(260px,460px) auto; justify-content:start; column-gap:24px; } .card.open{ grid-template-columns:180px minmax(260px,460px) minmax(0,1fr); } .card.open .mt{ justify-self:start; } }
+  /* 開いた中の見出しは、左に縦線 */
+  .det h3, .det .featbox h3{ display:flex; align-items:center; gap:8px; color:var(--bright); font-size:14px; }
+  .det h3::before{ content:""; flex:0 0 4px; align-self:stretch; min-height:14px; border-radius:2px; background:var(--blue); }
+  /* 一覧の行間を詰める */
+  .list{ gap:6px; }
+  @media(min-width:900px){
+    .card{ padding-top:6px; padding-bottom:6px; }
+    ul.ovs{ margin-top:1px; line-height:1.4; } ul.ovs li{ margin-top:0; } .ov, .ovs{ line-height:1.4; }
+    .mt th{ padding-bottom:1px; } .mt td{ padding-top:2px; padding-bottom:2px; line-height:1.35; }
+    .card .sub{ margin-top:0; }
+  }
 </style>
 </head>
 <body>
@@ -220,7 +225,7 @@
   <div>※ 誤りの指摘・掲載内容の削除依頼は <a href="https://github.com/yuppi-0/sports-dashboard-site/issues" target="_blank" rel="noopener noreferrer">こちら</a> からご連絡ください。</div>
 </footer>
 <button id="top" type="button" aria-label="先頭へ戻る">▲</button>
-<script src="pitch-section.js?v=20261230s"></script>
-<script src="player-hub.js?v=20261230s"></script>
+<script src="pitch-section.js?v=20261230t"></script>
+<script src="player-hub.js?v=20261230t"></script>
 </body>
 </html>

@@ -188,8 +188,8 @@ function featList(p, sea) {      // カードを開いたときの特徴: [[ラ�
   } else out.push(["補足", "出場が少なく、傾向はまだ判断できません。", ""]);
   return out;
 }
-// ---- 詳細データ(自分用の表示)。URLに ?data=1 を付けて一度開くと、この端末で表示される。?data=0 で消える ----
-const DATA_ON = (() => { try { const q = new URLSearchParams(location.search).get("data"); if (q === "1") localStorage.setItem("hubData", "1"); if (q === "0") localStorage.removeItem("hubData"); return localStorage.getItem("hubData") === "1"; } catch (e) { return /[?&]data=1/.test(location.search); } })();
+// ---- 詳細データ(投手のシーズン成績・球種別成績)。URLに ?data=0 を付けて開くと、この端末では隠れる。?data=1 で戻る ----
+const DATA_ON = (() => { try { const q = new URLSearchParams(location.search).get("data"); if (q === "0") localStorage.setItem("hubData", "0"); if (q === "1") localStorage.removeItem("hubData"); return localStorage.getItem("hubData") !== "0"; } catch (e) { return !/[?&]data=0/.test(location.search); } })();
 const numCache = {};
 async function loadNumeric(year, ids) {      // 投手カードと同じ、球種別のデータ(選手ごと)
   const dir = st.lg === "npb" ? `data/プロ野球/${year}年/1軍/レギュラーシーズン` : `data/MLB/${year}年/公式戦`;
@@ -508,7 +508,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261230s`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261230t`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
