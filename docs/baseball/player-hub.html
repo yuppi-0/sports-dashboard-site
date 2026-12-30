@@ -142,6 +142,15 @@
   .vids{ display:flex; overflow-x:auto; scroll-snap-type:x proximity; padding-bottom:8px; -webkit-overflow-scrolling:touch; }
   .vids .vid{ flex:0 0 230px; scroll-snap-align:start; }
   @media(max-width:600px){ .vids .vid{ flex-basis:68%; } }
+
+  /* 成績の表は、どの選手でも同じ列幅にする */
+  .mt{ table-layout:fixed; width:100%; }
+  .mt th:first-child, .mt td.lb{ width:150px; min-width:0; }
+  @media(min-width:900px){ .mt{ width:600px; } .card.open .mt{ margin-right:0; } }
+  @media(min-width:900px) and (max-width:1279px){ .mt{ margin-left:auto; } }
+  @media(max-width:899px){ .mt th:first-child, .mt td.lb{ width:74px; } .mt th, .mt td{ overflow:visible; } }
+  @media(max-width:380px){ .mt th:first-child, .mt td.lb{ width:66px; } .mt td{ font-size:10.5px !important; } .mt th{ font-size:9px !important; } }
+  @media(max-width:899px){ .mt th.nw{ width:25px; } }
 </style>
 </head>
 <body>
@@ -175,6 +184,6 @@
   <div>※ 誤りの指摘・掲載内容の削除依頼は <a href="https://github.com/yuppi-0/sports-dashboard-site/issues" target="_blank" rel="noopener noreferrer">こちら</a> からご連絡ください。</div>
 </footer>
 <button id="top" type="button" aria-label="先頭へ戻る">▲</button>
-<script src="player-hub.js?v=20261230l"></script>
+<script src="player-hub.js?v=20261230m"></script>
 </body>
 </html>
