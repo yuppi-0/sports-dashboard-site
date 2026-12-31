@@ -244,9 +244,9 @@
   .introsec .ov{ margin-top:6px !important; }
   /* 選手特徴: 見出しを上に置き、能力と球種ランクの列と幅をそろえる */
   .prof .ph{ margin:14px 0 6px; font-size:13.5px; color:var(--bt); }
-  .prof .abil, .prof .grades{ grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; max-width:780px; }
+  .prof .abil{ grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; max-width:780px; }
   .prof ul.sum{ margin:0; padding-left:18px; font-size:14.5px; line-height:1.8; }
-  @media(max-width:899px){ .prof .abil, .prof .grades{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; } }
+  @media(max-width:899px){ .prof .abil{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; } }
   .story{ max-width:760px; margin-top:6px; }
   .story .one{ margin:0; font-size:17px; font-weight:800; line-height:1.55; color:var(--bright);  }
   .story h4{ margin:14px 0 4px; font-size:13.5px; color:var(--bt); } .story ul{ margin:0; padding-left:18px; font-size:14.5px; line-height:1.7; }
@@ -301,17 +301,21 @@
     html.app .det .st td.lbl{ white-space:nowrap; }
     .det .pcs .pmix-pname{ font-size:10.5px; gap:4px; letter-spacing:-.02em; } .det .pcs .pmix-table td:first-child{ padding-left:6px; padding-right:2px; }
   }
-  /* 球種ランク */
-  .grades{ display:grid; grid-template-columns:repeat(auto-fill,minmax(176px,1fr)); gap:8px; max-width:780px; }
-  .gcard{ background:var(--panel2); border-radius:8px; padding:8px 10px; }
-  .gname{ display:flex; justify-content:space-between; align-items:baseline; gap:6px; } .gname b{ color:var(--bright); font-size:14px; } .gname span{ color:var(--dim); font-size:11.5px; }
-  .grow{ display:grid; grid-template-columns:repeat(3,1fr); gap:4px; margin-top:6px; text-align:center; }
-  .gcell span{ display:block; font-size:10.5px; color:var(--dim); white-space:nowrap; } .gcell .g{ display:block; font-size:22px; font-weight:900; line-height:1.3; }
+  /* 球種ランクの表 */
+  .grades{ max-width:780px; }
+  .gt{ width:100%; border-collapse:collapse; background:var(--panel2); border-radius:8px; }
+  .gt th{ font-size:11px; color:var(--dim); font-weight:600; text-align:left; padding:6px 8px; white-space:nowrap; } .gt th.gv{ text-align:center; }
+  .gt td{ padding:6px 8px; border-top:1px solid var(--line); font-size:13.5px; text-align:left; }
+  .gt td.gn1{ font-weight:800; color:var(--bright); white-space:nowrap; } .gt td.gp{ white-space:nowrap; font-variant-numeric:tabular-nums; } .gt td.gv{ text-align:center; }
+  .gt .g{ font-size:20px; font-weight:900; line-height:1.2; } .gt td.gsay{ font-size:12px; color:var(--dim); }
+  .gbar{ display:inline-block; width:70px; height:7px; margin-right:6px; border-radius:4px; background:rgba(148,163,184,.2); } .gbar i{ display:block; height:7px; border-radius:4px; background:var(--blue); }
+  .gt tr.gsub{ display:none; }
+  @media(max-width:899px){
+    .gt th, .gt td{ padding:5px 6px; } .gbar{ display:none; } .gt th.gsay, .gt td.gsay{ display:none; }
+    .gt tr.gsub{ display:table-row; } .gt tr.gsub td{ border-top:0; padding-top:0; font-size:12px; color:var(--dim); } }
   .gS{ color:#ffd93d; text-shadow:0 0 8px rgba(255,217,61,.55); } .gA{ color:#ff6fae; } .gB{ color:#ff6b6b; } .gC{ color:#ffa94d; } .gD{ color:#ffe066; } .gE{ color:#8ce99a; } .gF{ color:#74c0fc; } .gG{ color:#adb5bd; } .gn{ color:rgba(148,163,184,.5); }
-  .gsay{ margin-top:4px; font-size:12px; line-height:1.45; color:var(--text); }
-  .gnote{ grid-column:1/-1; }
   .pw dd{ min-width:0; } .pw{ grid-template-columns:auto minmax(0,1fr); }
-  @media(max-width:899px){ .pw{ grid-template-columns:minmax(0,1fr); } .grades{ grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:6px; } .gcard{ padding:7px 8px; } }
+  @media(max-width:899px){ .pw{ grid-template-columns:minmax(0,1fr); } }
 </style>
 </head>
 <body>
@@ -345,8 +349,8 @@
   <div>※ 誤りの指摘・掲載内容の削除依頼は <a href="https://github.com/yuppi-0/sports-dashboard-site/issues" target="_blank" rel="noopener noreferrer">こちら</a> からご連絡ください。</div>
 </footer>
 <button id="top" type="button" aria-label="先頭へ戻る">▲</button>
-<script src="pitch-section.js?v=20261231o"></script>
-<script src="player-hub.js?v=20261231o"></script>
-<script src="offline.js?v=20261231o"></script>
+<script src="pitch-section.js?v=20261231p"></script>
+<script src="player-hub.js?v=20261231p"></script>
+<script src="offline.js?v=20261231p"></script>
 </body>
 </html>
