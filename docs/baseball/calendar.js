@@ -1,5 +1,5 @@
 "use strict";
-const VER = "20261231w", $ = (s) => document.querySelector(s);
+const VER = "20261231x", $ = (s) => document.querySelector(s);
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const WD = "日月火水木金土", cache = {};
 const st = { lg: "npb", mode: "day", day: "", month: "" };
@@ -19,19 +19,33 @@ function openPlayer(p) {      // 選手まとめの、その選手を開く
 }
 const TEAM = { "阪神": "#ffe100", "巨人": "#f97709", "DeNA": "#0a8fd6", "広島": "#e5002d", "ヤクルト": "#00b463", "中日": "#2f6fd0", "ソフトバンク": "#f9c800", "日本ハム": "#4f9fe0", "オリックス": "#c4a24a", "楽天": "#b0253d", "西武": "#3a6fb8", "ロッテ": "#9aa4b2" };
 function dot(t) { const d = el("i", "tc"); if (TEAM[t]) d.style.background = TEAM[t]; return d; }
-function person(p, rank) {      // 1人1行。紹介文があれば、行の下に2行まで
-  const li = el("li"), b = el(p.id ? "button" : "div", "row"); if (p.id) { b.type = "button"; b.addEventListener("click", () => openPlayer(p)); }
+function who(p, rank) {      // 名前・チーム・成績。選手ページがあれば押せる
+  const b = el(p.id ? "button" : "div", "who"); if (p.id) { b.type = "button"; b.addEventListener("click", () => openPlayer(p)); }
   if (rank) b.appendChild(el("em", "rank", rank));
-  const who = el("span", "who"); who.appendChild(dot(p.t)); who.appendChild(el("b", null, p.n)); who.appendChild(el("small", null, p.t)); b.appendChild(who);
-  b.appendChild(el("span", "ln", p.line)); if (p.id) b.appendChild(el("span", "go", "›")); li.appendChild(b);
+  const box = el("span"), top = el("span", "nm"); top.appendChild(dot(p.t)); top.appendChild(el("b", null, p.n)); top.appendChild(el("small", null, p.t)); box.appendChild(top);
+  box.appendChild(el("span", "ln", p.line)); b.appendChild(box);
+  return b;
+}
+function thumb(v) {
+  if (!v || !/^[\w-]{11}$/.test(v.v)) return null;
+  const a = el("a", "th"); a.href = `https://www.youtube.com/watch?v=${v.v}`; a.target = "_blank"; a.rel = "noopener noreferrer"; a.title = v.t; a.setAttribute("aria-label", "動画: " + v.t);
+  const img = el("img"); img.src = `https://i.ytimg.com/vi/${v.v}/mqdefault.jpg`; img.alt = ""; img.loading = "lazy"; img.referrerPolicy = "no-referrer"; a.appendChild(img);
+  return a;
+}
+function person(p, rank) {      // 1人1行: 名前と成績 | 説明 | 動画
+  const li = el("li", "pr"); li.appendChild(who(p, rank)); li.appendChild(el("p", null, p.txt || ""));
+  const t = thumb(p.video); if (t) li.appendChild(t);
   return li;
 }
-function game(g) {      // 1試合1行。押すと試合の流れが開く
-  const li = el("li"), d = el(g.txt ? "details" : "div", "gm"), head = el(g.txt ? "summary" : "div", "row");
-  const sc = el("span", "sc"), side = (name, win, cls) => { const x = el("span", cls + (win ? " win" : "")); x.appendChild(dot(name)); x.appendChild(document.createTextNode(name)); return x; };
-  sc.appendChild(side(g.h, g.hs > g.as, "h")); sc.appendChild(el("b", null, `${g.hs} - ${g.as}`)); sc.appendChild(side(g.a, g.as > g.hs, "a")); head.appendChild(sc);
-  const tags = el("span", "tags"); if (g.d) tags.appendChild(el("span", "d", label(g.d))); g.tags.forEach(t => tags.appendChild(el("span", null, t))); if (tags.childNodes.length) head.appendChild(tags);
-  d.appendChild(head); if (g.txt) d.appendChild(el("p", null, g.txt)); li.appendChild(d);
+function game(g) {      // 1試合1行: 結果 | 概要の箇条書き | 活躍選手
+  const li = el("li", "gr"), res = el("div", "res");
+  const side = (name, score, win) => { const x = el("div", "tm" + (win ? " win" : "")); x.appendChild(dot(name)); x.appendChild(el("span", null, name)); x.appendChild(el("b", null, score)); return x; };
+  if (g.d) res.appendChild(el("div", "date", label(g.d)));
+  res.appendChild(side(g.h, g.hs, g.hs > g.as)); res.appendChild(side(g.a, g.as, g.as > g.hs));
+  if (g.tags.length) { const tags = el("div", "tags"); g.tags.forEach(t => tags.appendChild(el("span", null, t))); res.appendChild(tags); }
+  li.appendChild(res);
+  const u = el("ul", "sm"); g.sum.forEach(t => u.appendChild(el("li", null, t))); li.appendChild(u);
+  const ps = el("div", "ps"); g.p.forEach(p => ps.appendChild(who(p))); li.appendChild(ps);
   return li;
 }
 function section(out, title, items, make) {
@@ -53,10 +67,9 @@ const BEST = (g) => g.tags.length >= 2 || g.tags.some(t => /サヨナラ|無安�
 function renderDay(out) {
   const d = data.days[st.day];
   out.appendChild(el("h2", null, label(st.day) + (d.post ? "　ポストシーズン" : "")));
-  section(out, "この日の活躍選手", d.stars.slice(0, 5), p => person(p));
+  section(out, "この日の活躍選手", d.stars, p => person(p));
   const best = d.games.slice(0, 3).filter(BEST);
   section(out, "この日の名試合", best, g => game(g));
-  videos(out, d.video || []);
   section(out, best.length ? "そのほかの試合" : "試合結果", d.games.filter(g => !best.includes(g)), g => game(g));
 }
 function renderWeek(out) {
@@ -66,7 +79,7 @@ function renderWeek(out) {
   section(out, "週の活躍投手", w.pitcher, (p, i) => person(p, i + 1));
   section(out, "週の名試合", w.games, g => game(g));
   const seen = new Set(), v = [];
-  for (let i = 0; i < 7; i++) (data.days[addDays(m, i)]?.video || []).forEach(x => { if (!seen.has(x.v)) { seen.add(x.v); v.push(x); } });
+  for (let i = 0; i < 7; i++) (data.days[addDays(m, i)]?.stars || []).forEach(p => { const x = p.video; if (x && !seen.has(x.v)) { seen.add(x.v); v.push(x); } });
   videos(out, v);
 }
 function render() {
@@ -91,7 +104,7 @@ function render() {
   }
   const out = $("#out"); out.textContent = "";
   (st.mode === "day" ? renderDay : renderWeek)(out);
-  out.appendChild(el("div", "note", "※ 試合の行を押すと、試合の流れが読めます。活躍選手と名試合は、試合の記録から自動で選んでいます。週の順位は安打・本塁打・打点、投球回・奪三振・自責点などの合計点、名試合は接戦・逆転・サヨナラ・延長・無安打の度合いで決めています。試合の流れの文章はAIが書いたものです。"));
+  out.appendChild(el("div", "note", "※ 活躍選手と名試合は、試合の記録から自動で選んでいます。週の順位は安打・本塁打・打点、投球回・奪三振・自責点などの合計点、名試合は接戦・逆転・サヨナラ・延長・無安打の度合いで決めています。試合の箇条書きは記録から自動で作っています。活躍選手の説明はAIが書いたものです。"));
 }
 async function load() {
   try {

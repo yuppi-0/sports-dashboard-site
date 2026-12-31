@@ -68,6 +68,61 @@ def rate_game(g):
     if hs + aw >= 15: s += 2; tags.append("打撃戦")
     return s, tags
 
+def innings(g):
+    """回ごとの得点(ホーム, ビジター)。NPBの記録の余分な0を切り、欠けたサヨナラの点を最後の回に足す"""
+    inn = g.get("innings") or {}
+    h, a = [x or 0 for x in inn.get("home") or []], [x or 0 for x in inn.get("away") or []]
+    n = -(-sum(outs(p.get("ip")) for p in (g.get("pitchers") or {}).get("home", [])) // 3)
+    if n: h, a = h[:n], a[:n]
+    if g["homeScore"] > g["awayScore"] and h and len(h) == len(a) and sum(h) < g["homeScore"]: h[-1] += g["homeScore"] - sum(h)
+    return h, a
+
+def summary(g, home, away, show):
+    """試合の概要を短い箇条書きに: 勝負が決まった回、大量点の回、本塁打、投手"""
+    hs, aw = g["homeScore"], g["awayScore"]
+    h, a = innings(g)
+    out, hw = [], hs > aw
+    th = ta = 0; turn = None; other_scored = False; big = []
+    for i in range(max(len(h), len(a))):
+        for side, arr in (("a", a), ("h", h)):
+            if i >= len(arr) or not arr[i]: continue
+            before = (th > ta) - (th < ta)
+            if side == "a": ta += arr[i]
+            else: th += arr[i]
+            win = 1 if hw else -1
+            if hs != aw:
+                if (side == "h") != hw: other_scored = True
+                if (th > ta) - (th < ta) == win and before != win: turn = (i + 1, "裏" if side == "h" else "表", before, other_scored)
+            if arr[i] >= 4: big.append(f'{i + 1}回に{home if side == "h" else away}が一挙{arr[i]}点')
+    winner = home if hw else away
+    if hs == aw: out.append(f"{len(a)}回を終えて引き分け")
+    elif turn:
+        n, half, before, scored = turn
+        if hw and n == len(h) and half == "裏" and n >= 9: out.append(f"{n}回裏、{winner}がサヨナラ勝ち")
+        elif not scored: out.append(f"{n}回{half}に{winner}が先制し、そのまま逃げ切り")
+        else: out.append(f'{n}回{half}に{winner}が{"勝ち越し" if before == 0 else "逆転"}')
+    out += big[:2]
+    hr = []
+    for side in ("home", "away"):
+        for b in g.get("batters", {}).get(side, []):
+            if b.get("hr"): hr.append(show(b["name"]) + (f'{b["hr"]}本' if b["hr"] > 1 else ""))
+    if hr: out.append("本塁打：" + "、".join(hr[:6]) + ("ほか" if len(hr) > 6 else ""))
+    res = {p.get("result"): show(p["name"]) for side in ("home", "away") for p in g.get("pitchers", {}).get(side, []) if p.get("result") in ("勝", "敗", "Ｓ")}
+    if res: out.append("　".join(f"{lab} {res[k]}" for k, lab in (("勝", "勝利"), ("敗", "敗戦"), ("Ｓ", "セーブ")) if k in res))
+    return out
+
+def describe(kind, x):
+    """AIの説明がない日の、活躍選手の一言(成績から)"""
+    if kind == "pitcher":
+        o = x["outs"]; ip = f'{o // 3}回' + (f'{o % 3}/3' if o % 3 else "")
+        t = f'{ip}を{"無失点に抑え" if x["er"] == 0 else str(x["er"]) + "自責点にまとめ"}、{x["k"]}三振を奪った'
+        return t + ("。勝利投手" if x["w"] else "。セーブを挙げた" if x["s"] else "")
+    t = f'{x["h"]}安打'
+    if x["hr"]: t += f'（うち本塁打{x["hr"]}本）'
+    if x["rbi"]: t += f'、{x["rbi"]}打点'
+    if x["sb"]: t += f'、{x["sb"]}盗塁'
+    return t + "の働き"
+
 def bat_line(x):
     t = f'{x["ab"]}打数{x["h"]}安打'
     if x["hr"]: t += f' {x["hr"]}本塁打'
@@ -116,8 +171,20 @@ def build(lg):
         w = weeks.setdefault(week, {"p": {}, "games": []})
         for g in day["games"]:
             sc, tags = rate_game(g)
-            item = {"h": team(g["home"]), "a": team(g["away"]), "hs": g["homeScore"], "as": g["awayScore"], "tags": tags}
-            if g.get("highlight"): item["txt"] = g["highlight"]
+            item = {"h": team(g["home"]), "a": team(g["away"]), "hs": g["homeScore"], "as": g["awayScore"], "tags": tags, "sum": summary(g, team(g["home"]), team(g["away"]), show)}
+            solo = []      # この試合の活躍選手: 投手1人と打者2人
+            for kind, key, score, n in (("pitcher", "pitchers", pit_score, 1), ("batter", "batters", bat_score, 2)):
+                rows = [(score(p), side, p) for side in ("home", "away") for p in g.get(key, {}).get(side, [])]
+                for sc_, side, p in sorted(rows, key=lambda r: -r[0])[:n]:
+                    if sc_ <= 0: continue
+                    if kind == "batter": line = bat_line({"ab": p.get("ab", 0), "h": p.get("h", 0), "hr": p.get("hr", 0), "rbi": p.get("rbi", 0), "sb": p.get("sb", 0)})
+                    else:
+                        r = p.get("result")
+                        line = pit_line({"outs": outs(p.get("ip")), "k": p.get("k", 0), "er": p.get("er", 0), "w": int(r == "勝"), "s": int(r == "Ｓ"), "hd": int(r == "H")}, npb)
+                    e = {"n": show(p["name"]), "t": team(g[side]), "k": kind, "line": line}
+                    if pid(p["name"], kind): e["id"] = pid(p["name"], kind)
+                    solo.append(e)
+            item["p"] = solo
             games.append((sc, item)); w["games"].append((sc, d, item))
             for side in ("home", "away"):
                 t = team(g[side])
@@ -151,18 +218,17 @@ def build(lg):
             e = person(key, val, x.get("detail")); e["n"] = x["player"]
             stars.append(e)
         if not stars:
-            stars = [person(k, v) for k, v in sorted(people.items(), key=lambda kv: -kv[1]["sc"])[:5]]
+            stars = [person(k, v, describe(k[0], v)) for k, v in sorted(people.items(), key=lambda kv: -kv[1]["sc"])[:5]]
 
-        video = []      # 活躍選手の、当日から2日後までに公開された公式動画
-        end = (dt.date.fromisoformat(d) + dt.timedelta(days=2)).isoformat()
-        for s in stars:
-            c = [v for v in vids[s["k"]].get(s.get("id"), []) if d <= v.get("p", "") <= end]
+        end = (dt.date.fromisoformat(d) + dt.timedelta(days=2)).isoformat()      # 活躍選手の、当日から2日後までに公開された公式動画
+        used = set()
+        for x in stars:
+            c = [v for v in vids[x["k"]].get(x.get("id"), []) if d <= v.get("p", "") <= end and v["v"] not in used]
             if c:
-                v = max(c, key=lambda v: v.get("n") or 0)
-                if v["v"] not in [y["v"] for y in video]: video.append({"v": v["v"], "t": v["t"], "c": v.get("c", "")})
+                v = max(c, key=lambda v: v.get("n") or 0); used.add(v["v"])
+                x["video"] = {"v": v["v"], "t": v["t"]}
         games.sort(key=lambda g: -g[0])
         out[d] = {"stars": stars, "games": [g for _, g in games], "best": sum(sc >= 6 for sc, _ in games[:3])}
-        if video: out[d]["video"] = video
         if day["post"]: out[d]["post"] = 1
 
     wk = {}
@@ -181,6 +247,6 @@ def build(lg):
     with open(R + f"hub/cal_{lg}.json", "w", encoding="utf-8") as f:
         json.dump({"days": out, "weeks": wk}, f, ensure_ascii=False, separators=(",", ":"))
     st = [s for v in out.values() for s in v["stars"]]
-    print(lg, "日", len(out), "週", len(wk), "活躍選手", len(st), "うち選手ページあり", sum("id" in s for s in st), "動画", sum(len(v.get("video", [])) for v in out.values()))
+    print(lg, "日", len(out), "週", len(wk), "活躍選手", len(st), "うち選手ページあり", sum("id" in s for s in st), "動画", sum(sum("video" in s for s in v["stars"]) for v in out.values()))
 
 for lg in ("npb", "mlb"): build(lg)
