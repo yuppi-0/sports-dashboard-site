@@ -333,10 +333,10 @@ async function loadVideos() {
   return vidData[f];
 }
 function videosBox(p) {
-  const box = el("div", "vbox"), h = el("h3", "v", "公式動画"), wait = el("div", "none", "読み込み中…");
+  const box = el("div", "vbox"), h = el("h3", "v", "関連動画"), wait = el("div", "none", "読み込み中…");
   box.appendChild(h); box.appendChild(wait);
   loadVideos().then(d => {
-    const vs = d[p.id] || d[p.alt] || []; wait.remove(); h.textContent = `公式動画 (${vs.length})`;
+    const vs = d[p.id] || d[p.alt] || []; wait.remove(); h.textContent = `関連動画 (${vs.length})`;
     if (!vs.length) { box.appendChild(el("div", "none", "公式チャンネルの動画は、見つかっていません。")); return; }
     const bar = el("div", "vbar"), sel = el("select"); sel.setAttribute("aria-label", "動画の並び順");
     [["old", "公開日が古い順"], ["new", "公開日が新しい順"], ["views", "再生数が多い順"]].forEach(([v, l]) => { const o = el("option", null, l); o.value = v; sel.appendChild(o); }); sel.value = st.vs;
@@ -344,7 +344,7 @@ function videosBox(p) {
     const g = el("div", "vids"); box.appendChild(g);
     const draw = () => { g.textContent = ""; const c = vs.slice(), dd = (x) => x.p || "9999", nn = (x) => x.n || 0;
       c.sort(st.vs === "views" ? (a, b) => nn(b) - nn(a) : st.vs === "new" ? (a, b) => dd(b).localeCompare(dd(a)) : (a, b) => dd(a).localeCompare(dd(b)));
-      c.forEach(v => g.appendChild(videoBox(v))); };
+      c.forEach(v => g.appendChild(videoBox(v))); g.scrollLeft = 0; };
     sel.addEventListener("change", () => { st.vs = sel.value; draw(); }); draw();
     box.appendChild(el("div", "note", "※ 公式チャンネルの動画のうち、プレーに関するもの(インタビュー・企画系は除く)です。選手名の一致は自動のため、まれに別の動画が混ざることがあります。"));
   });
@@ -604,7 +604,7 @@ function sideList(list) {
     const m = el("span", "im"); if (s.t) m.appendChild(teamTag(s.t)); if (TEAM_COLOR[s.t]) b.style.setProperty("--tc", TEAM_COLOR[s.t]);
     m.appendChild(document.createTextNode(st.kind === "pitcher" ? roleWord(p, s) : (st.lg === "npb" && s.pos ? posName(s.pos) : "野手"))); who.appendChild(m); b.appendChild(who);
     if (col) { const k = el("span", "ik"); k.appendChild(el("b", null, fmt(v[col[0]], col[2]))); k.appendChild(el("span", null, col[1])); b.appendChild(k); }
-    b.addEventListener("click", () => { show(i); if (!WIDE) { document.documentElement.classList.add("dopen"); history.pushState({ detail: 1 }, "", location.href); } });
+    b.addEventListener("click", () => { show(i); if (!WIDE) { document.documentElement.classList.add("dopen"); history.pushState({ detail: 1 }, "", location.href); } $("#pane").scrollTop = 0; });
     side.appendChild(b);
   });
   closeDetail();
@@ -665,7 +665,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261231g`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261231h`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
