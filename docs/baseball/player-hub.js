@@ -524,15 +524,17 @@ const styleLines = (p, sea) => p.ai && p.ai.ov && sea && sea.y === 2026 ? String
 // ---- 読み物の形の紹介(data/hub/story_npb.json にある選手だけ): ひとこと → すごいところ → 人となり → 歩み ----
 let STORY = null;
 async function loadStories() {
-  if (STORY) return; try { const r = await fetch("data/hub/story_npb.json?v=20261231r"); STORY = r.ok ? await r.json() : {}; } catch (e) { STORY = {}; }
+  if (STORY) return; try { const r = await fetch("data/hub/story_npb.json?v=20261231s"); STORY = r.ok ? await r.json() : {}; } catch (e) { STORY = {}; }
 }
 const storyOf = (p) => st.lg === "npb" && st.kind === "pitcher" && STORY ? STORY[p.id] : null;
 function storyBox(x) {
   const box = el("div", "story"); box.appendChild(el("p", "one", x.one));
-  const part = (title, node) => { const s = el("section"); s.appendChild(el("h4", null, title)); s.appendChild(node); box.appendChild(s); };
-  if (x.basic) { const d = el("dl", "basic"); x.basic.forEach(([k, v]) => { d.appendChild(el("dt", null, k)); d.appendChild(el("dd", null, v)); }); part("プロフィール", d); }
-  part("強みと実績", ul(x.great)); part("人物", ul(x.person));
-  const t = el("ol", "line"); x.history.forEach(([y, text]) => { const li = el("li"); li.appendChild(el("b", null, y)); li.appendChild(el("span", null, text)); t.appendChild(li); }); part("経歴", t);
+  const aw = el("div", "awards"); x.great.forEach(t => aw.appendChild(el("span", null, t))); box.appendChild(aw);      // 実績は、ひとことの下に札で並べる
+  const cols = el("div", "cols"), left = el("div"), right = el("div"); cols.appendChild(left); cols.appendChild(right); box.appendChild(cols);
+  const part = (col, title, node) => { const s = el("section"); s.appendChild(el("h4", null, title)); s.appendChild(node); col.appendChild(s); };
+  if (x.basic) { const d = el("dl", "basic"); x.basic.forEach(([k, v]) => { d.appendChild(el("dt", null, k)); d.appendChild(el("dd", null, v)); }); part(left, "プロフィール", d); }
+  part(left, "人物", ul(x.person));
+  const t = el("ol", "line"); x.history.forEach(([y, text]) => { const li = el("li"); li.appendChild(el("b", null, y)); li.appendChild(el("span", null, text)); t.appendChild(li); }); part(right, "経歴", t);
   const n = el("div", "note", "出典: "), a = el("a", null, "日本語版Wikipedia"); a.href = "https://ja.wikipedia.org/wiki/" + encodeURIComponent(x.page); a.target = "_blank"; a.rel = "noopener noreferrer";
   n.appendChild(a); n.appendChild(document.createTextNode("(CC BY-SA 4.0)をもとにAIが要約")); box.appendChild(n);
   return box;
@@ -708,7 +710,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261231r`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261231s`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
