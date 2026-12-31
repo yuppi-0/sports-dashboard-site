@@ -1,6 +1,6 @@
 """選手まとめの「ひと目でわかる紹介」を docs/baseball/data/hub/profile_{npb,mlb}_pitcher.json に作る。
 10人は手で書いた文章(P, WW)。ほかの投手(2026年に投球回20以上)は、同じ形の文章を成績の順位から自動で組み立てる。
-能力の5段階は、2026年の同じ役割の投手の中の順位(上位2割=5、以下2割ずつ)。文章はAIが成績をもとに書いたもの。
+能力のランク(G〜S)は、成績の順位から(区切りは球種ランクと同じ)。文章は順位の5段階に合わせて選ぶ。文章はAIが成績をもとに書いたもの。
 小話は日本語版Wikipediaの本文にある事実を短くまとめたもの(2026-12確認)。
 使い方: python baseball/scripts/build_profiles.py"""
 import gzip, json, os, re, unicodedata
@@ -9,9 +9,6 @@ BASE = R + "プロ野球/2026年/1軍/レギュラーシーズン/pitcher_cards_
 hub = json.load(open(R + "hub/npb_pitcher.json", encoding="utf-8"))["players"]
 files = {re.sub(r"^h_|[\s_.．]", "", unicodedata.normalize("NFKC", f[:-8])): f for f in os.listdir(BASE) if f.endswith(".gz")}
 def role(s): return "先発" if s.get("r") == "先発" else "救援"
-def dots(rank, total):
-    q = rank / total
-    return 5 if q <= .2 else 4 if q <= .4 else 3 if q <= .6 else 2 if q <= .8 else 1
 W = "https://ja.wikipedia.org/wiki/"
 P = {  # 名前: (ひとこと, 武器, 弱点, 見どころ, 小話[], Wikipediaのページ名)
  "村上 頌樹": ("四球を出さずに、長い回を投げる", "チェンジアップで空振りを取る", "打球が上がりやすい方", "速さで押すタイプではないが、四球を出さずに長い回を投げ切る",
@@ -47,6 +44,9 @@ WW = {'村上 頌樹': (['四球を出さない制球', '空振りを取れる�
 # 球種ごとのランク(G〜S)。同じ球種を投げる投手の中の順位から: S=上位5% A=15% B=30% C=50% D=65% E=80% F=90% G=それ以下
 def grade(q):      # q: 0(一番上)〜1(一番下)
     return next((g for lim, g in ((.05, "S"), (.15, "A"), (.30, "B"), (.50, "C"), (.65, "D"), (.80, "E"), (.90, "F")) if q <= lim), "G")
+
+LEVEL = {"S": 5, "A": 5, "B": 4, "C": 3, "D": 3, "E": 2, "F": 2, "G": 1}      # 文章の強さはランクに合わせる
+def level(rank, total): return LEVEL[grade((rank - 1) / max(total - 1, 1))]
 
 def pitch_grades(d):      # [球種, 投球割合, [空振り, カウント, ゴロ]]。強い順
     out = []
@@ -107,17 +107,21 @@ for lg, base in (("npb", BASE), ("mlb", R + "MLB/2026年/公式戦/pitcher_cards
         if not f: continue
         d = json.load(gzip.open(base + f, "rt", encoding="utf-8"))
         rk = d["rankings"]
-        stats = [[lab, dots(rk[key]["rank"], rk[key]["total"])] for lab, key in NOTE_KEYS if rk.get(key, {}).get("rank")]
+        stats = [[lab, level(rk[key]["rank"], rk[key]["total"])] for lab, key in NOTE_KEYS if rk.get(key, {}).get("rank")]
         fb = next((r for r in d["season_pitch_detail"]["all"] if r["name"] in ("ストレート", "フォーシーム")), None)
         v = (fb or {}).get("ranks", {}).get("avg_vel")
-        if v and v.get("rank"): stats.append(["球の速さ", dots(v["rank"], v["total"])])
+        if v and v.get("rank"): stats.append(["球の速さ", level(v["rank"], v["total"])])
         levels = dict(stats)
+        marks = {lab: grade((rk[key]["rank"] - 1) / max(rk[key]["total"] - 1, 1)) for lab, key in NOTE_KEYS if rk.get(key, {}).get("rank")}
+        if v and v.get("rank"): marks["球の速さ"] = grade((v["rank"] - 1) / max(v["total"] - 1, 1))
         for lab, key in (("打たれにくさ", "hit_pct"), ("長打", "xbh_pct")):
-            if rk.get(key, {}).get("rank"): levels[lab] = dots(rk[key]["rank"], rk[key]["total"])
+            if rk.get(key, {}).get("rank"): levels[lab] = level(rk[key]["rank"], rk[key]["total"])
         rl = role(s); col = "ip" if rl == "先発" else "g"
         peers = [x.get(col) or 0 for _, x in seas if role(x) == rl and (x.get("ip") or 0) >= 30]
-        stats.append(["投げる量" if col == "ip" else "登板の多さ", dots(1 + sum(x > (s.get(col) or 0) for x in peers), max(len(peers), 1))])
-        stats = [[n, lv, NOTE[n][lv - 1]] for n, lv in stats]
+        many = grade(min(sum(x > (s.get(col) or 0) for x in peers) / max(len(peers) - 1, 1), 1))
+        stats.append(["投げる量" if col == "ip" else "登板の多さ", LEVEL[many]])
+        marks[stats[-1][0]] = many
+        stats = [[n, marks[n], NOTE[n][lv - 1]] for n, lv in stats]
         if hand:
             catch, _, _, watch, trivia, page = P[p["name"]]; weapon, weak = WW[p["name"]]
         else:
