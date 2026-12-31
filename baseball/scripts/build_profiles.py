@@ -37,7 +37,6 @@ NOTE = {
  "空振り": ["空振りは取りにくい", "空振りはやや少ない", "空振りの数は平均的", "空振りを取れる", "バットに当てさせない"],
  "ゴロ": ["打球がよく上がる", "打球は上がりやすい", "ゴロとフライは平均的", "ゴロを打たせる", "ゴロを打たせる名手"],
  "球の速さ": ["速さでは勝負しない", "速球は遅め", "速球は平均的", "速球が速い", "球界屈指の速球"],
- "登板の多さ": ["登板は少なかった", "登板はやや少ない", "登板数は平均的", "登板が多い", "ほぼ毎試合に備える働き"],
  "スタミナ": ["短い回で交代しがち", "投げる回はやや短め", "投げる回は平均的", "長い回を投げられる", "終盤まで投げ切る"],
  "安定感": ["出来の波が大きい", "やや波がある", "出来は平均的", "試合を作ることが多い", "いつも安定して試合を作る"],
 }
@@ -129,7 +128,6 @@ for lg, base in (("npb", BASE), ("mlb", R + "MLB/2026年/公式戦/pitcher_cards
         x = games_of(p, rl)
         return x[1] / x[0] if x else None
     lengths = [x[2] / x[0] for x in (games_of(q, "先発") for q, t in seas if role(t) == "先発") if x]
-    apps = [t.get("g") or 0 for q, t in seas if role(t) == "救援" and (t.get("ip") or 0) >= 20]
     def rank_in(v, all_): return grade(min(sum(y > v for y in all_) / max(len(all_) - 1, 1), 1))
     rates = {rl: [r for r in (rate(q, rl) for q, t in seas if role(t) == rl) if r is not None] for rl in MIN_GAMES}
     for p, s in seas:
@@ -159,9 +157,6 @@ for lg, base in (("npb", BASE), ("mlb", R + "MLB/2026年/公式戦/pitcher_cards
         if rl == "先発" and x:
             g = rank_in(x[2] / x[0], lengths)
             stats.append(["スタミナ", g, NOTE["スタミナ"][LEVEL[g] - 1] + f'（平均{x[2] / x[0] / 3:.1f}回）'])
-        elif rl == "救援":
-            g = rank_in(s.get("g") or 0, apps)
-            stats.append(["登板の多さ", g, NOTE["登板の多さ"][LEVEL[g] - 1] + f'（{s.get("g") or 0}試合）'])
         r = rate(p, rl)
         if r is not None:
             g = grade(sum(x > r for x in rates[rl]) / max(len(rates[rl]) - 1, 1))
@@ -170,7 +165,7 @@ for lg, base in (("npb", BASE), ("mlb", R + "MLB/2026年/公式戦/pitcher_cards
             catch, _, _, watch, trivia, page = P[p["name"]]; weapon, weak = WW[p["name"]]
         else:
             catch, weapon, weak, watch = auto_text(levels, d, rl, s); trivia, page = [], None
-        ORDER = ["球の速さ", "制球", "奪三振", "ゴロ", "スタミナ", "登板の多さ", "安定感"]      # 球の力 → 試合の力。空振りは球種の表で見せる
+        ORDER = ["球の速さ", "制球", "奪三振", "ゴロ", "スタミナ", "安定感"]      # 球の力 → 試合の力。空振りは球種の表で見せる
         stats = sorted((z for z in stats if z[0] in ORDER), key=lambda z: ORDER.index(z[0]))
         x = {"catch": catch, "stats": stats, "grades": pitch_grades(d), "weapon": weapon, "weak": weak, "watch": watch, "trivia": trivia, "src": (W + page) if page and trivia else None}
         if not hand: x["auto"] = 1
