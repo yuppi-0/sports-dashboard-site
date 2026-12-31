@@ -40,6 +40,9 @@ def rate_game(g):
     elif diff == 1: s += 3; tags.append("1点差")
     elif diff == 2: s += 1.5
     hw = hs > aw
+    # NPBの記録は、回の得点が12回分まで0で埋まっている。ホーム投手のアウト数から、実際の回数に切る
+    n = -(-sum(outs(p.get("ip")) for p in (g.get("pitchers") or {}).get("home", [])) // 3)
+    if n: h, a = h[:n], a[:n]
     # NPBの記録は、サヨナラの回の点が欠けている(回の合計が得点より少ない)ので、最後の回に足す
     if hw and h and len(h) == len(a) and sum(h) < hs: h[-1] += hs - sum(h)
     lead = changes = behind = 0; th = ta = 0
