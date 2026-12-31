@@ -522,11 +522,11 @@ function intro(p, sea) {      // 最大5行: 一言 → 今季の受賞 → 節�
 const styleLines = (p, sea) => p.ai && p.ai.ov && sea && sea.y === 2026 ? String(p.ai.ov).replace(/オーバースロー(から(投げる)?|の)?/g, "").split("。").map(s => s.trim()).filter(s => s && !ACE.test(s)) : [];
 
 // ---- 読み物の形の紹介(data/hub/story_npb.json にある選手だけ): ひとこと → すごいところ → 人となり → 歩み ----
-let STORY = null;
-async function loadStories() {
-  if (STORY) return; try { const r = await fetch("data/hub/story_npb.json?v=20270101a"); STORY = r.ok ? await r.json() : {}; } catch (e) { STORY = {}; }
+const STORY = {};
+async function loadStories() {      // リーグごと。投手・野手の両方で使う
+  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270101b`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
 }
-const storyOf = (p) => st.lg === "npb" && st.kind === "pitcher" && STORY ? STORY[p.id] : null;
+const storyOf = (p) => STORY[st.lg] ? STORY[st.lg][p.id] : null;
 const BIG_TITLE = /MVP|沢村賞|サイ・ヤング|新人王/;
 function storyBox(x) {
   const box = el("div", "story"); box.appendChild(el("p", "one", x.one));
@@ -714,7 +714,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270101a`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270101b`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
