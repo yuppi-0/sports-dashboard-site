@@ -290,6 +290,16 @@
     html.app .det .st td.lbl{ white-space:nowrap; }
     .det .pcs .pmix-pname{ font-size:10.5px; gap:4px; letter-spacing:-.02em; } .det .pcs .pmix-table td:first-child{ padding-left:6px; padding-right:2px; }
   }
+  /* 球種ランク */
+  .grades{ display:grid; grid-template-columns:repeat(auto-fill,minmax(176px,1fr)); gap:8px; max-width:780px; }
+  .gcard{ background:var(--panel2); border-radius:8px; padding:8px 10px; }
+  .gname{ display:flex; justify-content:space-between; align-items:baseline; gap:6px; } .gname b{ color:var(--bright); font-size:14px; } .gname span{ color:var(--dim); font-size:11.5px; }
+  .grow{ display:grid; grid-template-columns:repeat(3,1fr); gap:4px; margin-top:6px; text-align:center; }
+  .gcell span{ display:block; font-size:10.5px; color:var(--dim); white-space:nowrap; } .gcell .g{ display:block; font-size:22px; font-weight:900; line-height:1.3; }
+  .gS{ color:#ffd93d; text-shadow:0 0 8px rgba(255,217,61,.55); } .gA{ color:#ff6fae; } .gB{ color:#ff6b6b; } .gC{ color:#ffa94d; } .gD{ color:#ffe066; } .gE{ color:#8ce99a; } .gF{ color:#74c0fc; } .gG{ color:#adb5bd; } .gn{ color:rgba(148,163,184,.5); }
+  .gnote{ grid-column:1/-1; }
+  .pw dd{ min-width:0; } .pw{ grid-template-columns:auto minmax(0,1fr); }
+  @media(max-width:899px){ .pw{ grid-template-columns:minmax(0,1fr); } .grades{ grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:6px; } .gcard{ padding:7px 8px; } }
 </style>
 </head>
 <body>
@@ -323,7 +333,7 @@
   <div>※ 誤りの指摘・掲載内容の削除依頼は <a href="https://github.com/yuppi-0/sports-dashboard-site/issues" target="_blank" rel="noopener noreferrer">こちら</a> からご連絡ください。</div>
 </footer>
 <button id="top" type="button" aria-label="先頭へ戻る">▲</button>
-<script src="pitch-section.js?v=20261231h"></script>
-<script src="player-hub.js?v=20261231h"></script>
+<script src="pitch-section.js?v=20261231i"></script>
+<script src="player-hub.js?v=20261231i"></script>
 </body>
 </html>

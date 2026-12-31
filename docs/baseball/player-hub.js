@@ -242,6 +242,18 @@ async function loadProfiles() {      // ひと目でわかる紹介(投手)。�
   if (!profiles[f]) { try { const r = await fetch(`data/hub/${f}.json?v=` + VERQ); profiles[f] = r.ok ? await r.json() : {}; } catch (e) { profiles[f] = {}; } }
   return profiles[f];
 }
+const GRADE_COLS = ["空振り", "カウント", "ゴロ"];
+function gradeGrid(list) {      // 球種ごとのランク(G〜S)の札
+  const g = el("div", "grades");
+  list.forEach(([name, pct, gs]) => {
+    const c = el("div", "gcard"), h = el("div", "gname"); h.appendChild(el("b", null, name)); h.appendChild(el("span", null, `${pct}%`)); c.appendChild(h);
+    const row = el("div", "grow");
+    gs.forEach((v, i) => { const cell = el("div", "gcell"); cell.appendChild(el("span", null, GRADE_COLS[i])); cell.appendChild(el("b", "g g" + (v === "-" ? "n" : v), v)); row.appendChild(cell); });
+    c.appendChild(row); g.appendChild(c);
+  });
+  g.appendChild(el("div", "note gnote", "※ 同じ球種を投げる投手の中の順位です。S=上位5%、A=15%、B=30%、C=50%、D=65%、E=80%、F=90%、G=それ以下。空振り=空振り率とボール球SW%、カウント=ストライク率、ゴロ=ゴロ率。%は投球割合です。"));
+  return g;
+}
 function profileBox(x) {
   const box = el("div", "prof"); box.appendChild(el("h3", "b", "ひと目でわかる紹介"));
     const g = el("div", "abil");
@@ -251,8 +263,8 @@ function profileBox(x) {
     c.appendChild(el("span", "am", note || "")); g.appendChild(c);
   });
   box.appendChild(g);
-  const dl = el("dl", "pw"); [["武器", x.weapon], ["強みの球種", x.pitches], ["弱点", x.weak], ["見どころ", x.watch]].forEach(([k, v]) => {
-    if (!v || !v.length) return; const dd = el("dd"); if (Array.isArray(v)) { const u = el("ul"); v.forEach(t => u.appendChild(el("li", null, t))); dd.appendChild(u); } else dd.textContent = v;
+  const dl = el("dl", "pw"); [["武器", x.weapon], ["球種ランク", x.grades && x.grades.length ? gradeGrid(x.grades) : null], ["弱点", x.weak], ["見どころ", x.watch]].forEach(([k, v]) => {
+    if (!v || v.length === 0) return; const dd = el("dd"); if (v.nodeType) dd.appendChild(v); else if (Array.isArray(v)) { const u = el("ul"); v.forEach(t => u.appendChild(el("li", null, t))); dd.appendChild(u); } else dd.textContent = v;
     dl.appendChild(el("dt", null, k)); dl.appendChild(dd);
   }); box.appendChild(dl);
   if (x.trivia.length) {
@@ -665,7 +677,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261231h`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261231i`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
