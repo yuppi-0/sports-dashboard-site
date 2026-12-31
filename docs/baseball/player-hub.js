@@ -283,7 +283,7 @@ function profileBox(x) {
     if (x.src) { const n = el("div", "note", "出典: "); const a = el("a", null, "日本語版Wikipedia"); a.href = encodeURI(x.src); a.target = "_blank"; a.rel = "noopener noreferrer"; n.appendChild(a); n.appendChild(document.createTextNode("(CC BY-SA 4.0)をもとに要約")); t.appendChild(n); }
     box.appendChild(t);
   }
-  box.appendChild(el("div", "note", "※ 能力は2026年の同じ役割(先発・救援)の投手の中の順位から付けたランクで、区切りは球種ランクと同じです。スタミナは先発1試合あたりの投球回です。安定感は、先発がQS率(6回以上を自責点3以内)、救援が無失点で終えた登板の割合です(登板が少ない投手には出ません)。" + "解釈はランクから自動で組み立てています。"));
+  box.appendChild(el("div", "note", "※ 能力は2026年の同じ役割(先発・救援)の投手の中の順位から付けたランクで、区切りは球種ランクと同じです。安定感は、先発がQS率(6回以上を自責点3以内)、救援が無失点で終えた登板の割合です(登板が少ない投手には出ません)。" + "解釈はランクから自動で組み立てています。"));
   return box;
 }
 function withStyle(secs, p, sea) {
@@ -524,7 +524,7 @@ const styleLines = (p, sea) => p.ai && p.ai.ov && sea && sea.y === 2026 ? String
 // ---- 読み物の形の紹介(data/hub/story_npb.json にある選手だけ): ひとこと → すごいところ → 人となり → 歩み ----
 let STORY = null;
 async function loadStories() {
-  if (STORY) return; try { const r = await fetch("data/hub/story_npb.json?v=20261231v"); STORY = r.ok ? await r.json() : {}; } catch (e) { STORY = {}; }
+  if (STORY) return; try { const r = await fetch("data/hub/story_npb.json?v=20261231w"); STORY = r.ok ? await r.json() : {}; } catch (e) { STORY = {}; }
 }
 const storyOf = (p) => st.lg === "npb" && st.kind === "pitcher" && STORY ? STORY[p.id] : null;
 const BIG_TITLE = /MVP|沢村賞|サイ・ヤング|新人王/;
@@ -714,7 +714,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261231v`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261231w`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
