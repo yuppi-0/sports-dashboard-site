@@ -44,24 +44,22 @@ NOTE = {
  "登板の多さ": ["登板は少なかった", "登板はやや少ない", "登板数は平均的", "登板が多い", "ほぼ毎試合に備える働き"],
 }
 WW = {'村上 頌樹': (['四球を出さない制球', '空振りを取れるチェンジアップ', 'ヒットも長打も許しにくい'], ['打球が上がりやすい方', '球の速さで押すタイプではない']), '伊藤 大海': (['四球を出さない制球', 'ストレートとスライダーで空振りを取る', '長いイニングを任せられる'], ['ヒットは打たれる方', '長打も浴びやすい']), '才木 浩人': (['リーグ屈指の三振を奪う力', '空振りを取れるフォーク', '速いストレート'], ['フライを打たれることが多い', 'スライダーは打たれやすい']), '髙橋 遥人': (['空振りもゴロも取れるツーシーム', '四球をほとんど出さない', '長打を許さない'], ['2024・2025年は投げた回が少なかった']), '東 克樹': (['四球を出さない制球', 'ゴロを打たせる', '長打を許しにくい'], ['三振は多く取らない', 'ストレートの球速は速くない']), '平良 海馬': (['球界屈指の速球', '空振りを取る力', 'ヒットも長打も許しにくい'], ['四球は少し多め']), '荘司 康誠': (['空振りを取る力は先発トップ', '速いストレート', 'スプリットとカットボール'], ['三振の多さのわりに失点がある']), '金丸 夢斗': (['ゴロを打たせる', '速いストレート', '四球が少ない'], ['勝ち星が伸びていない', 'ヒットは打たれる方']), 'Ｒ．マルティネス': (['速いストレートとスプリット', '何年も抑えを任されてきた実績', 'ヒットを許しにくい'], ['目立つ弱点は少ない']), '大勢': (['空振りを奪うフォーク', '速いストレート', '四球を出さない'], ['打たれた時は長打になりやすい', '2026年は登板が少なめ'])}
-# 球種の評価に使う項目: (キー, 文の途中の形, 文末の「〜球」にかかる形)
-PITCH_EVAL = (("swstr_pct", "空振りを奪え", "空振りを奪える"), ("chase_pct", "ボール球を振らせ", "ボール球を振らせる"), ("strike_pct", "ストライクを取りやすく", "ストライクを取りやすい"),
-              ("gb_pct", "ゴロを打たせ", "ゴロを打たせる"))
+# 球種ごとのランク(G〜S)。同じ球種を投げる投手の中の順位から: S=上位5% A=15% B=30% C=50% D=65% E=80% F=90% G=それ以下
+def grade(q):      # q: 0(一番上)〜1(一番下)
+    return next((g for lim, g in ((.05, "S"), (.15, "A"), (.30, "B"), (.50, "C"), (.65, "D"), (.80, "E"), (.90, "F")) if q <= lim), "G")
 
-def strong_pitches(d):      # 同じ球種を投げる投手の中で上位4分の1の項目を文にする。強い順
+def pitch_grades(d):      # [球種, 投球割合, [空振り, カウント, ゴロ]]。強い順
     out = []
     for r in d["season_pitch_detail"]["all"]:
-        if r["pct"] < 8: continue
-        good = []
-        for k, mid, end in PITCH_EVAL:
+        if r["pct"] < 5 or r["count"] < 50: continue
+        def q(k):
             x = r.get("ranks", {}).get(k)
-            if x and x.get("rank") and x["rank"] / x["total"] <= .25: good.append((x["rank"] / x["total"], mid, end))
-        if not good: continue
-        good.sort()
-        top = good[:3]
-        text = "、".join([g[1] for g in top[:-1]] + [top[-1][2]]) + "球"
-        out.append((sum(1 - g[0] for g in good), r["pct"], f"{r['name']}：{text}"))
-    return [t for _, _, t in sorted(out, reverse=True)]
+            return (x["rank"] - 1) / max(x["total"] - 1, 1) if x and x.get("rank") else None
+        sw = [v for v in (q("swstr_pct"), q("chase_pct")) if v is not None]
+        vals = [sum(sw) / len(sw) if sw else None, q("strike_pct"), q("gb_pct")]
+        have = [v for v in vals if v is not None]
+        if have: out.append((sum(have) / len(have), -r["count"], [r["name"], round(r["pct"]), [grade(v) if v is not None else "-" for v in vals]]))
+    return [x for _, _, x in sorted(out)]
 
 # ---- 自動で組み立てる文章 ----
 WEAPON = {"制球": ("四球をほとんど出さない", "四球が少ない"), "奪三振": ("三振を奪う力が際立つ", "三振を多く取れる"), "空振り": ("空振りを量産できる", "空振りを取れる"),
@@ -124,7 +122,7 @@ for lg, base in (("npb", BASE), ("mlb", R + "MLB/2026年/公式戦/pitcher_cards
             catch, _, _, watch, trivia, page = P[p["name"]]; weapon, weak = WW[p["name"]]
         else:
             catch, weapon, weak, watch = auto_text(levels, d, rl, s); trivia, page = [], None
-        x = {"catch": catch, "stats": stats, "pitches": strong_pitches(d), "weapon": weapon, "weak": weak, "watch": watch, "trivia": trivia, "src": (W + page) if page and trivia else None}
+        x = {"catch": catch, "stats": stats, "grades": pitch_grades(d), "weapon": weapon, "weak": weak, "watch": watch, "trivia": trivia, "src": (W + page) if page and trivia else None}
         if not hand: x["auto"] = 1
         out[p["id"]] = x
     json.dump(out, open(R + f"hub/profile_{lg}_pitcher.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
