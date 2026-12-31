@@ -243,13 +243,21 @@ async function loadProfiles() {      // ひと目でわかる紹介(投手)。�
   return profiles[f];
 }
 const GRADE_COLS = ["空振り", "カウント", "ゴロ"];
+function pitchNote(gs) {      // 球種の3つのランクを一言で
+  const up = gs.map(v => "SAB".includes(v)), low = gs.map(v => "EFG".includes(v)), n = up.filter(Boolean).length;
+  if (n === 3) return "空振りもカウントもゴロも取れる";
+  if (n === 2) return !up[2] ? "空振りもカウントも取れる" : !up[1] ? "空振りもゴロも取れる" : "カウントが取れて、ゴロも打たせる";
+  const bad = ["空振りは少ない", "ボールになりやすい", "打球は上がりやすい"].filter((t, i) => low[i]);
+  if (n === 1) { const i = up.indexOf(true); return ["空振りを取る球", "カウントを取る球", "ゴロを打たせる球"][i] + (bad.length ? `。${bad[0]}` : ""); }
+  return bad.length ? bad.slice(0, 2).join("。") : "どれも平均的";
+}
 function gradeGrid(list) {      // 球種ごとのランク(G〜S)の札
   const g = el("div", "grades");
   list.forEach(([name, pct, gs]) => {
     const c = el("div", "gcard"), h = el("div", "gname"); h.appendChild(el("b", null, name)); h.appendChild(el("span", null, `${pct}%`)); c.appendChild(h);
     const row = el("div", "grow");
     gs.forEach((v, i) => { const cell = el("div", "gcell"); cell.appendChild(el("span", null, GRADE_COLS[i])); cell.appendChild(el("b", "g g" + (v === "-" ? "n" : v), v)); row.appendChild(cell); });
-    c.appendChild(row); g.appendChild(c);
+    c.appendChild(row); c.appendChild(el("div", "gsay", pitchNote(gs))); g.appendChild(c);
   });
   g.appendChild(el("div", "note gnote", "※ 同じ球種を投げる投手の中の順位です。S=上位5%、A=15%、B=30%、C=50%、D=65%、E=80%、F=90%、G=それ以下。空振り=空振り率とボール球SW%、カウント=ストライク率、ゴロ=ゴロ率。%は投球割合です。"));
   return g;
@@ -257,9 +265,9 @@ function gradeGrid(list) {      // 球種ごとのランク(G〜S)の札
 function profileBox(x) {
   const box = el("div", "prof"); box.appendChild(el("h3", "b", "ひと目でわかる紹介"));
     const g = el("div", "abil");
-  x.stats.forEach(([name, n, note]) => {
-    const c = el("div", "ab1 lv" + n); c.appendChild(el("span", "an", name));
-    const bar = el("span", "seg5"); bar.setAttribute("aria-label", `5段階で${n}`); for (let i = 1; i <= 5; i++) bar.appendChild(el("i", i <= n ? "on" : "")); c.appendChild(bar);
+  x.stats.forEach(([name, v, note]) => {
+    const c = el("div", "ab1"); c.appendChild(el("span", "an", name));
+    c.appendChild(el("b", "g g" + v, String(v)));
     c.appendChild(el("span", "am", note || "")); g.appendChild(c);
   });
   box.appendChild(g);
@@ -272,7 +280,7 @@ function profileBox(x) {
     if (x.src) { const n = el("div", "note", "出典: "); const a = el("a", null, "日本語版Wikipedia"); a.href = encodeURI(x.src); a.target = "_blank"; a.rel = "noopener noreferrer"; n.appendChild(a); n.appendChild(document.createTextNode("(CC BY-SA 4.0)をもとに要約")); t.appendChild(n); }
     box.appendChild(t);
   }
-  box.appendChild(el("div", "note", "※ 帯は2026年の同じ役割(先発・救援)の投手の中の位置で、5つすべてが上位2割です。" + (x.auto ? "文章は成績の順位から自動で組み立てています。" : "文章はAIが成績をもとに書いています。")));
+  box.appendChild(el("div", "note", "※ 上の能力は2026年の同じ役割(先発・救援)の投手の中の順位から付けたランクで、区切りは球種ランクと同じです。" + (x.auto ? "文章は成績の順位から自動で組み立てています。" : "文章はAIが成績をもとに書いています。")));
   return box;
 }
 function withStyle(secs, p, sea) {
@@ -677,7 +685,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261231j`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261231k`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
