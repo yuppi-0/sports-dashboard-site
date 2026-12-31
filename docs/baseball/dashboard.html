@@ -35,6 +35,7 @@ iframe.on{display:block}
 <body>
 <div class="bar"><div class="brand">⚾ <em>野球</em>ダッシュボード</div>
   <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-t="cal">カレンダー</button>
     <button class="tab" role="tab" data-t="games">試合分析</button>
     <button class="tab" role="tab" data-t="cards">選手カード</button>
     <button class="tab" role="tab" data-t="lab" data-v="cum">通算成績</button>
@@ -50,8 +51,8 @@ iframe.on{display:block}
 <div class="stage" id="stage"></div>
 <script>
 (function () {
-  var VER = '20261231k';      // 画面を更新したら、この値も変える（古い表示がブラウザに残るのを防ぐ）
-  var SRC = {games: 'index.html', cards: 'cards.html', 'lab-npb': 'draft-npb.html', 'lab-mlb': 'draft-mlb.html', hub: 'player-hub.html'};
+  var VER = '20261231l';      // 画面を更新したら、この値も変える（古い表示がブラウザに残るのを防ぐ）
+  var SRC = {games: 'index.html', cards: 'cards.html', 'lab-npb': 'draft-npb.html', 'lab-mlb': 'draft-mlb.html', hub: 'player-hub.html', cal: 'calendar.html'};
   var stage = document.getElementById('stage'), frames = {};
   var st = {tab: 'games', view: 'cum', league: 'npb', kind: 'b', farm: 'ichi'}, fixed = new WeakSet();
   try { var sv = JSON.parse(localStorage.getItem('dashState') || '{}'); ['view', 'league', 'kind', 'farm'].forEach(function (k) { if (sv[k]) st[k] = sv[k]; }); if (sv.tab) st.tab = sv.tab; } catch (e) {}
@@ -72,7 +73,7 @@ iframe.on{display:block}
     });
     document.querySelectorAll('#g-league button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.l === st.league); });
     document.querySelectorAll('#g-kind button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.k === st.kind); });
-    document.getElementById('g-league').hidden = st.tab === 'hub';      // 選手まとめは、ページ内にリーグ・投手/野手の切り替えがある
+    document.getElementById('g-league').hidden = st.tab === 'hub' || st.tab === 'cal';      // 選手まとめは、ページ内にリーグ・投手/野手の切り替えがある
     document.getElementById('g-kind').hidden = !hasKind;
     document.getElementById('g-farm').hidden = !(st.tab === 'games' && st.league === 'npb');
     document.querySelectorAll('#g-farm button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.f === st.farm); });
@@ -104,6 +105,10 @@ iframe.on{display:block}
       if (e.data.v !== st.view && e.source && !fixed.has(e.source)) { fixed.add(e.source); apply(); }
       return;
     }
+    if (e.data.type === 'goto' && e.data.tab === 'hub') {      // カレンダーの選手 → 選手まとめ。指定を読ませるため、ページを読み込み直す
+      if (frames.hub) { frames.hub.remove(); delete frames.hub; }
+      st.tab = 'hub'; show('#' + String(e.data.hash || '')); return;
+    }
     if (e.data.type === 'goto' && e.data.tab === 'cards') {      // ラボの「選手カード →」: #batter/mlb/ID の形から 打者/投手・リーグ を合わせる
       var m = String(e.data.hash || '').match(/^#(batter|pitcher)\/(npb|mlb)\//);
       if (m) { st.kind = m[1] === 'pitcher' ? 'p' : 'b'; st.league = m[2]; }
@@ -112,7 +117,7 @@ iframe.on{display:block}
   });
   var first = (location.hash || '').replace(/^#/, '').split('/')[0];
   if (SRC[first] || first === 'cards' || first === 'games') st.tab = first === 'games' || first === 'cards' ? first : st.tab;
-  if (['games', 'cards', 'lab', 'hub'].indexOf(st.tab) < 0) st.tab = 'games';
+  if (['games', 'cards', 'lab', 'hub', 'cal'].indexOf(st.tab) < 0) st.tab = 'games';
   show();
 })();
 </script></body></html>
