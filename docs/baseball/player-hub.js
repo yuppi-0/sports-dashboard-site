@@ -587,6 +587,7 @@ const hashInit = (() => {
   if (/^[a-z]{1,6}$/.test(u.get("key") || "")) st.key = u.get("key");
   if (["1", "-1"].includes(u.get("dir"))) st.dir = Number(u.get("dir"));
   if (/^\d{1,4}$/.test(u.get("minw") || "")) o.minw = Number(u.get("minw"));
+  if (u.get("id") && u.get("id").length < 60) o.id = u.get("id");
   return o;
 })();
 function resetFilters() {
@@ -618,7 +619,7 @@ function sideList(list) {
     $("#pane").scrollTop = 0;
   };
   list.forEach(({ p, v }, i) => {
-    const s = seaOf(p), b = el("button", "item"); b.type = "button";
+    const s = seaOf(p), b = el("button", "item"); b.type = "button"; b.dataset.id = p.id;
     b.appendChild(el("span", "ino", i + 1));
     const who = el("span", "iwho"); who.appendChild(el("span", "in", niceName(p.name)));
     const m = el("span", "im"); if (s.t) m.appendChild(teamTag(s.t)); if (TEAM_COLOR[s.t]) b.style.setProperty("--tc", TEAM_COLOR[s.t]);
@@ -685,11 +686,15 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261231k`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261231l`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
   st.minw = hashInit.minw != null ? hashInit.minw : defMin(); hashInit.minw = null; fillSort(); fillMin(); fillSelects(); st.show = 50; await loadProfiles(); render();
+  if (hashInit.id) {      // カレンダーなどから、選手を指定して開いた
+    const id = hashInit.id; hashInit.id = null; st.minw = 0; fillMin(); render();
+    const b = [...document.querySelectorAll(".item")].find(x => x.dataset.id === id); if (b) { b.click(); b.scrollIntoView({ block: "center" }); }
+  }
   (window.requestIdleCallback || ((f) => setTimeout(f, 800)))(() => { loadFeat(); loadVideos(); });
 }
 $("#lg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { st.lg = b.dataset.v; st.team = ""; st.fa = ""; st.ch = ""; load(); } });
