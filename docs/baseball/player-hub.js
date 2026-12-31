@@ -194,7 +194,7 @@ async function loadNumeric(year, ids) {      // 投手カードと同じ、球�
 }
 const tierOf = (rk) => { if (!rk || rk.rank == null || !rk.total) return ""; const q = rk.rank / rk.total; return q <= .15 ? "top15" : q <= .3 ? "top30" : q <= .4 ? "top40" : q <= .6 ? "" : q <= .7 ? "bot60" : q <= .85 ? "bot70" : "bot85"; };
 function fitPitch(host) {      // 欄に収まらない幅のときだけ、表全体を少し縮める
-  const sc = host.querySelector(".pmix-scroll"), t = sc && sc.querySelector("table"); if (!t || !APP) return;
+  const sc = host.querySelector(".pmix-scroll"), t = sc && sc.querySelector("table"); if (!t || !WIDE) return;
   t.style.zoom = ""; if (sc.scrollWidth > sc.clientWidth + 1) t.style.zoom = Math.max(.75, sc.clientWidth / sc.scrollWidth * .995);
 }
 function dataArea(p) {
@@ -575,7 +575,9 @@ function resetFilters() {
 }
 
 // ---- PC: 左に選手の一覧(固定)、右に選んだ選手の詳細。画面の高さいっぱいを使い、左右を別々にスクロールする ----
-const APP = window.matchMedia("(min-width:900px)").matches;
+const APP = true, WIDE = window.matchMedia("(min-width:900px)").matches;      // スマホは、一覧 → 選んだ選手を全画面で表示
+const closeDetail = () => document.documentElement.classList.remove("dopen");
+addEventListener("popstate", closeDetail);
 window.matchMedia("(min-width:900px)").addEventListener("change", () => location.reload());
 if (APP) {
   document.documentElement.classList.add("app");
@@ -591,7 +593,9 @@ function sideList(list) {
   const show = (i) => {
     const { p, v } = list[i]; st.sel = p.id;
     [...side.children].forEach((b, k) => { b.classList.toggle("on", k === i); if (k === i) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
-    pane.textContent = ""; pane.appendChild(card(p, v, seaOf(p), i + 1, true)); $("#pane").scrollTop = 0;
+    pane.textContent = ""; const c = card(p, v, seaOf(p), i + 1, true); pane.appendChild(c);
+    if (!WIDE) { const back = el("button", "back", "‹ 一覧"); back.type = "button"; back.addEventListener("click", () => history.back()); c.querySelector(".top").prepend(back); }
+    $("#pane").scrollTop = 0;
   };
   list.forEach(({ p, v }, i) => {
     const s = seaOf(p), b = el("button", "item"); b.type = "button";
@@ -600,11 +604,11 @@ function sideList(list) {
     const m = el("span", "im"); if (s.t) m.appendChild(teamTag(s.t)); if (TEAM_COLOR[s.t]) b.style.setProperty("--tc", TEAM_COLOR[s.t]);
     m.appendChild(document.createTextNode(st.kind === "pitcher" ? roleWord(p, s) : (st.lg === "npb" && s.pos ? posName(s.pos) : "野手"))); who.appendChild(m); b.appendChild(who);
     if (col) { const k = el("span", "ik"); k.appendChild(el("b", null, fmt(v[col[0]], col[2]))); k.appendChild(el("span", null, col[1])); b.appendChild(k); }
-    b.addEventListener("click", () => show(i));
+    b.addEventListener("click", () => { show(i); if (!WIDE) { document.documentElement.classList.add("dopen"); history.pushState({ detail: 1 }, "", location.href); } });
     side.appendChild(b);
   });
-  const at = Math.max(0, list.findIndex(x => x.p.id === st.sel));
-  show(at);
+  closeDetail();
+  if (WIDE) show(Math.max(0, list.findIndex(x => x.p.id === st.sel)));
   return side;
 }
 
@@ -661,7 +665,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261231f`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261231g`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }

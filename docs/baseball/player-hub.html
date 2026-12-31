@@ -269,6 +269,27 @@
   .det .introsec ul.ovs{ font-size:14.5px; line-height:1.7; }
   /* 球種別成績は閉じない */
   .det .pcs .section-title{ cursor:default; } .det .pcs .chev{ display:none; }
+  /* スマホ: 一覧と詳細を1画面ずつ */
+  @media(max-width:899px){
+    #app{ grid-template-columns:minmax(0,1fr); }
+    #left{ border-right:0; }
+    html.app .bar{ padding:6px 10px; } html.app .bar .row.main{ flex-wrap:wrap; gap:6px; align-items:center; } html.app .bar .brand{ flex:1 1 100%; }
+    #left #filters{ display:none; margin-top:6px; } html.app .bar.fopen ~ #app #filters{ display:grid; }
+    #left #q{ font-size:16px; }
+    #pane{ display:none; }
+    html.dopen #pane{ display:block; position:fixed; inset:0; z-index:20; background:var(--bg); -webkit-overflow-scrolling:touch; }
+    html.app #detail .card{ padding:0 10px 12px; }
+    html.app #detail .card .top{ padding:8px 0 6px; margin:0; }
+    html.app #detail .card .nm{ font-size:19px; }
+    .back{ background:var(--panel); color:var(--bt); border:1px solid rgba(148,163,184,.25); border-radius:8px; padding:5px 12px; font-size:13px; margin-bottom:6px; cursor:pointer; }
+    #pane footer{ padding-left:10px; padding-right:10px; }
+    html.app .det .st th:first-child, html.app .det .st td:first-child{ position:sticky; left:0; z-index:2; background:var(--bg); padding-left:6px; }
+    html.app .det .st tbody tr.tot td:first-child{ background:#141c2e; }
+    .abil{ grid-template-columns:1fr 1fr; gap:6px; } .ab1{ padding:6px 8px; } .seg5 i{ width:11px; }
+    .pw{ grid-template-columns:1fr; gap:2px; } .pw dt{ margin-top:8px; }
+    html.app .det .st td.lbl{ white-space:nowrap; }
+    .det .pcs .pmix-pname{ font-size:10.5px; gap:4px; letter-spacing:-.02em; } .det .pcs .pmix-table td:first-child{ padding-left:6px; padding-right:2px; }
+  }
 </style>
 </head>
 <body>
@@ -302,7 +323,7 @@
   <div>※ 誤りの指摘・掲載内容の削除依頼は <a href="https://github.com/yuppi-0/sports-dashboard-site/issues" target="_blank" rel="noopener noreferrer">こちら</a> からご連絡ください。</div>
 </footer>
 <button id="top" type="button" aria-label="先頭へ戻る">▲</button>
-<script src="pitch-section.js?v=20261231f"></script>
-<script src="player-hub.js?v=20261231f"></script>
+<script src="pitch-section.js?v=20261231g"></script>
+<script src="player-hub.js?v=20261231g"></script>
 </body>
 </html>
