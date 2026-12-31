@@ -3,7 +3,7 @@
 能力のランク(G〜S)は、成績の順位から(区切りは球種ランクと同じ)。文章は順位の5段階に合わせて選ぶ。文章はAIが成績をもとに書いたもの。
 小話は日本語版Wikipediaの本文にある事実を短くまとめたもの(2026-12確認)。
 使い方: python baseball/scripts/build_profiles.py"""
-import gzip, json, os, re, unicodedata
+import glob, gzip, json, os, re, unicodedata
 R = "docs/baseball/data/"
 BASE = R + "プロ野球/2026年/1軍/レギュラーシーズン/pitcher_cards_numeric/"
 hub = json.load(open(R + "hub/npb_pitcher.json", encoding="utf-8"))["players"]
@@ -37,8 +37,7 @@ NOTE = {
  "空振り": ["空振りは取りにくい", "空振りはやや少ない", "空振りの数は平均的", "空振りを取れる", "バットに当てさせない"],
  "ゴロ": ["打球がよく上がる", "打球は上がりやすい", "ゴロとフライは平均的", "ゴロを打たせる", "ゴロを打たせる名手"],
  "球の速さ": ["速さでは勝負しない", "速球は遅め", "速球は平均的", "速球が速い", "球界屈指の速球"],
- "投げる量": ["投げた回は少ない", "投げた回はやや少ない", "投げた回は平均的", "長い回を任される", "先発の柱として投げ抜く"],
- "登板の多さ": ["登板は少なかった", "登板はやや少ない", "登板数は平均的", "登板が多い", "ほぼ毎試合に備える働き"],
+ "安定感": ["出来の波が大きい", "やや波がある", "出来は平均的", "試合を作ることが多い", "いつも安定して試合を作る"],
 }
 WW = {'村上 頌樹': (['四球を出さない制球', '空振りを取れるチェンジアップ', 'ヒットも長打も許しにくい'], ['打球が上がりやすい方', '球の速さで押すタイプではない']), '伊藤 大海': (['四球を出さない制球', 'ストレートとスライダーで空振りを取る', '長いイニングを任せられる'], ['ヒットは打たれる方', '長打も浴びやすい']), '才木 浩人': (['リーグ屈指の三振を奪う力', '空振りを取れるフォーク', '速いストレート'], ['フライを打たれることが多い', 'スライダーは打たれやすい']), '髙橋 遥人': (['空振りもゴロも取れるツーシーム', '四球をほとんど出さない', '長打を許さない'], ['2024・2025年は投げた回が少なかった']), '東 克樹': (['四球を出さない制球', 'ゴロを打たせる', '長打を許しにくい'], ['三振は多く取らない', 'ストレートの球速は速くない']), '平良 海馬': (['球界屈指の速球', '空振りを取る力', 'ヒットも長打も許しにくい'], ['四球は少し多め']), '荘司 康誠': (['空振りを取る力は先発トップ', '速いストレート', 'スプリットとカットボール'], ['三振の多さのわりに失点がある']), '金丸 夢斗': (['ゴロを打たせる', '速いストレート', '四球が少ない'], ['勝ち星が伸びていない', 'ヒットは打たれる方']), 'Ｒ．マルティネス': (['速いストレートとスプリット', '何年も抑えを任されてきた実績', 'ヒットを許しにくい'], ['目立つ弱点は少ない']), '大勢': (['空振りを奪うフォーク', '速いストレート', '四球を出さない'], ['打たれた時は長打になりやすい', '2026年は登板が少なめ'])}
 # 球種ごとのランク(G〜S)。同じ球種を投げる投手の中の順位から: S=上位5% A=15% B=30% C=50% D=65% E=80% F=90% G=それ以下
@@ -89,12 +88,42 @@ def auto_text(levels, d, rl, s):
     return catch, weapon, weak, watch
 
 NOTE_KEYS = (("制球", "bb_pct"), ("奪三振", "k_pct"), ("空振り", "swstr_pct"), ("ゴロ", "gb_pct"))
+# ---- 安定感: 先発はQS率(6回以上・自責3以内)、救援は無失点で終えた登板の割合。公式戦の登板記録から ----
+def name_key(n):
+    n = unicodedata.normalize("NFKC", n)
+    if "," in n: n = " ".join(x.strip() for x in reversed(n.split(",", 1)))
+    return re.sub(r"[\s_.\-'’]", "", n).lower()
+
+def steadiness(lg):
+    d = R + ("プロ野球/2026年/1軍/レギュラーシーズン" if lg == "npb" else "MLB/2026年/公式戦") + "/games/json/"
+    log = {}
+    for f in sorted(glob.glob(d + "2026-*.json*")):
+        with (gzip.open if f.endswith(".gz") else open)(f, "rt", encoding="utf-8") as fh: j = json.load(fh)
+        for day, games in j.items():
+            if not day.startswith("2026"): continue
+            for g in games:
+                if not isinstance(g, dict): continue
+                for side in ("home", "away"):
+                    for p in g.get("pitchers", {}).get(side, []):
+                        a, _, c = str(p.get("ip") or "0").partition(".")
+                        outs, start = int(a or 0) * 3 + int(c or 0), p.get("role") == "先発"
+                        x = log.setdefault(name_key(p["name"]), {"先発": [0, 0], "救援": [0, 0]})["先発" if start else "救援"]
+                        x[0] += 1; x[1] += (outs >= 18 and p.get("er", 0) <= 3) if start else (p.get("r", 0) == 0)
+    return log
+MIN_GAMES = {"先発": 8, "救援": 15}
+
 for lg, base in (("npb", BASE), ("mlb", R + "MLB/2026年/公式戦/pitcher_cards_numeric/")):
     hub = json.load(open(R + f"hub/{lg}_pitcher.json", encoding="utf-8"))["players"]
     norm = lambda n: re.sub(r"^h_|[\s_.．]", "", unicodedata.normalize("NFKC", n))
     files = {norm(f[:-8]): f for f in os.listdir(base) if f.endswith(".gz")}
     seas = [(p, p["seasons"][-1]) for p in hub if p["seasons"][-1]["y"] == 2026]
     out = {}
+    log = steadiness(lg)
+    def rate(p, rl):
+        k = name_key(p["name"] if lg == "npb" else p["id"])
+        x = (log.get(k) or (log.get(re.sub(r"^[a-z]", "", k)) if lg == "npb" else None) or {}).get(rl)      # 外国人は記録側に頭文字がないことがある
+        return x[1] / x[0] if x and x[0] >= MIN_GAMES[rl] else None
+    rates = {rl: [r for r in (rate(q, rl) for q, t in seas if role(t) == rl) if r is not None] for rl in MIN_GAMES}
     for p, s in seas:
         hand = lg == "npb" and p["name"] in P
         if not hand and (s.get("ip") or 0) < 20: continue
@@ -116,12 +145,12 @@ for lg, base in (("npb", BASE), ("mlb", R + "MLB/2026年/公式戦/pitcher_cards
         if v and v.get("rank"): marks["球の速さ"] = grade((v["rank"] - 1) / max(v["total"] - 1, 1))
         for lab, key in (("打たれにくさ", "hit_pct"), ("長打", "xbh_pct")):
             if rk.get(key, {}).get("rank"): levels[lab] = level(rk[key]["rank"], rk[key]["total"])
-        rl = role(s); col = "ip" if rl == "先発" else "g"
-        peers = [x.get(col) or 0 for _, x in seas if role(x) == rl and (x.get("ip") or 0) >= 30]
-        many = grade(min(sum(x > (s.get(col) or 0) for x in peers) / max(len(peers) - 1, 1), 1))
-        stats.append(["投げる量" if col == "ip" else "登板の多さ", LEVEL[many]])
-        marks[stats[-1][0]] = many
+        rl = role(s)
         stats = [[n, marks[n], NOTE[n][lv - 1]] for n, lv in stats]
+        r = rate(p, rl)
+        if r is not None:
+            g = grade(sum(x > r for x in rates[rl]) / max(len(rates[rl]) - 1, 1))
+            stats.append(["安定感", g, NOTE["安定感"][LEVEL[g] - 1] + f'（{"QS率" if rl == "先発" else "無失点登板"}{round(r * 100)}%）'])
         if hand:
             catch, _, _, watch, trivia, page = P[p["name"]]; weapon, weak = WW[p["name"]]
         else:
