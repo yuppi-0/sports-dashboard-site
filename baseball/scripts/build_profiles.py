@@ -153,7 +153,7 @@ for lg, base in (("npb", BASE), ("mlb", R + "MLB/2026年/公式戦/pitcher_cards
         r = rate(p, rl)
         if r is not None:
             g = grade(sum(x > r for x in rates[rl]) / max(len(rates[rl]) - 1, 1))
-            stats.append(["安定感", g, NOTE["安定感"][LEVEL[g] - 1] + f'（{"QS率" if rl == "先発" else "無失点登板"}{round(r * 100)}%）'])
+            stats.append(["安定感", g, NOTE["安定感"][LEVEL[g] - 1]])
         if hand:
             catch, _, _, watch, trivia, page = P[p["name"]]; weapon, weak = WW[p["name"]]
         else:
