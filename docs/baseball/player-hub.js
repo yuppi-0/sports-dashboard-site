@@ -6,7 +6,7 @@ const fmtDur = (x) => x ? `${Math.floor(x / 60)}:${String(x % 60).padStart(2, "0
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; }
 // 列: [キー, 見出し, 小数桁, 合計できるか(sum)]
 const COLS = {
-  pitcher: [["g", "登板", 0, 1], ["w", "勝", 0, 1], ["l", "敗", 0, 1], ["s", "S", 0, 1], ["hld", "ホールド", 0, 1], ["cg", "完投", 0, 1], ["sho", "完封", 0, 1], ["ip", "投球回", 1, 1], ["era", "防御率", 2], ["so", "奪三振", 0, 1], ["bbn", "与四球", 0, 1], ["k", "K%", 1], ["bb", "BB%", 1], ["kbb", "K-BB%", 1], ["war", "WAR", 1, 1]],
+  pitcher: [["g", "登板", 0, 1], ["w", "勝", 0, 1], ["l", "敗", 0, 1], ["s", "S", 0, 1], ["hld", "H", 0, 1], ["ip", "投球回", 1, 1], ["era", "防御率", 2], ["kbb", "K-BB%", 1], ["k", "K%", 1], ["bb", "BB%", 1], ["so", "奪三振", 0, 1], ["bbn", "与四球", 0, 1], ["cg", "完投", 0, 1], ["sho", "完封", 0, 1], ["war", "WAR", 1, 1]],
   batter: [["g", "試合", 0, 1], ["pa", "打席", 0, 1], ["h", "安打", 0, 1], ["d2", "二塁打", 0, 1], ["d3", "三塁打", 0, 1], ["avg", "打率", 3], ["obp", "出塁率", 3], ["slg", "長打率", 3], ["ops", "OPS", 3], ["hr", "本塁打", 0, 1], ["rbi", "打点", 0, 1], ["sb", "盗塁", 0, 1], ["so", "三振", 0, 1], ["bbn", "四球", 0, 1], ["k", "K%", 1], ["bb", "BB%", 1], ["war", "WAR", 1, 1]],
 };
 let have = new Set();     // 読み込んだデータに、1件でも値がある項目
@@ -263,7 +263,7 @@ function gradeGrid(list) {      // 球種ごとのランク(G〜S)の札
   return g;
 }
 function profileBox(x) {
-  const box = el("div", "prof"); box.appendChild(el("h3", "b", "ひと目でわかる紹介"));
+  const box = el("div", "prof"); box.appendChild(el("h3", "b", "選手特徴"));
     const g = el("div", "abil");
   x.stats.forEach(([name, v, note]) => {
     const c = el("div", "ab1"); c.appendChild(el("span", "an", name));
@@ -271,11 +271,11 @@ function profileBox(x) {
     c.appendChild(el("span", "am", note || "")); g.appendChild(c);
   });
   box.appendChild(g);
-  const dl = el("dl", "pw"); [["武器", x.weapon], ["球種ランク", x.grades && x.grades.length ? gradeGrid(x.grades) : null], ["弱点", x.weak], ["見どころ", x.watch]].forEach(([k, v]) => {
+  const dl = el("dl", "pw"); [["球種ランク", x.grades && x.grades.length ? gradeGrid(x.grades) : null], ["見どころ", x.watch]].forEach(([k, v]) => {
     if (!v || v.length === 0) return; const dd = el("dd"); if (v.nodeType) dd.appendChild(v); else if (Array.isArray(v)) { const u = el("ul"); v.forEach(t => u.appendChild(el("li", null, t))); dd.appendChild(u); } else dd.textContent = v;
     dl.appendChild(el("dt", null, k)); dl.appendChild(dd);
   }); box.appendChild(dl);
-  if (x.trivia.length) {
+  if (x.trivia.length && !x.story) {
     const t = el("div", "trivia"); t.appendChild(el("h4", null, "そうなんだ話")); const u = el("ul"); x.trivia.forEach(s => u.appendChild(el("li", null, s))); t.appendChild(u);
     if (x.src) { const n = el("div", "note", "出典: "); const a = el("a", null, "日本語版Wikipedia"); a.href = encodeURI(x.src); a.target = "_blank"; a.rel = "noopener noreferrer"; n.appendChild(a); n.appendChild(document.createTextNode("(CC BY-SA 4.0)をもとに要約")); t.appendChild(n); }
     box.appendChild(t);
@@ -295,7 +295,7 @@ function featArea(p, sea) {
   Promise.all([loadFeat(), loadProfiles()]).then(([d, pr]) => {
     const s = d[p.id] || d[p.alt], x = pr[p.id]; area.textContent = "";
     if (!x) { area.appendChild(s ? featSections(withStyle(s, p, sea)) : featBox(p, sea)); return; }
-    area.appendChild(profileBox(x));
+    area.appendChild(profileBox(storyOf(p) ? { ...x, story: 1 } : x));
   });
   return area;
 }
@@ -391,14 +391,15 @@ function detail(p, sea) {
   (p.aw || []).forEach(([y, t]) => (lab[y] = lab[y] || []).push(t));
   d.appendChild(el("h3", "b", "年度別成績"));
   const sc = el("div", "scroll"), t = el("table", "st"), hr = el("tr");
-  ["年", "チーム", ...cols.map(c => c[1]), "タイトル"].forEach(h => hr.appendChild(el("th", null, h)));
+  const aged = !!p.bd, lead = aged ? 3 : 2;      // 生年月日がある選手は、チームの隣に年齢
+  ["年", "チーム", ...(aged ? ["年齢"] : []), ...cols.map(c => c[1]), "タイトル"].forEach(h => hr.appendChild(el("th", null, h)));
   const th = el("thead"); th.appendChild(hr); t.appendChild(th);
   const tb = el("tbody");
-  p.seasons.forEach(s => { const L = lab[s.y] || [], r = el("tr"); [s.y, s.t, ...cols.map(c => fmt(s[c[0]], c[2])), L.join("・")].forEach((x, i, ar) => { const td = el("td", i === ar.length - 1 ? "lbl" : (i >= 2 ? heat(s, cols[i - 2][0]) : (i === 1 ? "tmc" : null)), x); if (i === 1 && TEAM_COLOR[x]) td.style.setProperty("--tc", TEAM_COLOR[x]); r.appendChild(td); }); tb.appendChild(r); });
-  if (p.seasons.length > 1) { const sm = summarize(p, st.kind), r = el("tr", "tot"); ["通算", "", ...cols.map(c => fmt(sm[c[0]], c[2])), ""].forEach(x => r.appendChild(el("td", null, x))); tb.appendChild(r); }
+  p.seasons.forEach(s => { const L = lab[s.y] || [], r = el("tr"); [s.y, s.t, ...(aged ? [ageOf(p, s.y)] : []), ...cols.map(c => fmt(s[c[0]], c[2])), L.join("・")].forEach((x, i, ar) => { const td = el("td", i === ar.length - 1 ? "lbl" : (i >= lead ? heat(s, cols[i - lead][0]) : (i === 1 ? "tmc" : null)), x); if (i === 1 && TEAM_COLOR[x]) td.style.setProperty("--tc", TEAM_COLOR[x]); r.appendChild(td); }); tb.appendChild(r); });
+  if (p.seasons.length > 1) { const sm = summarize(p, st.kind), r = el("tr", "tot"); ["通算", "", ...(aged ? [""] : []), ...cols.map(c => fmt(sm[c[0]], c[2])), ""].forEach(x => r.appendChild(el("td", null, x))); tb.appendChild(r); }
   t.appendChild(tb); sc.appendChild(t); d.appendChild(sc);
   if (p.wp) {
-    const n = el("div", "note wpn"); n.appendChild(document.createTextNode("※ ホールド・完投・奪三振数などの一部の項目は、日本語版Wikipedia「"));
+    const n = el("div", "note wpn"); n.appendChild(document.createTextNode("※ Sはセーブ、Hはホールドです。H・完投・奪三振数などの一部の項目は、日本語版Wikipedia「"));
     const a = el("a", null, p.wp.t); a.href = "https://ja.wikipedia.org/wiki/" + encodeURIComponent(p.wp.t.replace(/ /g, "_")); a.target = "_blank"; a.rel = "noopener noreferrer"; n.appendChild(a);
     n.appendChild(document.createTextNode("」(CC BY-SA 4.0)の年度別成績を、当サイトの数字と年度ごとに照合して一致したものだけ取り込んでいます。"));
     d.appendChild(n);
@@ -517,6 +518,22 @@ function intro(p, sea) {      // 最大5行: 一言 → 今季の受賞 → 節�
 }
 const styleLines = (p, sea) => p.ai && p.ai.ov && sea && sea.y === 2026 ? String(p.ai.ov).replace(/オーバースロー(から(投げる)?|の)?/g, "").split("。").map(s => s.trim()).filter(s => s && !ACE.test(s)) : [];
 
+// ---- 読み物の形の紹介(data/hub/story_npb.json にある選手だけ): ひとこと → すごいところ → 人となり → 歩み ----
+let STORY = null;
+async function loadStories() {
+  if (STORY) return; try { const r = await fetch("data/hub/story_npb.json?v=20261231m"); STORY = r.ok ? await r.json() : {}; } catch (e) { STORY = {}; }
+}
+const storyOf = (p) => st.lg === "npb" && st.kind === "pitcher" && STORY ? STORY[p.id] : null;
+function storyBox(x) {
+  const box = el("div", "story"); box.appendChild(el("p", "one", x.one));
+  const part = (title, node) => { const s = el("section"); s.appendChild(el("h4", null, title)); s.appendChild(node); box.appendChild(s); };
+  part("ここがすごい", ul(x.great)); part("人となり", ul(x.person));
+  const t = el("ol", "line"); x.history.forEach(([y, text]) => { const li = el("li"); li.appendChild(el("b", null, y)); li.appendChild(el("span", null, text)); t.appendChild(li); }); part("歩み", t);
+  const n = el("div", "note", "出典: "), a = el("a", null, "日本語版Wikipedia"); a.href = "https://ja.wikipedia.org/wiki/" + encodeURIComponent(x.page); a.target = "_blank"; a.rel = "noopener noreferrer";
+  n.appendChild(a); n.appendChild(document.createTextNode("(CC BY-SA 4.0)をもとにAIが要約")); box.appendChild(n);
+  return box;
+}
+
 function card(p, v, ls, rank, pinned) {      // pinned: PCの右側に出す、常に開いたカード
   const c = el("article", "card");
   const top = el("div", "top"); top.setAttribute("role", "button"); top.tabIndex = 0; top.setAttribute("aria-expanded", "false");
@@ -558,7 +575,8 @@ function card(p, v, ls, rank, pinned) {      // pinned: PCの右側に出す、�
   };
   if (pinned) { c.classList.add("open"); const d = detail(p, ls), ov = c.querySelector(".ov");
     c.querySelectorAll(".mt, .blks").forEach(x => x.remove());
-    if (ov) { const sec = el("div", "introsec"); sec.appendChild(el("h3", "b", "選手紹介")); sec.appendChild(ov); d.prepend(sec); }
+    const story = storyOf(p);
+    if (story || ov) { const sec = el("div", "introsec"); sec.appendChild(el("h3", "b", "選手紹介")); if (story && ov) ov.remove(); sec.appendChild(story ? storyBox(story) : ov); d.prepend(sec); }
     c.appendChild(d); top.removeAttribute("role"); top.removeAttribute("tabindex"); top.removeAttribute("aria-expanded"); return c; }
   c.addEventListener("click", (e) => { if (e.target.closest(".det,a,button,iframe")) return; toggle(); });
   top.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
@@ -686,11 +704,11 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261231l`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20261231m`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
-  st.minw = hashInit.minw != null ? hashInit.minw : defMin(); hashInit.minw = null; fillSort(); fillMin(); fillSelects(); st.show = 50; await loadProfiles(); render();
+  st.minw = hashInit.minw != null ? hashInit.minw : defMin(); hashInit.minw = null; fillSort(); fillMin(); fillSelects(); st.show = 50; await Promise.all([loadProfiles(), loadStories()]); render();
   if (hashInit.id) {      // カレンダーなどから、選手を指定して開いた
     const id = hashInit.id; hashInit.id = null; st.minw = 0; fillMin(); render();
     const b = [...document.querySelectorAll(".item")].find(x => x.dataset.id === id); if (b) { b.click(); b.scrollIntoView({ block: "center" }); }
@@ -705,8 +723,11 @@ $("#fa").addEventListener("change", (e) => { st.fa = e.target.value; st.show = 5
 $("#ch").addEventListener("change", (e) => { st.ch = e.target.value; st.show = 50; render(); });
 $("#minw").addEventListener("change", (e) => { st.minw = Number(e.target.value); st.show = 50; render(); });
 $("#q").addEventListener("input", (e) => { st.q = e.target.value.trim(); st.show = 50; render(); });
-$("#sort").addEventListener("change", (e) => { st.key = e.target.value; st.dir = lowBetter(st.key) ? 1 : -1; fillSort(); st.show = 50; render(); });
-$("#dir").addEventListener("click", () => { st.dir = -st.dir; fillSort(); st.show = 50; render(); });
+function resort() {      // 並びを変えたら、一覧の一番上から(PCは1人目を表示)
+  fillSort(); st.show = 50; st.sel = null; render(); $("#wrap").scrollTop = 0; scrollTo(0, 0);
+}
+$("#sort").addEventListener("change", (e) => { st.key = e.target.value; st.dir = lowBetter(st.key) ? 1 : -1; resort(); });
+$("#dir").addEventListener("click", () => { st.dir = -st.dir; resort(); });
 load();
 { // スマホ: 下へスクロールで上部バーを隠し、上へ戻すと出す。一定以上進んだら「先頭へ」ボタンを出す
   const bar = $("#bar"), top = $("#top"), mq = window.matchMedia("(max-width:899px)"); let last = 0;
