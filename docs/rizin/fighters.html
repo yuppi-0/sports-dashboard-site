@@ -116,4 +116,5 @@ RZ.load().then(function(d){D=d;renderList();
 document.getElementById('seg').onclick=function(e){var b=e.target.closest('button');if(!b)return;MODE=b.dataset.m;try{localStorage.setItem('rzMode',MODE)}catch(x){}renderList();if(cur&&document.body.classList.contains('det'))show(cur)};document.getElementById('q').oninput=renderList;document.getElementById('so').onchange=renderList;
 document.addEventListener('click',function(e){var r=e.target.closest('[data-n]');if(r&&D&&D.byName[r.dataset.n])show(r.dataset.n)});
 window.addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.type==='select'){var go=function(){D?show(e.data.name):setTimeout(go,200)};go()}});
-</script></body></html>
+</script><script src="offline.js"></script>
+</body></html>
