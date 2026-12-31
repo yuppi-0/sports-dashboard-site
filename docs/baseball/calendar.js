@@ -1,5 +1,5 @@
 "use strict";
-const VER = "20261231x", $ = (s) => document.querySelector(s);
+const VER = "20261231y", $ = (s) => document.querySelector(s);
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const WD = "日月火水木金土", cache = {};
 const st = { lg: "npb", mode: "day", day: "", month: "" };
@@ -104,7 +104,7 @@ function render() {
   }
   const out = $("#out"); out.textContent = "";
   (st.mode === "day" ? renderDay : renderWeek)(out);
-  out.appendChild(el("div", "note", "※ 活躍選手と名試合は、試合の記録から自動で選んでいます。週の順位は安打・本塁打・打点、投球回・奪三振・自責点などの合計点、名試合は接戦・逆転・サヨナラ・延長・無安打の度合いで決めています。試合の箇条書きは記録から自動で作っています。活躍選手の説明はAIが書いたものです。"));
+  out.appendChild(el("div", "note", "※ 選手と試合は記録から自動で選んでいます"));
 }
 async function load() {
   try {
