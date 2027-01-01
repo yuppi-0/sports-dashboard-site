@@ -122,7 +122,6 @@ def position(value, pop, low_good=False):      # 母集団の中の位置 0(一�
 BAT_ABILITY = (("ミート", lambda d: d.get("whiff_pct_season"), True, ["空振りが多い", "空振りはやや多い", "当てる力は平均的", "バットに当てる", "めったに空振りしない"]),
                ("長打力", lambda d: None if d.get("slg") is None or d.get("avg") is None else d["slg"] - d["avg"], False, ["長打は少ない", "長打はやや少ない", "長打は平均的", "長打が出る", "球界屈指の長打力"]),
                ("選球眼", lambda d: d.get("chase_pct_season"), True, ["ボール球をよく振る", "ボール球をやや振る", "選び方は平均的", "ボール球を見極める", "ボール球に手を出さない"]),
-               ("出塁力", lambda d: d.get("obp"), False, ["出塁は少ない", "出塁はやや少ない", "出塁は平均的", "よく塁に出る", "とにかく塁に出る"]),
                ("盗塁", lambda d: None if not d.get("pa") else (d.get("sb") or 0) / d["pa"], False, ["盗塁はほぼしない", "盗塁は少ない", "盗塁は時々", "盗塁ができる", "盗塁で勝負できる"]))
 MIN_PA, BASE_PA = 10, 100
 
