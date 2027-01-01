@@ -48,7 +48,7 @@ var RZ = (function () {
         }
         o.fights = cr.fights.slice().sort(function (x, y) { return x.d < y.d ? 1 : -1; }).map(function (x) {
           var lk = byDN[x.d + '|' + o.name], isR = !!lk;
-          var pf = {e: {date: x.d, title: x.e + (x.n ? '【' + x.n + '】' : '')}, m: x.m, rd: null, tm: '', mma: lk ? lk.mma : true, rule: lk ? lk.rule : '', rk: x.k || '', v: lk ? lk.v : (vo[x.d + '|' + o.name + '|' + x.o] || null), a: {n: o.name}, b: {n: cn(x.o)}, q: isR ? null : x.o + ' vs ' + o.name + ' ' + x.e, rz: isR || /^(超?RIZIN|THE MATCH)/.test(x.e)};
+          var pf = {e: {date: x.d, title: x.e + (x.n ? '【' + x.n.replace(/<!--.*?-->/g, '') + '】' : '')}, m: x.m, rd: null, tm: '', mma: lk ? lk.mma : true, rule: lk ? lk.rule : '', rk: x.k || '', v: lk ? lk.v : (vo[x.d + '|' + o.name + '|' + x.o] || null), a: {n: o.name}, b: {n: cn(x.o)}, q: isR ? null : x.o + ' vs ' + o.name + ' ' + x.e, rz: isR || /^(超?RIZIN|THE MATCH)/.test(x.e)};
           return {f: pf, me: {r: x.r}, op: {n: cn(x.o)}};
         });
       });
