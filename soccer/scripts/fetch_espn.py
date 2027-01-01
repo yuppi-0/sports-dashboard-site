@@ -21,7 +21,7 @@ from concurrent.futures import ThreadPoolExecutor
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "docs" / "soccer" / "data" / "espn"
 CACHE = ROOT / "soccer" / "espn_cache"
-LEAGUES = {"Premier": "eng.1", "LaLiga": "esp.1", "Bundesliga": "ger.1", "SerieA": "ita.1", "Ligue1": "fra.1"}
+LEAGUES = {"Premier": "eng.1", "LaLiga": "esp.1", "Bundesliga": "ger.1", "SerieA": "ita.1", "Ligue1": "fra.1", "J1": "jpn.1"}      # J1は選手まとめだけで使う(2026-27から8月開幕)
 BASE = "https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}"
 HEAD = {}
 POS = {"G": "GK", "GK": "GK", "CD": "CB", "CD-L": "CB", "CD-R": "CB", "SW": "CB", "D": "CB",

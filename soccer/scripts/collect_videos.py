@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 API = "https://www.googleapis.com/youtube/v3/"
 PER_PLAYER = 8
-CHANNELS = "DAZNJapan unext_football wowowsoccer premierleague LaLiga bundesliga seriea Ligue1 mancity LiverpoolFC arsenal manutd chelseafc TottenhamHotspur realmadrid FCBarcelona atleticodemadrid FCBayern bvb PSG inter juventus acmilan sscnapoli OfficialBHAFC OfficialCPFC LeedsUnited RealSociedadTV Eintracht Mainz05 SCFreiburg AVFCOfficial ASMonaco NUFC".split()
+CHANNELS = "DAZNJapan jleaguechannel JLEAGUEinternational unext_football wowowsoccer premierleague LaLiga bundesliga seriea Ligue1 mancity LiverpoolFC arsenal manutd chelseafc TottenhamHotspur realmadrid FCBarcelona atleticodemadrid FCBayern bvb PSG inter juventus acmilan sscnapoli OfficialBHAFC OfficialCPFC LeedsUnited RealSociedadTV Eintracht Mainz05 SCFreiburg AVFCOfficial ASMonaco NUFC".split()
 # 姓や愛称だけで題名に出る注目選手(ほかの選手は氏名がそろった題名だけ)
 ALIAS = {"Erling Haaland": ["haaland"], "Mohamed Salah": ["salah"], "Bukayo Saka": ["saka"], "Lamine Yamal": ["yamal"], "Kylian Mbappé": ["mbappe"], "Vinícius Júnior": ["vinicius", "vini jr"],
          "Jude Bellingham": ["bellingham"], "Pedri": ["pedri"], "Raphinha": ["raphinha"], "Robert Lewandowski": ["lewandowski", "lewy"], "Harry Kane": ["kane"], "Michael Olise": ["olise"],
@@ -58,7 +58,8 @@ def api(path, **q):
 
 
 # 試合ハイライトの題名に出る、クラブの別の呼び方
-SHORT = {"マンチェスター・C": "マンC|マンチェスターC|マンチェスター・シティ|Man City", "マンチェスター・U": "マンU|マンチェスターU|マンチェスター・ユナイテッド|Man United|Man Utd", "レアル・ソシエダ": "ソシエダ",
+SHORT = {"G大阪": "ガンバ", "C大阪": "セレッソ", "川崎F": "川崎|フロンターレ", "横浜FM": "横浜F・マリノス|横浜FM|マリノス", "東京V": "ヴェルディ", "浦和": "レッズ", "鹿島": "アントラーズ", "神戸": "ヴィッセル", "広島": "サンフレッチェ",
+         "マンチェスター・C": "マンC|マンチェスターC|マンチェスター・シティ|Man City", "マンチェスター・U": "マンU|マンチェスターU|マンチェスター・ユナイテッド|Man United|Man Utd", "レアル・ソシエダ": "ソシエダ",
          "アトレティコ・マドリード": "アトレティコ|アトレチコ|Atleti", "レアル・マドリード": "R・マドリード|Rマドリード|レアル・マドリー", "パリ・サンジェルマン": "パリSG|PSG|パリ・SG",
          "ボルシアMG": "ボルシアMG|グラードバッハ|グラートバッハ|Gladbach", "アスレティック・ビルバオ": "アスレティック|ビルバオ|Athletic", "RBライプツィヒ": "ライプツィヒ|Leipzig", "ACミラン": "ミラン|Milan", "インテル": "Inter",
          "ユヴェントス": "ユベントス", "ウルヴァーハンプトン": "ウルブス|Wolves", "ノッティンガム・フォレスト": "ノッティンガム|N・フォレスト|Forest", "クリスタル・パレス": "C・パレス|パレス|Palace", "トッテナム": "スパーズ|Spurs",
@@ -158,7 +159,7 @@ def main():
         if not c or int(c["statistics"].get("subscriberCount", 0)) < 10000:      # 同じ名前の別チャンネルを避ける
             print(h, "見つからないので飛ばす"); continue
         title, pl, tok, n = c["snippet"]["title"], c["contentDetails"]["relatedPlaylists"]["uploads"], None, 0
-        limit = {"DAZNJapan": 5000, "unext_football": 4900, "wowowsoccer": 1300}.get(h, 1500)
+        limit = {"DAZNJapan": 5000, "jleaguechannel": 6000, "unext_football": 4900, "wowowsoccer": 1300}.get(h, 1500)
         while n < limit:
             d = api("playlistItems", part="snippet", playlistId=pl, maxResults=50, **({"pageToken": tok} if tok else {}))
             for i in d.get("items", []):

@@ -31,7 +31,7 @@ const SHARDS = 64;
 const POSITIONS = ["GK", "CB", "SB", "WB", "DMF", "CMF", "SH", "OMF", "WG", "CF", "ST"];
 const posKind = (name) => name.replace(/^[RL](?=SB|WB|SH|WG)/, "");      // 絞り込みでは左右をまとめる
 const POSJA = { FW: "CF", WG: "WG", MF: "MF", SB: "SB・WB", CB: "CB", GK: "GK" };
-const LGJA = { Premier: "プレミアリーグ", LaLiga: "ラ・リーガ", Bundesliga: "ブンデスリーガ", SerieA: "セリエA", Ligue1: "リーグ・アン" };
+const LGJA = { Premier: "プレミアリーグ", LaLiga: "ラ・リーガ", Bundesliga: "ブンデスリーガ", SerieA: "セリエA", Ligue1: "リーグ・アン", J1: "J1リーグ" };
 const SORTS = [
   ["rating", "昨季の評価点", p => p.rating, v => v.toFixed(2), "昨季の評価点"],
   ["goals", "今季の得点", p => p.goals, v => v, "今季の得点"],
@@ -63,7 +63,7 @@ function seasonTable(p) {
   });
   if (p.seasons.length > 1) { const tr = el("tr", "tot"); ["計", "", ...sum, "", ""].forEach(c => tr.appendChild(el("td", "", c))); tb.appendChild(tr); }
   t.append(th, tb); w.appendChild(t);
-  const o = el("div"); o.append(w, el("p", "note", "リーグ戦の成績。評価点とアシストは5大リーグの詳しい記録がある年だけで、ほかの年はWikipediaの成績表によります。"));
+  const o = el("div"); o.append(w, el("p", "note", "リーグ戦の成績。評価点は5大リーグだけで、詳しい記録がない年はWikipediaの成績表によります。"));
   return o;
 }
 function metricTable(abil, key) {      // 年度を横に並べる。能力の行はランク、指標の行は数字と順位
@@ -211,9 +211,11 @@ fetch("data/hub/players.json", { cache: "no-cache" }).then(r => { if (!r.ok) thr
     ({ id, ja, en, team: tm, league, group, pos, jp, rating, goals, assists, born, last: lastY, hand, old: lastY < Y })) };
   const opt = (sel, prefix, pairs) => pairs.forEach(([v, t]) => { const o = el("option", "", prefix + t); o.value = v; $(sel).appendChild(o); });
   opt("#pos", "", POSITIONS.map(x => [x, x]));
-  opt("#lg", "", [["Premier", "プレミア"], ["LaLiga", "ラ・リーガ"], ["Bundesliga", "ブンデス"], ["SerieA", "セリエA"], ["Ligue1", "リーグ・アン"], ["other", "5大リーグ以外"]]);
+  opt("#lg", "", [["Premier", "プレミア"], ["LaLiga", "ラ・リーガ"], ["Bundesliga", "ブンデス"], ["SerieA", "セリエA"], ["Ligue1", "リーグ・アン"], ["J1", "J1"], ["other", "そのほか"]]);
   opt("#team", "", [...new Set(DATA.players.filter(p => !p.old).map(p => p.team))].sort((a, b) => a.localeCompare(b, "ja")).map(t => [t, t]));
   opt("#sort", "並び: ", SORTS.map(s => [s[0], s[1]]));
+  // J1は評価点がないので、選んだら並びを今季の得点にする(戻したら元に戻す)
+  $("#lg").addEventListener("input", () => { const j = $("#lg").value === "J1", o = $("#sort"); if (j && o.value === "rating") o.value = "goals"; else if (!j && o.value === "goals" && o.dataset.auto) o.value = "rating"; o.dataset.auto = j ? "1" : ""; });
   ["#q", "#pos", "#lg", "#team", "#sort"].forEach(s => $(s).addEventListener("input", list));
   opt("#year", "シーズン: ", SEASONS.map(y => [y, seasonName(y)]));
   $("#year").addEventListener("change", async () => {

@@ -8,6 +8,7 @@
 - soccer/hub/names_ja.json カタカナ名(英語版Wikipediaの日本語版リンク)
 - soccer/hub/birthplace.json 出身と生年月日(日本語版Wikipediaの冒頭文から)
 - soccer/hub/videos.json   関連動画(collect_videos.py で作る)
+- soccer/hub/jnames.json    J1の選手の記事名(ESPNのローマ字の名前 → 日本語版Wikipediaの記事名)
 - soccer/hub/wiki.json     経歴・人物などの選手紹介(parse_articles.py で作る)
 - soccer/hub/stats.json    5大リーグ以外も含む年度ごとの成績と、個人タイトル(parse_stats.py で作る)
 - 能力ランク: シーズンごとに、5大リーグの同じポジション内の順位(900分以上。進行中の2026-27は270分以上)
@@ -25,7 +26,7 @@ D = ROOT / "docs" / "soccer" / "data"
 HUB = ROOT / "soccer" / "hub"
 load = lambda f: json.load(open(f, encoding="utf-8"))
 AX = load(HUB / "metrics.json")["ability"]
-LG = {"Premier": "プレミアリーグ", "LaLiga": "ラ・リーガ", "Bundesliga": "ブンデスリーガ", "SerieA": "セリエA", "Ligue1": "リーグ・アン"}
+LG = {"Premier": "プレミアリーグ", "LaLiga": "ラ・リーガ", "Bundesliga": "ブンデスリーガ", "SerieA": "セリエA", "Ligue1": "リーグ・アン", "J1": "J1リーグ"}
 MIN = lambda y: 270 if y == 2026 else 900      # 進行中のシーズンは下限を下げる(ダッシュボードの下限と同じ)
 POS = {"FW": "CF", "WG": "WG", "MF": "MF", "DM": "DMF", "CM": "CMF", "AM": "OMF", "SB": "SB・WB", "CB": "CB", "GK": "GK"}
 SHARDS = 64
@@ -248,6 +249,7 @@ def main():
     # 記事名が名前と違う選手
     TITLE = {"田中碧": "田中碧 (サッカー選手)", "ティボ・クルトワ": "ティボ・クルトゥワ", "ブルーノ・フェルナンデス": "ブルーノ・フェルナンデス (1994年生のサッカー選手)"}
     club = lambda t: clubs.get(t, t)
+    jnames = load(HUB / "jnames.json") if (HUB / "jnames.json").exists() else {}
     P, pools = defaultdict(lambda: defaultdict(list)), {}
     for y in range(2021, 2027):
         cards = [load(f) for f in glob.glob(str(D / "games" / str(y) / "*" / "*.json")) if not f.endswith("index.json")]
@@ -279,6 +281,10 @@ def main():
         same = [i for i in cands if any(c["team"] == team for cs in P[i].values() for c in cs)]
         recent = [i for i in cands if max(P[i]) >= 2024]
         pid = same[0] if same else recent[0] if len(recent) == 1 else None
+        if lg == "J1":      # J1は同じ名前の別人が混ざりやすいので、記事が同じときだけ欧州の選手とつなぐ
+            title = jnames.get(p["name"])
+            hit = [i for i in cands if title and (ja_names.get(P[i][max(P[i])][0]["name"]) or {}).get("ja") == title]
+            pid = hit[0] if hit else None
         if pid is None:
             pid = "e" + p["id"]
             extra[pid] = p
@@ -314,6 +320,9 @@ def main():
         c = max(ys[latest], key=lambda x: x["minutes"]) if ys else None
         en = c["name"] if c else extra[pid]["name"]
         w = ja_names.get(en) or {}
+        if not w and en in jnames:      # J1の選手: 記事名がそのまま日本語の名前
+            kanji = bool(re.search("[一-龠ぁ-ん]", jnames[en]))
+            w = {"ja": jnames[en], "jp": kanji, "born": (wiki.get(jnames[en]) or {}).get("born")}
         ja = t["ja"] if t else re.sub(r"\s*[(（].*", "", w.get("ja") or "")
         if not t and " " not in en and "・" in ja:      # 愛称で登録されている選手は、本名ではなく愛称で出す
             ja = NICK.get(en, "")
@@ -390,7 +399,13 @@ def main():
                 catch, intro = abil[first]["catch"], abil[first]["intro"]
             else:
                 catch = f"{team}の{main_pos}"
-                intro = "5大リーグでの出場時間がまだ少なく、特徴は判断できません。"
+                if lg == "J1" and cur:
+                    g, a_ = sum(p["goals"] for _, _, p in cur), sum(p["assists"] for _, _, p in cur)
+                    if g >= 5:
+                        catch = f"今季{g}得点の、{team}の{main_pos}"
+                    elif a_ >= 4:
+                        catch = f"今季{a_}アシストの、{team}の{main_pos}"
+                intro = "J1は詳しい数字がないため、能力ランクはありません。" if lg == "J1" else "5大リーグでの出場時間がまだ少なく、特徴は判断できません。"
         bp = places.get(en, {})
         a = wiki.get(w.get("ja") or "") or (t and wiki.get(TITLE.get(t["ja"], t["ja"])))
         if a and born and a["born"] and abs(a["born"] - born) > 1:      # 同じ名前の別の人の記事は使わない
