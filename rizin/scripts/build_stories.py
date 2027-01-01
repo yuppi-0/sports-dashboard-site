@@ -166,7 +166,7 @@ def basic_wp(wp, name):
     if r: out.append(["リーチ", r[0] + "cm"])
     for lab, ks in (("階級", ("weight_class", "階級")), ("所属", ("team", "所属", "チーム")), ("格闘の土台", ("style", "バックボーン"))):
         v = g(*ks)
-        if v: out.append([lab, (re.sub(r"\s*→\s*", " → ", v) if lab == "所属" else v.replace(" ", "・"))[:40]])
+        if v: out.append([lab, (re.sub(r"\s*→\s*", " → ", v) if lab == "所属" else re.sub(r"[・\s]*→[・\s]*", " → ", v.replace(" ", "・")))[:40]])
     return out
 
 def person_wp(wp, name):

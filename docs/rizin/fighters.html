@@ -141,14 +141,16 @@ function pickFights(o){
     if(f.v){s+=1;var vc=f.v.vc||0;if(vc>0)s+=Math.max(0,Math.min(6,(Math.log10(vc)-5)*3))}   // 再生数は選定の点数にだけ使う（理由には書かない）
     if(x.me.r==='W')s+=1;
     if(og==='RIZIN')s+=3;   // このサイトはRIZINが主役なので、RIZINの試合を少し優先する
-    return {x:x,s:s,tg:tg,sum:summaryText(x,n)};
+    var rev=x.me.r==='W'&&v.fights.some(function(y){return y.op.n===x.op.n&&y.me.r==='L'&&y.f.e.date<f.e.date});      // 以前負けた相手に勝った=リベンジ
+    var mine=v.W/Math.max(1,v.W+v.L),up=x.me.r==='W'&&tier&&op&&(op.W/Math.max(1,op.W+op.L)>mine+0.1||op.W>v.W*1.5);      // 自分より実績が上の相手に勝った
+    return {x:x,s:s,tg:tg,sum:summaryText(x,n,rev,up&&op?op.W:0)};
   });
   var byScore=function(a,b){return b.s-a.s||(a.x.f.e.date<b.x.f.e.date?1:-1)};
   var wins=sc.filter(function(c){return c.x.me.r==='W'&&c.s>=4}).sort(byScore);       // 勝った試合から選ぶ
   var top=(wins.length?wins:sc.filter(function(c){return c.s>=4}).sort(byScore)).slice(0,3);   // 勝ち試合が無い選手だけ、ほかの試合から選ぶ
   return top;
 }
-function summaryText(x,n){      // 試合の概要を文にする（データから言えることだけ）
+function summaryText(x,n,rev,upW){      // 試合の概要を文にする（データから言えることだけ）
   var f=x.f,r=x.me.r,op=x.op.n,rp=resultParts(f),k=RZ.mclass(rp[0]||''),mm=/^(.*?)【(.+)】\s*$/.exec(f.e.title||''),ev=mm?mm[1].trim():f.e.title;
   var how=k==='判定'?'判定':k==='KO'?(/TKO/.test(rp[0])?'TKO':'KO'):k==='一本'?(String(rp[0]).replace(/[（(].*$/,'')+'で一本'):(rp[0]||'');
   var res={W:how+'勝ち',L:how+'負け',D:'引き分け',N:'ノーコンテスト'}[r]||'';
@@ -159,15 +161,16 @@ function summaryText(x,n){      // 試合の概要を文にする（データか
   var line=head+'で'+op+'に'+res;
   if(r==='W'&&title)return line+'し、'+title.replace(/王座決定戦.*$/,'')+'王者となった。';
   if(r==='W'&&gp&&/決勝/.test(gp)&&!/準/.test(gp))return line+'し、優勝した。';
-  if(r==='W'&&gp&&/回戦|準決勝|準々決勝|開幕戦/.test(gp))return line+'し、勝ち進んだ。';
-  return line+'。';
+  if(rev)return '以前敗れた'+op+'に'+res+'し、リベンジを果たした。';
+  if(upW)return '通算'+upW+'勝の実績を持つ'+op+'に'+res+'。';
+  return '';      // 「どの大会で誰に勝った」だけの文は、結果欄と重なるので書かない
 }
 function pickHtml(o){
   var ps=pickFights(o);if(!ps.length)return '';
   return ps.map(function(c){var x=c.x,f=x.f,mm=/^(.*?)【(.+)】\s*$/.exec(f.e.title||''),name=mm?mm[1].trim():f.e.title,kind=mm?mm[2]:'',rp=resultParts(f);
     return '<div class="pk"><div class="pk-b"><span class="badge '+x.me.r+'">'+({W:'勝',L:'負',D:'分',N:'NC'}[x.me.r])+'</span><span class="pk-o">vs <b>'+E(x.op.n)+'</b></span></div><div class="pk-v">'+RZ.videoHtml(f)+'</div>'+
       '<div class="pk-m"><dl class="pk-dl"><dt>日付</dt><dd>'+E(RZ.jpDate(f.e.date))+'</dd><dt>大会</dt><dd>'+E(name)+'</dd>'+(kind?'<dt>区分</dt><dd>'+E(kind)+'</dd>':'')+'<dt>結果</dt><dd><b>'+E(rp[0])+'</b>'+(rp[1]?'（'+E(rp[1])+'）':'')+'</dd></dl>'+
-      '</div><div class="pk-w"><em>概要</em><p>'+E(c.sum)+'</p></div></div>'}).join('')+'<div class="note">その選手の勝った試合から、大会の格・相手の実績・再戦・決着・動画の人気などをもとに、自動で選んでいます。概要は、その試合の事実を短くまとめたものです。</div>';
+      '</div>'+(c.sum?'<div class="pk-w"><em>概要</em><p>'+E(c.sum)+'</p></div>':'')+'</div>'}).join('')+'<div class="note">その選手の勝った試合から、大会の格・相手の実績・再戦・決着・動画の人気などをもとに、自動で選んでいます。概要は、その試合の事実を短くまとめたものです。</div>';
 }
 function profHtml(o){
   var x=STORY[o.name];if(!x){var pk0=pickHtml(o);return {head:'',body:pk0?'<div class="st">'+part('pick','ピックアップ試合',pk0)+'</div>':''}}
@@ -239,7 +242,7 @@ document.addEventListener('click',function(e){      // 勝ち方・負け方の�
 });
 document.addEventListener('click',function(e){var b=e.target.closest('.fx-chips button');if(b&&cur&&D&&D.byName[cur]){FILT=b.dataset.o;fightsRender(D.byName[cur])}});
 addEventListener('popstate',function(){document.body.classList.remove('det')});
-var storyReady=fetch('data/stories.json?v=20270102b').then(function(r){return r.ok?r.json():{}}).then(function(j){STORY=j}).catch(function(){});
+var storyReady=fetch('data/stories.json?v=20270102c').then(function(r){return r.ok?r.json():{}}).then(function(j){STORY=j}).catch(function(){});
 RZ.load().then(function(d){return storyReady.then(function(){return d})}).then(function(d){D=d;orgChips();renderList();
   var p=location.hash.slice(1);if(p)show(decodeURIComponent(p));
 },function(){document.getElementById('list').innerHTML='<div class="msg">データを読み込めませんでした（まだ最初の取り込みが終わっていない可能性があります）</div>'});
