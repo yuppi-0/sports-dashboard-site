@@ -8,7 +8,8 @@
 - soccer/hub/names_ja.json カタカナ名(英語版Wikipediaの日本語版リンク)
 - soccer/hub/birthplace.json 出身と生年月日(日本語版Wikipediaの冒頭文から)
 - soccer/hub/videos.json   関連動画(collect_videos.py で作る)
-- soccer/hub/wiki.json     経歴・人物・タイトル・所属クラブ(parse_articles.py で作る)
+- soccer/hub/wiki.json     経歴・人物などの選手紹介(parse_articles.py で作る)
+- soccer/hub/stats.json    5大リーグ以外も含む年度ごとの成績と、個人タイトル(parse_stats.py で作る)
 - 能力ランク: シーズンごとに、5大リーグの同じポジション内の順位(900分以上。進行中の2026-27は270分以上)
 - hub/y/<開幕年>.json: シーズンを選んだときの一覧用
 - 年度別成績: 2021-22〜2025-26はカードデータ、2026-27はESPNの集計
@@ -24,7 +25,7 @@ D = ROOT / "docs" / "soccer" / "data"
 HUB = ROOT / "soccer" / "hub"
 load = lambda f: json.load(open(f, encoding="utf-8"))
 AX = load(HUB / "metrics.json")["ability"]
-LGS = ("Premier", "LaLiga", "Bundesliga", "SerieA", "Ligue1")
+LG = {"Premier": "プレミアリーグ", "LaLiga": "ラ・リーガ", "Bundesliga": "ブンデスリーガ", "SerieA": "セリエA", "Ligue1": "リーグ・アン"}
 MIN = lambda y: 270 if y == 2026 else 900      # 進行中のシーズンは下限を下げる(ダッシュボードの下限と同じ)
 POS = {"FW": "CF", "WG": "WG", "MF": "MF", "DM": "DMF", "CM": "CMF", "AM": "OMF", "SB": "SB・WB", "CB": "CB", "GK": "GK"}
 SHARDS = 64
@@ -158,6 +159,32 @@ def short_person(items):      # 人物は一目で読める長さに: 最初の1
     return out[:5]
 
 
+def same_club(a, b):
+    strip = lambda s: re.sub("FC|CF|レアル|・| ", "", s)
+    a, b = strip(a), strip(b)
+    return any(a[i:i + 2] in b for i in range(len(a) - 1))
+
+
+def add_wiki_seasons(seasons, extra, gk):
+    """記事の成績表にしかない年(5大リーグ以外・出場の少ない年)を足し、個人タイトルの列を付ける"""
+    mine = list(seasons)
+    for y, club, apps, goals in extra.get("rows", []):
+        if any(s[0] == y and (same_club(s[1], club) or abs(s[2] - apps) <= 2) for s in mine) or not apps:
+            continue
+        seasons.append([y, club, apps, None if gk else goals, None, None])
+    seasons.sort(key=lambda s: s[0])
+    got = defaultdict(list)
+    for name, whens in extra.get("awards", []):
+        for w in whens:
+            keys = [w] if "-" in w else [w, f"{int(w) - 1}-{w[2:]}"]      # 年だけの賞は、その年に終わるシーズンに
+            i = next((i for k in keys for i, s in enumerate(seasons) if s[0] == k), None)
+            if i is not None and name not in got[i]:
+                got[i].append(name)
+    for i, s in enumerate(seasons):
+        s.append("、".join(got.get(i, [])))
+    return seasons
+
+
 def auto_catch(group, ability, key):
     pos = POS[group]
     good = [PRAISE.get(n, n) for n, g, _ in sorted(ability, key=lambda a: "SABCDEFG—".index(a[1])) if g in ("S", "A", "B")][:2]
@@ -217,6 +244,7 @@ def main():
     videos = load(HUB / "videos.json") if (HUB / "videos.json").exists() else {}
     places = load(HUB / "birthplace.json") if (HUB / "birthplace.json").exists() else {}
     wiki = load(HUB / "wiki.json") if (HUB / "wiki.json").exists() else {}
+    stats = load(HUB / "stats.json") if (HUB / "stats.json").exists() else {}
     # 記事名が名前と違う選手
     TITLE = {"田中碧": "田中碧 (サッカー選手)", "ティボ・クルトワ": "ティボ・クルトゥワ", "ブルーノ・フェルナンデス": "ブルーノ・フェルナンデス (1994年生のサッカー選手)"}
     club = lambda t: clubs.get(t, t)
@@ -335,7 +363,8 @@ def main():
                 x = max(cs, key=lambda z: z["minutes"])
                 pool = pools[y, kind(x)]
                 a = pool.ability(x)
-                abil[season(y)] = dict(a=a, n=len(pool.cards), pos=POS[kind(x)], intro=style_comment(kind(x), a),
+                xp = positions([x])      # その年のクラブ・リーグ・いちばん多い位置
+                abil[season(y)] = dict(club=club(x["team"]), lg=LG[x["league"]], main=xp[0][0] if xp else main_pos, a=a, n=len(pool.cards), pos=POS[kind(x)], intro=style_comment(kind(x), a),
                                        catch=None if t else auto_catch(kind(x), a, pid))
         done = [k for k in abil if k != "2026-27"]
         first = max(done) if done else next(iter(abil), None)
@@ -373,8 +402,9 @@ def main():
             history = sorted(history + [[y, mark(s)] for y, s in a["history"] if y not in years_], key=lambda x: x[0])[:10] if history else [[y, mark(s)] for y, s in a["history"]]
             if not t:      # 手書きの選手は、自分で短くまとめたものだけを出す
                 person = short_person(a["person"])
-            extra_info = dict(style=a["style"], titles=a["titles"], clubs=a["clubs"], clubsAsof=a["asof"], nick=a["nick"], weight=a["weight"],
+            extra_info = dict(style=a["style"], nick=a["nick"], weight=a["weight"],
                               number=a["number"], youth=a["youth"], wiki=a["title"])
+        add_wiki_seasons(seasons, stats.get(a["title"], {}) if a else {}, gk)
         row = dict(**extra_info, positions=pos_list, videos=videos.get(pid, []), catch=catch, intro=intro, history=history, person=person, seasons=seasons, abil=abil, first=first, birth=(t and t["birth"]) or bp.get("birth") or (f"{born}年" if born else ""),
                    height=t["height"] if t else (f"{height[0]:.0f}cm" if height else (a or {}).get("height", "")), foot=t["foot"] if t else (a or {}).get("foot", ""),
                    nat=t["nat"] if t else ("日本" if w.get("jp") else ""),

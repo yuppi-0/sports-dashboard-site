@@ -53,30 +53,23 @@ function box(cls, title, body, open) {
 }
 function seasonTable(p) {
   const gk = p.group === "GK", w = el("div", "scroll"), t = el("table"), h = el("tr"), tb = el("tbody");
-  ["年", "クラブ", "試合", gk ? "セーブ" : "得点", gk ? "失点" : "アシスト", "評価点"].forEach(x => h.appendChild(el("th", "", x)));
+  ["年", "クラブ", "試合", gk ? "セーブ" : "得点", gk ? "失点" : "アシスト", "評価点", "個人タイトル"].forEach(x => h.appendChild(el("th", x === "個人タイトル" ? "aw" : "", x)));
   const th = el("thead"); th.appendChild(h);
   const sum = [0, 0, 0];
   p.seasons.forEach(s => {
     const tr = el("tr");
-    s.forEach((c, i) => { const td = el("td", i === 1 ? "tmc" : "", c == null ? "—" : c); if (i === 1) td.style.setProperty("--tc", color(c)); tr.appendChild(td); });
+    s.forEach((c, i) => { const td = el("td", i === 1 ? "tmc" : i === 6 ? "aw" : "", c == null ? "—" : c); if (i === 1) td.style.setProperty("--tc", color(c)); tr.appendChild(td); });
     [2, 3, 4].forEach((k, j) => sum[j] += +s[k] || 0); tb.appendChild(tr);
   });
-  if (p.seasons.length > 1) { const tr = el("tr", "tot"); ["計", "", ...sum, ""].forEach(c => tr.appendChild(el("td", "", c))); tb.appendChild(tr); }
+  if (p.seasons.length > 1) { const tr = el("tr", "tot"); ["計", "", ...sum, "", ""].forEach(c => tr.appendChild(el("td", "", c))); tb.appendChild(tr); }
   t.append(th, tb); w.appendChild(t);
-  const o = el("div"); o.append(w, el("p", "note", "5大リーグのみ。2025-26までは900分以上出たシーズンを掲載。"));
+  const o = el("div"); o.append(w, el("p", "note", "リーグ戦の成績。評価点とアシストは5大リーグの詳しい記録がある年だけで、ほかの年はWikipediaの成績表によります。"));
   return o;
-}
-function clubTable(p) {
-  const w = el("div", "scroll"), t = el("table"), th = el("thead"), h = el("tr"), tb = el("tbody");
-  ["年", "クラブ", "出場", "得点"].forEach(x => h.appendChild(el("th", "", x))); th.appendChild(h);
-  p.clubs.forEach(c => { const tr = el("tr"); c.forEach(v => tr.appendChild(el("td", "", v || "—"))); tb.appendChild(tr); });
-  t.append(th, tb); w.appendChild(t);
-  const o = el("div"); o.append(w, el("p", "note", `リーグ戦の出場と得点${p.clubsAsof ? `(${p.clubsAsof}時点)` : ""}。`)); return o;
 }
 function metricTable(abil, key) {      // 年度を横に並べる。能力の行はランク、指標の行は数字と順位
   const years = Object.keys(abil).sort().reverse(), w = el("div", "scroll"), t = el("table", "yt"), hr = el("tr"), th = el("thead"), tb = el("tbody");
   hr.appendChild(el("th", "", "能力・指標"));
-  years.forEach(y => { const c = el("th", y === key ? "sel" : "", y); c.appendChild(el("small", "", `${abil[y].pos} ${abil[y].n}人中`)); hr.appendChild(c); });
+  years.forEach(y => { const x = abil[y], c = el("th", y === key ? "sel" : "", y); [x.club, x.lg, x.main, `${x.pos} ${x.n}人中`].forEach(v => c.appendChild(el("small", "", v))); hr.appendChild(c); });
   th.appendChild(hr);
   // 選んだ年の並びを先に、ほかの年にしかない能力(役割が変わった年)は後ろに足す
   const order = [];
@@ -119,9 +112,7 @@ function render(p) {
   years.forEach(([y, ts]) => { const li = el("li"), c = el("div"); ts.forEach(t => c.appendChild(rich(t))); li.append(el("b", "", y), c); line.appendChild(li); });
   if (p.history.length) { const hist = box("wide", "経歴", line, true); if (!WIDE.matches) cols.prepend(hist); else cols.appendChild(hist); }      // スマホは経歴を先に
   if (p.style && p.style.length) cols.appendChild(box("wide", "プレースタイル・評価", ulist(p.style)));
-  if (p.titles && p.titles.length) cols.appendChild(box("wide", "タイトル・表彰", ulist(p.titles)));
   cols.appendChild(box("wide", "年度別成績", seasonTable(p), !p.history.length));
-  if (p.clubs && p.clubs.length) cols.appendChild(box("wide", "所属クラブの歩み", clubTable(p)));
   w.appendChild(cols);
   if (p.wiki) {      // 抜き出した文章の出典
     const n = el("p", "note"), a = el("a", "", `Wikipedia「${p.wiki}」`);
@@ -144,6 +135,9 @@ function abilities(p, key, area, tx, chips) {      // 選んだシーズンの�
   const x = p.abil[key];
   chips.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === key));
   tx.textContent = x.intro;
+  const where = chips.nextElementSibling === tx ? chips.parentNode.insertBefore(el("p", "where"), tx) : tx.previousElementSibling;
+  where.textContent = "";
+  where.append(team(x.club), document.createTextNode(`(${x.lg}) ・ ${x.main} ・ ${x.pos}の選手と比較`));
   area.textContent = "";
   const ab = el("div", "abil");
   x.a.forEach(([name, g]) => { const c = el("div", "ab"); c.append(el("span", "an", name), el("span", "g g" + g, g), el("span", "am", say(name, g))); ab.appendChild(c); });
