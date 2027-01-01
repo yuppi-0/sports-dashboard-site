@@ -392,8 +392,8 @@ function heat(s, key) {
 function detail(p, sea) {
   const d = el("div", "det"), cols = colsNow(), lab = {};
   (p.aw || []).forEach(([y, t]) => (lab[y] = lab[y] || []).push(t));
-  const stats = el("div", "ystats");
-  stats.appendChild(el("h4", "ph", "年度別成績"));
+  const stats = el("div");      // 経歴や人物と同じ開閉できる枠(スマホは閉じた状態、PCは開いたまま)
+  const ybox = el("div", "story ystats"), ysec = el("section", "s-stats"), yd = el("details"), ysum = el("summary"); yd.open = WIDE; ysum.appendChild(el("h4", null, "年度別成績")); yd.appendChild(ysum); ysec.appendChild(yd); ybox.appendChild(ysec);
   const sc = el("div", "scroll"), t = el("table", "st"), hr = el("tr");
   const aged = !!p.bd, lead = aged ? 3 : 2;      // 生年月日がある選手は、チームの隣に年齢
   ["年", "チーム", ...(aged ? ["年齢"] : []), ...cols.map(c => c[1]), "タイトル"].forEach(h => hr.appendChild(el("th", null, h)));
@@ -409,6 +409,8 @@ function detail(p, sea) {
     stats.appendChild(n);
   }
   stats.appendChild(el("div", "note", "※ 文字の色：青緑は上位、赤は下位"));
+  while (stats.firstChild) yd.appendChild(stats.firstChild);
+  stats.appendChild(ybox);
   // 並び: 選手紹介(年度別成績まで。card で先頭にまとめる) → 選手特徴(球種別成績まで) → 関連動画
   d.stats = stats; d.appendChild(stats); d.appendChild(featArea(p, sea));
   if (DATA_ON && st.kind === "pitcher") d.appendChild(dataArea(p));
@@ -526,7 +528,7 @@ const styleLines = (p, sea) => p.ai && p.ai.ov && sea && sea.y === 2026 ? String
 // ---- 読み物の形の紹介(data/hub/story_npb.json にある選手だけ): ひとこと → すごいところ → 人となり → 歩み ----
 const STORY = {};
 async function loadStories() {      // リーグごと。投手・野手の両方で使う
-  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270101k`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
+  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270101l`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
 }
 const storyOf = (p) => STORY[st.lg] ? STORY[st.lg][p.id] : null;
 const BIG_TITLE = /MVP|沢村賞|サイ・ヤング|新人王/;
@@ -739,7 +741,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270101k`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270101l`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
