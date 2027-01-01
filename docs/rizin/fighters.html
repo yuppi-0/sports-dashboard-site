@@ -130,13 +130,15 @@ function pickFights(o){
   var sc=v.fights.map(function(x){
     var f=x.f,n=notes[f.e.date]||(/【(.+)】/.exec(f.e.title)||[])[1]||'',tg=[],s=0,og=RZ.org(f.e.title);
     if(/タイトル|王座|決定戦/.test(n)){s+=6;tg.push('「'+n+'」の試合。')}
-    else if(/グランプリ|トーナメント|決勝/.test(n)){s+=4;tg.push('「'+n+'」の試合。')}
-    var op=D.byName[x.op.n];
-    if(op&&op.career&&op.W>=20&&op.W/Math.max(1,op.W+op.L)>=0.7){s+=3;tg.push('相手の'+x.op.n+'は通算'+op.W+'勝の強豪。')}
+    else if(/グランプリ|トーナメント|決勝/.test(n)){s+=(/準決勝|決勝/.test(n)&&!/準々決勝/.test(n))?4:2;tg.push('「'+n+'」の試合。')}   // 準決勝・決勝は4点、1回戦など序盤は2点
+    var op=D.byName[x.op.n],tier=0;      // 相手の強さ: 勝率が高く勝ち星も多い選手ほど重く見る
+    if(op&&op.career){var rt=op.W/Math.max(1,op.W+op.L);if(rt>=0.75&&op.W>=20)tier=2;else if(rt>=0.65&&op.W>=12)tier=1}
+    if(tier){s+=tier===2?5:3;tg.push('相手の'+x.op.n+'は通算'+op.W+'勝の強豪。');
+      if(x.me.r==='W'){var kk=RZ.mclass(resultParts(f)[0]||'');if(kk==='KO')s+=(tier===2?4:3);else if(kk==='一本')s+=(tier===2?3:2)}}   // 強い相手にKO・一本で勝った試合を優先
     if(cnt[x.op.n]>1){s+=2;tg.push('この相手とは計'+cnt[x.op.n]+'回対戦（再戦）。')}
     var fin=/^\s*1R/.test(f.m||'')||f.rd===1;
     if(fin&&(RZ.mclass?RZ.mclass(f.m||f.mc||''):'')!=='判定'&&/KO|TKO|一本|絞|固め|アーム|ロック|チョーク/.test((f.m||'')+(f.mc||''))){s+=2;tg.push('1ラウンドで決着。')}
-    if(f.v){s+=1;var vc=f.v.vc||0;if(vc>0)s+=Math.max(0,Math.min(4,(Math.log10(vc)-4.5)*2))}   // 再生数は選定の点数にだけ使う（理由には書かない）
+    if(f.v){s+=1;var vc=f.v.vc||0;if(vc>0)s+=Math.max(0,Math.min(6,(Math.log10(vc)-5)*3))}   // 再生数は選定の点数にだけ使う（理由には書かない）
     if(x.me.r==='W')s+=1;
     if(og==='RIZIN')s+=1;
     return {x:x,s:s,tg:tg,sum:summaryText(x,n)};
