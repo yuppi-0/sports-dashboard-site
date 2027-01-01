@@ -132,15 +132,17 @@ for lg, base in (("npb", BASE), ("mlb", R + "MLB/2026年/公式戦/pitcher_cards
             c = [v for kk, v in files.items() if len(short) >= 3 and (kk == short or re.sub(r"^[A-Za-z]", "", kk) == short)]
             f = c[0] if len(c) == 1 else None
         return f
-    # 球の速さ: ストレートを投げない投手もいるので、全球種の中の最高球速で順位をつける
-    cards, top = {}, {}
+    # 球の速さ: ストレートを投げない投手もいるので、一番速い球種の平均球速で順位をつける(5%以上かつ30球以上の球種)。表示は全球種の最速と、その平均
+    cards, top, fastest = {}, {}, {}
     for p, s in seas:
         if not (lg == "npb" and p["name"] in P) and (s.get("ip") or 0) < 20: continue
         f = card_file(p)
         if not f: continue
         d = cards[p["id"]] = json.load(gzip.open(base + f, "rt", encoding="utf-8"))
         v = max((r.get("max_vel") or 0 for r in d["season_pitch_detail"]["all"]), default=0)
-        if v: top[p["id"]] = v
+        rows = d["season_pitch_detail"]["all"]
+        a = max((r.get("avg_vel") or 0 for r in rows if r["pct"] >= 5 and r["count"] >= 30), default=0)
+        if v and a: top[p["id"]] = a; fastest[p["id"]] = v
     rates = {rl: [r for r in (rate(q, rl) for q, t in seas if role(t) == rl) if r is not None] for rl in MIN_GAMES}
     for p, s in seas:
         hand = lg == "npb" and p["name"] in P
@@ -159,7 +161,7 @@ for lg, base in (("npb", BASE), ("mlb", R + "MLB/2026年/公式戦/pitcher_cards
         for lab, key in (("打たれにくさ", "hit_pct"), ("長打", "xbh_pct")):
             if rk.get(key, {}).get("rank"): levels[lab] = level(rk[key]["rank"], rk[key]["total"])
         rl = role(s)
-        stats = [[n, marks[n], f"最速{round(speed)}km/h" if n == "球の速さ" else NOTE[n][lv - 1]] for n, lv in stats]
+        stats = [[n, marks[n], f"最速{round(fastest[p['id']])}km/h\n平均{round(speed)}km/h" if n == "球の速さ" else NOTE[n][lv - 1]] for n, lv in stats]
         r = rate(p, rl)
         if r is not None:
             g = grade(sum(x > r for x in rates[rl]) / max(len(rates[rl]) - 1, 1))
