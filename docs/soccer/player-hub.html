@@ -73,6 +73,7 @@ td.tmc{color:color-mix(in srgb,var(--tc,#e2e8f0) 55%,#fff);font-weight:700}
 .gt th,.gt td{text-align:left;padding:6px 8px}.gt td{border-top:1px solid var(--line);border-bottom:0}.gt tbody tr:nth-child(even) td{background:none}
 .gt .gn1{font-weight:800;color:var(--bright)}.gt .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.gt .rk{color:var(--dim)}
 footer{padding:12px 20px 40px;font-size:12px;line-height:1.7;color:var(--dim);border-top:1px solid var(--line)}footer a{color:var(--bt)}
+.more{display:block;margin:10px auto 16px}
 .empty{padding:20px 12px;font-size:13px;color:var(--dim)}
 @media(min-width:900px){.box summary{pointer-events:none}.cols>.basicbox:only-of-type{grid-column:1/-1}}
 @media(max-width:899px){
@@ -106,6 +107,7 @@ footer{padding:12px 20px 40px;font-size:12px;line-height:1.7;color:var(--dim);bo
    <select id="lg" aria-label="リーグ"><option value="">リーグ: すべて</option></select>
    <select id="team" aria-label="クラブ"><option value="">クラブ: すべて</option></select>
    <select id="pos" aria-label="ポジション"><option value="">ポジション: すべて</option></select>
+   <select id="year" aria-label="在籍"><option value="">在籍: すべて</option><option value="now">今季いる選手</option><option value="old">過去の選手</option></select>
    <select id="sort" aria-label="並べ替え"></select>
   </div>
   <div id="count"></div>
@@ -114,13 +116,13 @@ footer{padding:12px 20px 40px;font-size:12px;line-height:1.7;color:var(--dim);bo
  <div id="pane">
   <article id="detail"></article>
   <footer>
-   <div>※ 能力は2025-26シーズン、成績は公開の試合記録による独自集計(5大リーグ)</div>
-   <div>※ 紹介文はAIが数字と資料をもとに作成</div>
-   <div>※ 経歴・人物の一部は<a href="https://ja.wikipedia.org/" target="_blank" rel="noopener noreferrer">日本語版Wikipedia</a>(<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ja" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>)をもとに要約</div>
+   <div>※ 能力は900分以上出た直近のシーズン、成績は公開の試合記録による独自集計(5大リーグ)</div>
+   <div>※ 紹介文はAIが数字と資料をもとに作成、または数字から自動作成</div>
+   <div>※ 経歴・人物・カタカナ名の一部は<a href="https://ja.wikipedia.org/" target="_blank" rel="noopener noreferrer">Wikipedia</a>(<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ja" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>)をもとに要約</div>
    <div>※ 誤りの指摘・削除依頼は<a href="https://github.com/yuppi-0/sports-dashboard-site/issues" target="_blank" rel="noopener noreferrer">こちら</a></div>
   </footer>
  </div>
 </div>
-<script src="player-hub.js?v=3"></script>
+<script src="player-hub.js?v=4"></script>
 </body>
 </html>
