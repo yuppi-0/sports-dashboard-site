@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """公式YouTubeチャンネル(リーグ・クラブ・DAZN Japan・U-NEXT フットボール・WOWOW)の投稿一覧を YouTube Data API v3 で取り、
-タイトルに選手名があるプレー動画と、その選手が得点・アシスト(GKは5セーブ以上)した今季の試合のハイライトを
+タイトルに選手名があるプレー動画(横向きだけ)と、その選手が得点・アシスト(GKは5セーブ以上)した今季の試合のハイライトを
 soccer/hub/videos.json に書く。1本は [id, 題名, チャンネル, 日付, その試合での活躍]。検索APIは使わない(投稿一覧は50本で1ユニット)。
 APIキーは実行環境(プロキシ)が付けるので、スクリプトには書かない。
 使い方: python soccer/scripts/collect_videos.py [--cache 取得した一覧の保存先]  のあと python soccer/scripts/build_player_hub.py
@@ -128,6 +128,25 @@ def match_highlights(videos):
     return {k: list(v.values()) for k, v in out.items()}
 
 
+def horizontal(videos):
+    """横向きの動画だけを残す(縦型のショートは除く)。縦横比は videos.list の埋め込みサイズで分かる。
+    調べた結果は soccer/hub/video_shape.json に残し、次からは新しい動画だけを調べる"""
+    path = ROOT / "soccer/hub/video_shape.json"
+    shape = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    todo = [v[0] for v in videos if v[0] not in shape]
+    print("縦横比を調べる動画", len(todo), flush=True)
+    for i in range(0, len(todo), 50):
+        d = api("videos", part="player", maxHeight=720, id=",".join(todo[i:i + 50]))
+        if "items" not in d:      # 利用上限などで取れないときは、消してしまわないように止める
+            path.write_text(json.dumps(shape, separators=(",", ":")), encoding="utf-8")
+            raise SystemExit("縦横比を取得できないので中止しました")
+        for item in d["items"]:
+            pl = item.get("player", {})
+            shape[item["id"]] = 1 if int(pl.get("embedWidth") or 0) > int(pl.get("embedHeight") or 0) else 0
+    path.write_text(json.dumps(shape, separators=(",", ":")), encoding="utf-8")
+    return [v for v in videos if shape.get(v[0])]
+
+
 def main():
     videos = []
     cache = Path(sys.argv[sys.argv.index("--cache") + 1]) if "--cache" in sys.argv else None
@@ -153,6 +172,7 @@ def main():
     if cache and not cache.exists():
         cache.write_text(json.dumps(videos, ensure_ascii=False), encoding="utf-8")
     videos = [v for v in videos if v[1] not in ("Private video", "Deleted video")]
+    videos = horizontal([v for v in videos if is_play(v[1]) or re.search("ハイライト|highlights?", v[1], re.I)])
     highlights = match_highlights(videos)
     videos = sorted({v[0]: v for v in videos if is_play(v[1])}.values(), key=lambda v: v[3], reverse=True)
     # 題名の単語の並びから選手名を引く
