@@ -22,11 +22,15 @@ jobs:
           WH={"User-Agent":"dashboard-probe/1.0"}
           api="https://ja.wikipedia.org/w/api.php"
           F=json.load(open("docs/rizin/data/fighters.json"))["fighters"]
-          for t in ["佐藤将光","所英男","伊澤星花","ヒロヤ","関原翔","パトリッキー・ピットブル","大原樹理"]:
+          for t in ["伊澤星花","佐藤将光","所英男"]:
               j=requests.get(api,params={"action":"query","titles":t,"prop":"revisions","rvprop":"content","rvslots":"main","redirects":1,"format":"json","formatversion":2},headers=WH,timeout=30).json()
               w=j["query"]["pages"][0]["revisions"][0]["slots"]["main"]["content"]
               rec,rows=ru.parse_career(w)
-              print("=====",t,"rec",rec and (rec["W"],rec["L"],rec["D"],rec["N"]),"rows",len(rows),"Fight-cont",len(re.findall(r"\{\{\s*Fight-cont",w,re.I)),"others",sorted(set(re.findall(r"\{\{\s*(Fight[-\w ]*|MMA[-\w ]*)\s*\|",w,re.I)))[:8])
-              m=re.search(r"\{\{MMA recordbox.*?\}\}",w,re.S|re.I); print((m.group(0) if m else "no MMA recordbox")[:300].replace("\n"," "))
+              print("=====",t,rec and (rec["W"],rec["L"],rec["D"],rec["N"]))
+              from collections import Counter
+              print(Counter((x["k"]) for x in rows))
+              for x in rows:
+                  if x["k"]!="mma" or t=="伊澤星花": print(x["k"],x["r"],x["d"],x["e"][:30],x["m"][:25])
+              print([l for l in ru.fight_lines(w) if l.startswith("=")])
               time.sleep(2)
           PY
