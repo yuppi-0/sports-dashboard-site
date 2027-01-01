@@ -2,7 +2,10 @@
 公式戦とポストシーズンの試合記録から、日ごと・週(月〜日)ごとの活躍選手と名試合を選ぶ。
 選び方(点数)は bat_score / pit_score / rate_game を参照。
 使い方: python baseball/scripts/build_calendar.py  (試合記録を更新したら作り直す)"""
-import datetime as dt, glob, gzip, json, re, unicodedata
+import datetime as dt, glob, gzip, json, re, sys, unicodedata
+sys.path.insert(0, "baseball/scripts")
+from calendar_videos import Videos
+YT = Videos()
 
 R = "docs/baseball/data/"
 ROOT = {"npb": R + "プロ野球/2026年/1軍/", "mlb": R + "MLB/2026年/"}
@@ -220,18 +223,33 @@ def build(lg):
         if not stars:
             stars = [person(k, v, describe(k[0], v)) for k, v in sorted(people.items(), key=lambda kv: -kv[1]["sc"])[:5]]
 
-        end = (dt.date.fromisoformat(d) + dt.timedelta(days=2)).isoformat()      # 活躍選手の、当日から2日後までに公開された公式動画
+        # 試合のハイライト
+        gv = {}
+        for _, item in games:
+            v = YT.game(npb, d, item["h"], item["a"], day["post"])
+            if v:
+                item["video"] = {"v": v[0], "t": v[1]}
+                gv[item["h"]] = gv[item["a"]] = item["video"]
+        # 活躍選手の動画: 本人の動画 → その試合のハイライト(g=1) → パ球団のチャンネル
+        end = (dt.date.fromisoformat(d) + dt.timedelta(days=2)).isoformat()
         used = set()
         for x in stars:
+            en = x.get("id", "").replace("_", " ") if not npb else ""
             c = [v for v in vids[x["k"]].get(x.get("id"), []) if d <= v.get("p", "") <= end and v["v"] not in used]
+            v = None
             if c:
-                v = max(c, key=lambda v: v.get("n") or 0); used.add(v["v"])
-                x["video"] = {"v": v["v"], "t": v["t"]}
+                best = max(c, key=lambda v: v.get("n") or 0); v = (best["v"], best["t"])
+            v = v or YT.player(npb, d, x["n"], x["t"], en, used)
+            if v: used.add(v[0]); x["video"] = {"v": v[0], "t": v[1]}
+            elif x["t"] in gv: x["video"] = dict(gv[x["t"]], g=1)
+            else:
+                v = YT.player(npb, d, x["n"], x["t"], en, used, extra=True) if npb else None
+                if v: used.add(v[0]); x["video"] = {"v": v[0], "t": v[1]}
         games.sort(key=lambda g: -g[0])
         out[d] = {"stars": stars, "games": [g for _, g in games], "best": sum(sc >= 6 for sc, _ in games[:3])}
         if day["post"]: out[d]["post"] = 1
 
-    wk = {}
+    wk = {}      # 週の名試合は、日の試合と同じ項目なので動画も付いている
     for monday, w in weeks.items():
         e = {}
         for kind in ("batter", "pitcher"):
@@ -247,6 +265,8 @@ def build(lg):
     with open(R + f"hub/cal_{lg}.json", "w", encoding="utf-8") as f:
         json.dump({"days": out, "weeks": wk}, f, ensure_ascii=False, separators=(",", ":"))
     st = [s for v in out.values() for s in v["stars"]]
+    gs = [g for v in out.values() for g in v["games"]]
+    print(lg, "試合", len(gs), "ハイライト", sum("video" in g for g in gs), "活躍選手", len(st), "本人の動画", sum("video" in s and not s["video"].get("g") for s in st), "試合の動画", sum(bool(s.get("video", {}).get("g")) for s in st))
     print(lg, "日", len(out), "週", len(wk), "活躍選手", len(st), "うち選手ページあり", sum("id" in s for s in st), "動画", sum(sum("video" in s for s in v["stars"]) for v in out.values()))
 
 for lg in ("npb", "mlb"): build(lg)
