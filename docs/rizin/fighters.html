@@ -101,7 +101,7 @@ function pickFights(o){
     if(cnt[x.op.n]>1){s+=2;tg.push('再戦')}
     var fin=/^\s*1R/.test(f.m||'')||f.rd===1;
     if(fin&&(RZ.mclass?RZ.mclass(f.m||f.mc||''):'')!=='判定'&&/KO|TKO|一本|絞|固め|アーム|ロック|チョーク/.test((f.m||'')+(f.mc||''))){s+=2;tg.push('1ラウンド決着')}
-    if(f.v){s+=3;tg.push('動画あり')}
+    if(f.v){s+=3}
     if(x.me.r==='W')s+=1;
     if(og==='RIZIN')s+=1;
     return {x:x,s:s,tg:tg};
