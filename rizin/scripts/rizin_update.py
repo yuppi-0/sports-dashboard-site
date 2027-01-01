@@ -226,13 +226,15 @@ def fight_lines(w):
     """wikitextから、見出しの行と {{Fight-cont|…}} を出てくる順に取り出す。
     1つのテンプレートが複数行にまたがる場合や、1行に複数並ぶ場合も1件ずつ正しく取る（以前は行単位で読んでいて取りこぼしがあった）"""
     out = []
-    pat = re.compile(r"^=+[^=\n][^\n]*?=+[ \t]*$|\{\{Fight-cont\|", re.M)
+    pat = re.compile(r"^=+[^=\n][^\n]*?=+[ \t]*$|\{\{Fight-cont\||\{\{(?:MMA|Kickboxing|Boxing|Muay Thai) ?recordbox", re.M | re.I)
     pos = 0
     while True:
         m = pat.search(w, pos)
         if not m:
             break
-        if m.group(0).startswith("{{"):
+        if m.group(0).lower().endswith("recordbox"):
+            out.append("@" + m.group(0)[2:].split()[0].lower()); pos = m.end()       # 戦績表の種類の目印（キック・ボクシング・MMA）
+        elif m.group(0).startswith("{{"):
             i, depth = m.start(), 0
             j = i
             while j < len(w):
@@ -259,9 +261,12 @@ def parse_career(w):
     rows = []
     kind = "mma"        # 戦績表のどの見出しの下にある試合か（mma / kick / box / ex / amateur）
     for line in fight_lines(w):
+        if line.startswith("@"):      # 戦績表の種類から、その下の試合の種類を決める（来歴の見出しで決まった種類を引きずらない）
+            kind = {"@mma": "mma", "@kickboxing": "kick", "@muay": "kick", "@boxing": "box"}.get(line, kind); continue
         hm = re.match(r"^=+\s*(.+?)\s*=+$", line)
         if hm:
             h = hm.group(1)
+            if line.startswith("==") and not line.startswith("===") and re.search("戦績", h): kind = "mma"     # 「戦績」の章に入ったら一度リセット
             if re.search("アマ", h): kind = "amateur"
             elif re.search("キックボクシング|ムエタイ|K-?1|空手", h): kind = "kick"
             elif re.search("ボクシング", h): kind = "box"
