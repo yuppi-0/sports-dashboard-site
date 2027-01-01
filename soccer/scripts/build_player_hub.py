@@ -114,7 +114,7 @@ def main():
                 seasons.append([f"{y}-{(y + 1) % 100:02d}", clubs.get(c["team"], c["team"]), c["matches"], sv, ga, f"{c['rating_avg']:.2f}" if c.get("rating_avg") else None])
         for lg, p in esp:
             seasons.append(["2026-27", t["team"], p["matches"], p["saves"] if gk else p["goals"], p["conceded"] if gk else p["assists"], None])
-        row = {k: t[k] for k in ("en", "ja", "team", "league", "group", "jp", "birth", "height", "foot", "nat", "catch", "intro", "career")}
+        row = {k: t[k] for k in ("en", "ja", "team", "league", "group", "jp", "birth", "height", "foot", "nat", "catch", "intro", "history", "person")}
         row.update(id=key, posJa=POS[t["group"]], lgJa=t.get("lgJa") or LG[t["league"]], seasons=seasons, ability=None, pool=None)
         if card:
             row["group"], row["posJa"], row["pool"] = card["group"], POS[card["group"]], len(pools[card["group"]])

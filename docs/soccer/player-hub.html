@@ -7,68 +7,120 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>サッカー選手まとめ</title>
 <style>
-:root{--bg:#05080F;--panel:#0F1B2E;--panel2:#111F33;--line:rgba(59,130,246,.16);--text:#E2E8F0;--dim:#94A3B8;--bright:#F1F5F9;--blue:#3B82F6;--bt:#93C5FD}
+:root{--bg:#05080F;--panel:#0F1B2E;--panel2:#111F33;--line:rgba(59,130,246,.16);--text:#E2E8F0;--dim:#94A3B8;--bright:#F1F5F9;--blue:#3B82F6;--bt:#93C5FD;--gold:#F59E0B}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,"Hiragino Sans","Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%}
-header{padding:12px 16px 4px}header h1{font-size:20px;margin:0;color:var(--bright)}header p{margin:3px 0 0;font-size:13px;color:var(--dim)}
-.bar{display:flex;gap:8px;flex-wrap:wrap;padding:8px 12px;position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
-.bar select,.bar input{background:var(--panel);color:var(--text);border:1px solid rgba(148,163,184,.2);border-radius:7px;padding:7px 8px;font-size:16px;min-width:0}
-.bar input{flex:1;min-width:140px;max-width:320px}
-.count{font-size:13px;color:var(--dim);align-self:center}
-main{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:10px 12px}
-#list{display:flex;flex-direction:column;gap:6px}
-.it{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;color:var(--text);font:inherit;cursor:pointer}
-.it b{display:block;font-size:15px;color:var(--bright)}.it span{display:block;font-size:12px;color:var(--dim);margin-top:2px}
-.it[aria-current=true]{border-color:var(--blue);background:var(--panel2)}
-#detail{display:none;min-width:0}
-h2{font-size:22px;margin:0;color:var(--bright)}.en{font-size:12px;color:var(--dim);margin-top:2px}
-h3{font-size:15px;margin:22px 0 8px;color:var(--bt);border-bottom:1px solid var(--line);padding-bottom:4px}
-h4{font-size:13px;margin:14px 0 4px;color:var(--dim)}
-.catch{font-size:17px;font-weight:700;margin:10px 0 0;color:var(--bright)}
-p.tx,li{font-size:14px;line-height:1.75}p.tx{margin:6px 0 0}ul{margin:0;padding-left:18px}
-.prof{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px}.prof em{font-style:normal;color:var(--dim);margin-right:6px}
-.scroll{overflow-x:auto}
-table{border-collapse:collapse;font-size:13px;white-space:nowrap}th,td{padding:5px 12px 5px 0;border-bottom:1px solid rgba(255,255,255,.07);text-align:right}
-th{color:var(--dim);font-weight:600;font-size:11.5px}th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}
-.abs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.ab{background:var(--panel2);border-radius:10px;text-align:center;padding:9px 2px}.ab span{display:block;font-size:11px;color:var(--dim)}.ab b{display:block;font-size:24px;margin-top:2px}
-.gS{color:#F59E0B}.gA{color:#F87171}.gB{color:#FB923C}.gC{color:#FACC15}.gD{color:#34D399}.gE{color:#60A5FA}.gF,.gG{color:#94A3B8}
-.note{font-size:12px;color:var(--dim);margin:6px 0 0;line-height:1.6}
-details summary{cursor:pointer;font-size:13px;color:var(--bt);margin-top:10px}
+html{color-scheme:dark}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:-apple-system,"Hiragino Sans","Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.brand{font-size:15px;font-weight:800;color:var(--bright);margin-right:8px}
+.seg{display:flex;gap:2px;background:var(--panel);border-radius:7px;padding:2px}
+.seg button{border:0;background:transparent;color:var(--dim);font:700 14px inherit;padding:8px 16px;border-radius:5px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.btn{background:var(--panel);color:var(--bt);border:1px solid rgba(148,163,184,.25);border-radius:8px;padding:7px 12px;font-size:13px;cursor:pointer}
+#ftog{display:none;margin-left:auto}
+#app{flex:1;min-height:0;display:grid;grid-template-columns:320px minmax(0,1fr)}
+#left{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line)}
+#q{margin:8px 10px 6px;font-size:16px;background:var(--panel);color:var(--text);border:1px solid rgba(148,163,184,.2);border-radius:8px;padding:8px 10px}
+#filters{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 10px}
+#filters select{min-width:0;background:var(--panel);color:var(--text);border:1px solid rgba(148,163,184,.2);border-radius:7px;padding:5px 4px;font-size:12.5px}
+#count{padding:6px 12px 8px;font-size:12px;color:var(--dim);border-bottom:1px solid var(--line)}
+#list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);border-left:4px solid transparent;color:var(--text);padding:9px 10px;cursor:pointer;font:inherit}
+.item:hover{background:var(--panel2)}.item.on{background:var(--panel);border-left-color:var(--tc,var(--blue))}
+.ino{flex:0 0 22px;font-size:11.5px;color:var(--dim);text-align:right}
+.iwho{flex:1;min-width:0}.in,.im{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.in{font-size:15px;font-weight:700;color:var(--bright)}.im{font-size:12px;color:var(--dim)}
+.ik{flex:none;text-align:right}.ik b{display:block;font-size:14px;color:var(--bright);font-variant-numeric:tabular-nums}.ik span{display:block;font-size:11px;color:var(--dim)}
+.tm{color:var(--text);font-weight:600}.tm::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--tc,var(--dim));margin-right:5px}
+#pane{min-width:0;min-height:0;overflow-y:auto}
+#detail{padding:0 20px 16px}
+.head{position:sticky;top:0;z-index:6;background:var(--bg);padding:12px 0 8px;border-bottom:1px solid var(--line)}
+.head h2{margin:0;font-size:24px;color:var(--bright)}
+.head .sub{font-size:13px;color:var(--dim);margin-top:2px}
 #back{display:none}
-footer{padding:16px 16px 40px;font-size:12px;line-height:1.7;color:var(--dim);border-top:1px solid var(--line)}footer a{color:var(--bt)}
-@media(min-width:900px){
- main{grid-template-columns:300px minmax(0,760px);align-items:start}
- #list{position:sticky;top:58px;max-height:calc(100vh - 70px);overflow-y:auto}
- #detail{display:block}
-}
+.wrapw{max-width:1100px}
+h3{display:flex;align-items:center;gap:8px;margin:18px 0 6px;font-size:14px;color:var(--bright)}
+h3::before{content:"";flex:0 0 4px;align-self:stretch;min-height:14px;border-radius:2px;background:var(--blue)}
+.one{margin:0;font-size:17px;font-weight:800;line-height:1.55;color:var(--bright)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}
+.box{background:var(--panel2);border-radius:10px;padding:10px 14px;min-width:0}
+.box summary{list-style:none;display:flex;justify-content:space-between;align-items:center;font-size:13.5px;font-weight:700;color:var(--bt)}
+.box summary::-webkit-details-marker{display:none}
+.box[open] summary{margin-bottom:6px}
+.wide{grid-column:1/-1}
+.basic{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 14px;margin:0;font-size:14px;line-height:1.55}.basic dt{color:var(--dim)}.basic dd{margin:0}
+ul{margin:0;padding-left:18px;font-size:14.5px;line-height:1.7}
+.line{list-style:none;padding:0;font-size:14px;line-height:1.55}
+.line li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}.line li:last-child{border-bottom:0}
+.line b{white-space:nowrap;color:var(--dim);font-variant-numeric:tabular-nums}.line p{margin:0}.line p+p{margin-top:3px}
+em{font-style:normal;font-weight:700;color:var(--gold)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:13px;white-space:nowrap}
+th,td{padding:4px 14px 4px 6px;text-align:right;border-bottom:1px solid rgba(255,255,255,.06)}
+th{font-size:11.5px;color:var(--dim);font-weight:600}
+th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}
+tbody tr:nth-child(even) td{background:rgba(255,255,255,.03)}
+tr.tot td{background:rgba(148,163,184,.09);border-top:1px solid rgba(148,163,184,.45);font-weight:700}
+td.tmc{color:color-mix(in srgb,var(--tc,#e2e8f0) 55%,#fff);font-weight:700}
+.note{font-size:12px;color:var(--dim);margin:6px 0 0;line-height:1.6}
+.tx{font-size:14.5px;line-height:1.7;margin:0;max-width:780px}
+.abil{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:780px;margin-top:10px}
+.ab{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--panel2);border-radius:8px;padding:8px 4px;text-align:center}
+.ab .an{font-size:13px;font-weight:800;color:var(--bright)}.ab .g{font-size:28px;font-weight:900;line-height:1.15}.ab .am{font-size:12px;line-height:1.45}
+.gS{color:#ffd93d;text-shadow:0 0 8px rgba(255,217,61,.55)}.gA{color:#ff6fae}.gB{color:#ff6b6b}.gC{color:#ffa94d}.gD{color:#ffe066}.gE{color:#8ce99a}.gF{color:#74c0fc}.gG{color:#adb5bd}
+.gt{width:100%;max-width:780px;background:var(--panel2);border-radius:8px;margin-top:10px;white-space:normal}
+.gt th,.gt td{text-align:left;padding:6px 8px}.gt td{border-top:1px solid var(--line);border-bottom:0}.gt tbody tr:nth-child(even) td{background:none}
+.gt .gn1{font-weight:800;color:var(--bright)}.gt .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.gt .rk{color:var(--dim)}
+footer{padding:12px 20px 40px;font-size:12px;line-height:1.7;color:var(--dim);border-top:1px solid var(--line)}footer a{color:var(--bt)}
+.empty{padding:20px 12px;font-size:13px;color:var(--dim)}
+@media(min-width:900px){.box summary{pointer-events:none}.cols>.basicbox:only-of-type{grid-column:1/-1}}
 @media(max-width:899px){
- body.open header,body.open .bar,body.open #list,body.open footer{display:none}
- body.open #detail{display:block}
- #back{display:inline-block;background:var(--panel);color:var(--bt);border:1px solid rgba(148,163,184,.2);border-radius:7px;padding:8px 14px;font-size:14px;margin-bottom:12px}
- .abs{gap:4px}.ab span{font-size:10px}.ab b{font-size:20px}
+ .bar{padding:6px 10px}.brand{flex:1 1 100%}#ftog{display:block}
+ #app{grid-template-columns:minmax(0,1fr)}#left{border-right:0}
+ #filters{display:none;margin-top:6px}body.fopen #filters{display:grid}
+ #pane{display:none}
+ body.open #pane{display:block;position:fixed;inset:0;z-index:20;background:var(--bg)}
+ #detail{padding:0 10px 12px}
+ .head{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center;padding:8px 0 6px}.head h2{font-size:18px}.head .sub{margin:0;font-size:12px;grid-column:2}
+ #back{display:block;grid-row:span 2;padding:5px 12px}
+ .cols{display:flex;flex-direction:column;gap:8px}
+ .box summary{cursor:pointer}.box summary::after{content:"＋";font-size:16px;color:var(--dim)}.box[open] summary::after{content:"−"}
+ .abil{gap:4px}.ab{padding:6px 2px}.ab .an{font-size:10.5px;white-space:nowrap;letter-spacing:-.04em}.ab .g{font-size:24px}.ab .am{font-size:10px}
+ table{font-size:12px}th,td{padding:4px 6px}
+ .gt th,.gt td{padding:5px 5px}.gt .gn1{white-space:nowrap}
+ footer{padding-left:10px;padding-right:10px}
 }
 </style>
 </head>
 <body>
-<header><h1>サッカー選手まとめ</h1><p>日本人選手と注目選手の、特徴と経歴をまとめています。</p></header>
 <div class="bar">
- <input id="q" type="search" placeholder="選手名・クラブで検索" aria-label="検索">
- <select id="who" aria-label="対象"><option value="">全員</option><option value="jp">日本人選手</option></select>
- <select id="pos" aria-label="ポジション"><option value="">全ポジション</option></select>
- <select id="lg" aria-label="リーグ"><option value="">全リーグ</option></select>
- <span class="count" id="count"></span>
+ <span class="brand">サッカー選手まとめ</span>
+ <div class="seg" id="who" role="group" aria-label="対象"><button type="button" data-v="" aria-pressed="true">全員</button><button type="button" data-v="jp" aria-pressed="false">日本人選手</button></div>
+ <button type="button" class="btn" id="ftog" aria-expanded="false">絞り込み</button>
 </div>
-<main>
- <nav id="list" aria-label="選手一覧"></nav>
- <article id="detail"></article>
-</main>
-<footer>
- <div>※ 能力と詳しい数字は2025-26シーズン、今季の成績は独自集計(5大リーグの公開の試合記録)</div>
- <div>※ 紹介文はAIが数字と資料をもとに作成</div>
- <div>※ 経歴の一部は<a href="https://ja.wikipedia.org/" target="_blank" rel="noopener noreferrer">日本語版Wikipedia</a>(<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ja" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>)をもとに要約</div>
- <div>※ 誤りの指摘・削除依頼は<a href="https://github.com/yuppi-0/sports-dashboard-site/issues" target="_blank" rel="noopener noreferrer">こちら</a></div>
-</footer>
-<script src="player-hub.js?v=1"></script>
+<div id="app">
+ <div id="left">
+  <input id="q" type="search" placeholder="選手名・クラブで検索" aria-label="検索">
+  <div id="filters">
+   <select id="lg" aria-label="リーグ"><option value="">リーグ: すべて</option></select>
+   <select id="team" aria-label="クラブ"><option value="">クラブ: すべて</option></select>
+   <select id="pos" aria-label="ポジション"><option value="">ポジション: すべて</option></select>
+   <select id="sort" aria-label="並べ替え"></select>
+  </div>
+  <div id="count"></div>
+  <nav id="list" aria-label="選手一覧"></nav>
+ </div>
+ <div id="pane">
+  <article id="detail"></article>
+  <footer>
+   <div>※ 能力は2025-26シーズン、成績は公開の試合記録による独自集計(5大リーグ)</div>
+   <div>※ 紹介文はAIが数字と資料をもとに作成</div>
+   <div>※ 経歴・人物の一部は<a href="https://ja.wikipedia.org/" target="_blank" rel="noopener noreferrer">日本語版Wikipedia</a>(<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ja" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>)をもとに要約</div>
+   <div>※ 誤りの指摘・削除依頼は<a href="https://github.com/yuppi-0/sports-dashboard-site/issues" target="_blank" rel="noopener noreferrer">こちら</a></div>
+  </footer>
+ </div>
+</div>
+<script src="player-hub.js?v=3"></script>
 </body>
 </html>
