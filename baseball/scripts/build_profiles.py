@@ -56,7 +56,8 @@ def pitch_grades(d):      # [球種, 投球割合, [空振り, カウント, ゴ
             return (x["rank"] - 1) / max(x["total"] - 1, 1) if x and x.get("rank") else None
         vals = [q("swstr_pct"), q("strike_pct"), q("gb_pct")]      # 空振りは空振り率だけ(ボール球SW%は四球の少なさに近い指標)
         have = [v for v in vals if v is not None]
-        if have: out.append((sum(have) / len(have), -r["count"], [r["name"], round(r["pct"]), [grade(v) if v is not None else "-" for v in vals]]))
+        g = lambda v: grade(v) if v is not None else "-"
+        if have: out.append((sum(have) / len(have), -r["count"], [r["name"], round(r["pct"]), [g(v) for v in vals], [g(q("zone_pct")), g(q("chase_pct"))]]))      # 4つ目は「カウント」の内訳(ゾーン率・ボール球SW%)
     return [x for _, _, x in sorted(out)]
 
 # ---- 自動で組み立てる文章 ----
