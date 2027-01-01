@@ -5,7 +5,7 @@ YouTube Data API v3 で取得し、選手ページの戦績表にある試合（
 """
 import argparse, datetime, json, os, re, sys, unicodedata
 sys.path.insert(0, os.path.dirname(__file__))
-from collect_videos_api import api, list_channel, EXCLUDE   # noqa: E402
+from collect_videos_api import api, list_channel, EXCLUDE, add_stats   # noqa: E402
 
 CHANNELS = {"RISE": "UCcPVn1ydbDjcBmUE9nWrfsA", "K-1": "UCW2pBx8MXfDCcwUfjLHMIFA", "DEEP": "UCrzcqokfdjCm0JiqzYJZxeA",
             "パンクラス": "UC2ENxhP3eiSmkLUa3aax7AA", "修斗": "UCeU0BOmDWDFCqi9qSCt-Sog", "ROAD FC": "UCQ2TX8Q2iVhXhJ0G3NuyEbA",
@@ -70,5 +70,6 @@ if __name__ == "__main__":
         if best:
             v = {"id": best[1], "t": best[2]}
             out["%s|%s|%s" % (d, n, o)] = v; out["%s|%s|%s" % (d, o, n)] = v
+    add_stats({k: v for k, v in out.items()})      # 両方向のキーは同じ辞書を指すので、再生数は両方に入る
     json.dump(out, open(os.path.join(a.out, "videos_other.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print("他団体の試合", len(seen), "動画が見つかった", len(out) // 2)
