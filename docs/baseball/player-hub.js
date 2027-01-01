@@ -392,7 +392,8 @@ function heat(s, key) {
 function detail(p, sea) {
   const d = el("div", "det"), cols = colsNow(), lab = {};
   (p.aw || []).forEach(([y, t]) => (lab[y] = lab[y] || []).push(t));
-  d.appendChild(el("h3", "b", "年度別成績"));
+  const stats = el("div");
+  stats.appendChild(el("h3", "b", "年度別成績"));
   const sc = el("div", "scroll"), t = el("table", "st"), hr = el("tr");
   const aged = !!p.bd, lead = aged ? 3 : 2;      // 生年月日がある選手は、チームの隣に年齢
   ["年", "チーム", ...(aged ? ["年齢"] : []), ...cols.map(c => c[1]), "タイトル"].forEach(h => hr.appendChild(el("th", null, h)));
@@ -400,17 +401,18 @@ function detail(p, sea) {
   const tb = el("tbody");
   p.seasons.forEach(s => { const L = lab[s.y] || [], r = el("tr"); [s.y, s.t, ...(aged ? [ageOf(p, s.y)] : []), ...cols.map(c => fmt(s[c[0]], c[2])), ""].forEach((x, i, ar) => { const td = el("td", i === ar.length - 1 ? "lbl" : (i >= lead ? heat(s, cols[i - lead][0]) : (i === 1 ? "tmc" : null)), x); if (i === 1 && TEAM_COLOR[x]) td.style.setProperty("--tc", TEAM_COLOR[x]); r.appendChild(td); }); const cell = r.lastChild; L.forEach((name, i) => { cell.appendChild(el("span", "ttl" + (BIG_TITLE.test(name) ? " big" : ""), name)); }); tb.appendChild(r); });      // タイトルは大きな賞の色を変え、賞の途中で改行しない
   if (p.seasons.length > 1) { const sm = summarize(p, st.kind), r = el("tr", "tot"); ["通算", "", ...(aged ? [""] : []), ...cols.map(c => fmt(sm[c[0]], c[2])), ""].forEach(x => r.appendChild(el("td", null, x))); tb.appendChild(r); }
-  t.appendChild(tb); sc.appendChild(t); d.appendChild(sc);
+  t.appendChild(tb); sc.appendChild(t); stats.appendChild(sc);
   if (p.wp) {
-    d.appendChild(el("div", "note", "※ S＝セーブ、H＝ホールド"));
+    stats.appendChild(el("div", "note", "※ S＝セーブ、H＝ホールド"));
     const n = el("div", "note wpn", "※ 一部の成績は"), a = el("a", null, "Wikipedia"); a.href = "https://ja.wikipedia.org/wiki/" + encodeURIComponent(p.wp.t.replace(/ /g, "_")); a.target = "_blank"; a.rel = "noopener noreferrer";
     n.appendChild(a); n.appendChild(document.createTextNode("（CC BY-SA 4.0）"));
-    d.appendChild(n);
+    stats.appendChild(n);
   }
-  d.appendChild(el("div", "note", "※ 文字の色：青緑は上位、赤は下位"));
+  stats.appendChild(el("div", "note", "※ 文字の色：青緑は上位、赤は下位"));
+  // 並び: 特徴(能力・球種ランク) → 動画 → 年度別成績 → 球種別成績。紹介がある選手は、経歴とプロフィールを間に入れる(card)
+  d.vid = videosBox(p); d.stats = stats;
+  d.appendChild(featArea(p, sea)); d.appendChild(d.vid); d.appendChild(stats);
   if (DATA_ON && st.kind === "pitcher") d.appendChild(dataArea(p));
-  d.appendChild(featArea(p, sea));
-  d.appendChild(videosBox(p));
   return d;
 }
 
@@ -524,7 +526,7 @@ const styleLines = (p, sea) => p.ai && p.ai.ov && sea && sea.y === 2026 ? String
 // ---- 読み物の形の紹介(data/hub/story_npb.json にある選手だけ): ひとこと → すごいところ → 人となり → 歩み ----
 const STORY = {};
 async function loadStories() {      // リーグごと。投手・野手の両方で使う
-  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270101g`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
+  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270101h`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
 }
 const storyOf = (p) => STORY[st.lg] ? STORY[st.lg][p.id] : null;
 const BIG_TITLE = /MVP|沢村賞|サイ・ヤング|新人王/;
@@ -550,19 +552,20 @@ function seasonMarks(p, x) {      // 経歴に足す、成績の節目(1年目�
 }
 function storyBox(x, p) {
   const box = el("div", "story"); box.appendChild(el("p", "one", x.one));
-  const cols = el("div", "cols"), left = el("div"), right = el("div"); cols.appendChild(left); cols.appendChild(right); box.appendChild(cols);
+  const about = el("div", "story"), cols = el("div", "cols"), left = el("div"), right = el("div"); cols.appendChild(left); cols.appendChild(right); about.appendChild(cols);
+  const career = el("div", "story"); box.career = career; box.about = about;
   const part = (col, key, title, node) => {      // スマホは経歴だけ開き、ほかは押して開く
     const s = el("section", "s-" + key), d = el("details"), h = el("summary"); d.open = WIDE || key === "hist"; h.appendChild(el("h4", null, title)); d.appendChild(h); d.appendChild(node); s.appendChild(d); col.appendChild(s); };
   if (x.basic) { const d = el("dl", "basic"); x.basic.forEach(([k, v]) => { d.appendChild(el("dt", null, k)); d.appendChild(el("dd", null, v)); }); part(left, "basic", "プロフィール", d); }
   const hl = (node, text) => { String(text).split("*").forEach((s, i) => { if (s) node.appendChild(i % 2 ? el("em", "hl", s) : document.createTextNode(s)); }); return node; };      // *で囲んだ所は色を変える
-  const u = el("ul"); x.person.forEach(v => u.appendChild(el("li", null, v))); if (x.person.length) part(left, "person", "人物", u);
+  const u = el("ul"); x.person.forEach(v => u.appendChild(el("li", null, v))); if (x.person.length) part(right, "person", "人物", u);
   const t = el("ol", "line"); let prev = null, box2 = null; [...x.history, ...seasonMarks(p, x)].sort((a, b) => Number(a[0]) - Number(b[0])).forEach(([y, text]) => {      // 同じ年は、年を1つにまとめる
     if (y !== prev) { const li = el("li"); li.appendChild(el("b", null, y)); box2 = el("div"); li.appendChild(box2); t.appendChild(li); prev = y; }
-    box2.appendChild(hl(el("p"), text)); }); if (t.childNodes.length) part(right, "hist", "経歴", t); if (!left.childNodes.length) left.remove(); if (!right.childNodes.length) right.remove();
+    box2.appendChild(hl(el("p"), text)); }); if (t.childNodes.length) part(career, "hist", "経歴", t); if (!left.childNodes.length) left.remove(); if (!right.childNodes.length) right.remove(); if (!cols.childNodes.length) cols.remove();
   const n = el("div", "note", "出典: ");
   if (x.page) { const a = el("a", null, "日本語版Wikipedia"); a.href = "https://ja.wikipedia.org/wiki/" + encodeURIComponent(x.page); a.target = "_blank"; a.rel = "noopener noreferrer"; n.appendChild(a); n.appendChild(document.createTextNode(x.auto ? "(CC BY-SA 4.0)と成績データ" : "(CC BY-SA 4.0)をもとにAIが要約")); }
   else n.appendChild(document.createTextNode("成績データから自動作成"));
-  box.appendChild(n);
+  about.appendChild(n);
   return box;
 }
 
@@ -608,7 +611,8 @@ function card(p, v, ls, rank, pinned) {      // pinned: PCの右側に出す、�
   if (pinned) { c.classList.add("open"); const d = detail(p, ls), ov = c.querySelector(".ov");
     c.querySelectorAll(".mt, .blks").forEach(x => x.remove());
     const story = storyOf(p);
-    if (story || ov) { const sec = el("div", "introsec"); sec.appendChild(el("h3", "b", "選手紹介")); if (story && ov) ov.remove(); sec.appendChild(story ? storyBox(story, p) : ov); d.prepend(sec); }
+    if (story || ov) { const sec = el("div", "introsec"); sec.appendChild(el("h3", "b", "選手紹介")); if (story && ov) ov.remove(); const box = story ? storyBox(story, p) : null; sec.appendChild(box || ov); d.prepend(sec);
+      if (box) { if (box.career.childNodes.length) d.insertBefore(box.career, d.vid); d.insertBefore(box.about, d.stats); } }
     c.appendChild(d); top.removeAttribute("role"); top.removeAttribute("tabindex"); top.removeAttribute("aria-expanded"); return c; }
   c.addEventListener("click", (e) => { if (e.target.closest(".det,a,button,iframe")) return; toggle(); });
   top.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
@@ -737,7 +741,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270101g`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270101h`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
