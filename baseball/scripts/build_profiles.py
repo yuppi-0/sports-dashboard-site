@@ -94,13 +94,13 @@ def name_key(n):
     if "," in n: n = " ".join(x.strip() for x in reversed(n.split(",", 1)))
     return re.sub(r"[\s_.\-'’]", "", n).lower()
 
-def steadiness(lg):
-    d = R + ("プロ野球/2026年/1軍/レギュラーシーズン" if lg == "npb" else "MLB/2026年/公式戦") + "/games/json/"
+def steadiness(lg, year=2026):
+    d = R + ("プロ野球/2026年/1軍/レギュラーシーズン" if lg == "npb" else f"MLB/{year}年/公式戦") + "/games/json/"
     log = {}
-    for f in sorted(glob.glob(d + "2026-*.json*")):
+    for f in sorted(glob.glob(d + f"{year}-*.json*")):
         with (gzip.open if f.endswith(".gz") else open)(f, "rt", encoding="utf-8") as fh: j = json.load(fh)
         for day, games in j.items():
-            if not day.startswith("2026"): continue
+            if not day.startswith(str(year)): continue
             for g in games:
                 if not isinstance(g, dict): continue
                 for side in ("home", "away"):
@@ -126,7 +126,7 @@ BAT_ABILITY = (("ミート", lambda d: d.get("whiff_pct_season"), True, ["空振
 MIN_PA, BASE_PA = 10, 100
 
 # MLBは、出塁力と盗塁の代わりに走塁と守備力(カードの seasons に入っている指標)
-def run_value(d): return ((((d.get("seasons") or {}).get("2026") or {}).get("defense") or {}).get("baserunning") or {}).get("rbaser")
+def run_value(d, year): return ((((d.get("seasons") or {}).get(str(year)) or {}).get("defense") or {}).get("baserunning") or {}).get("rbaser")
 def def_key(n):      # 名前の照合用: 「Last, First」を直し、Jr.・II などの世代の表記、アクセント記号、点を除く
     n = re.sub(r"\s*\([^)]*\)", "", n)
     if "," in n: n = " ".join(x.strip() for x in reversed(n.split(",", 1)))
@@ -134,9 +134,9 @@ def def_key(n):      # 名前の照合用: 「Last, First」を直し、Jr.・II
     n = re.sub(r"\b(jr|sr|ii|iii|iv)\b\.?", "", n)
     return re.sub(r"[^a-z]", "", n)
 
-def load_defense():
-    """tools/mlb_def/def_2026.json(Baseball Savant。規定に届かない選手も含む) → {名前: {"野": 防いだ点, "捕": 捕球+後逸防止の点}}。同じ名前で別人がいるときは使わない"""
-    path = "tools/mlb_def/def_2026.json"
+def load_defense(year):
+    """tools/mlb_def/def_{年}.json(Baseball Savant。規定に届かない選手も含む) → {名前: {"野": 防いだ点, "捕": 捕球+後逸防止の点}}。同じ名前で別人がいるときは使わない"""
+    path = f"tools/mlb_def/def_{year}.json"
     if not os.path.exists(path): return {}
     raw = json.load(open(path, encoding="utf-8"))
     out = {}
@@ -148,20 +148,21 @@ def load_defense():
         for n, v in total.items():
             if len(ids[n]) == 1: out.setdefault(n, {})[kind] = v
     return out
-DEFENSE = load_defense()
+DEFENSE = {y: load_defense(y) for y in range(2021, 2027)}
 
-def field_value(d):      # (種類, 値)。捕手は捕球の指標、ほかは守備で防いだ点
-    s = (d.get("seasons") or {}).get("2026") or {}; x = DEFENSE.get(def_key(d.get("name") or ""), {})
+def field_value(d, year):      # (種類, 値)。捕手は捕球の指標、ほかは守備で防いだ点
+    s = (d.get("seasons") or {}).get(str(year)) or {}; x = DEFENSE[year].get(def_key(d.get("name") or ""), {})
     kind = "捕" if s.get("pos") == "捕" else "野"
     return (kind, x[kind]) if kind in x else None
 RUN_NOTES = ["走塁で損をしがち", "走塁はやや苦手", "走塁は平均的", "走塁がうまい", "走塁で点を稼ぐ"]
 FIELD_NOTES = ["守備は苦手", "守備はやや苦手", "守備は平均的", "守備がうまい", "球界屈指の守備"]
 
-def build_batters(lg):
-    base = R + ("プロ野球/2026年/1軍/レギュラーシーズン" if lg == "npb" else "MLB/2026年/公式戦") + "/batter_cards_numeric/"
+def build_batters(lg, year=2026):
+    base = R + ("プロ野球/2026年/1軍/レギュラーシーズン" if lg == "npb" else f"MLB/{year}年/公式戦") + "/batter_cards_numeric/"
+    suffix = "" if year == 2026 else f"_{year}"
     norm = lambda n: re.sub(r"^h_|[\s_.．]", "", unicodedata.normalize("NFKC", n))
     files = {norm(f[:-8]): f for f in os.listdir(base) if f.endswith(".gz")}
-    players = [p for p in json.load(open(R + f"hub/{lg}_batter.json", encoding="utf-8"))["players"] if p["seasons"][-1]["y"] == 2026]
+    players = [p for p in json.load(open(R + f"hub/{lg}_batter.json", encoding="utf-8"))["players"] if any(x["y"] == year for x in p["seasons"])]
     cards = {}
     for p in players:
         f = files.get(norm(p["name"]) if lg == "npb" else norm(p["id"])) or files.get(norm(p["id"]))
@@ -182,26 +183,29 @@ def build_batters(lg):
             stats.append([lab, g, notes[LEVEL[g] - 1]])
         if not stats: continue
         if lg == "mlb":
-            v = run_value(d)
+            v = run_value(d, year)
             if v is None: stats.append(["走塁", "-", "データなし"])
             else:
-                g = grade(position(v, [x for x in map(run_value, pop) if x is not None])); stats.append(["走塁", g, RUN_NOTES[LEVEL[g] - 1]])
-            f = field_value(d)
+                g = grade(position(v, [x for x in (run_value(c, year) for c in pop) if x is not None])); stats.append(["走塁", g, RUN_NOTES[LEVEL[g] - 1]])
+            f = field_value(d, year)
             if f is None: stats.append(["守備力", "-", "データなし"])
             else:
-                g = grade(position(f[1], [y[1] for y in map(field_value, pop) if y and y[0] == f[0]])); stats.append(["守備力", g, FIELD_NOTES[LEVEL[g] - 1]])
+                g = grade(position(f[1], [y[1] for y in (field_value(c, year) for c in pop) if y and y[0] == f[0]])); stats.append(["守備力", g, FIELD_NOTES[LEVEL[g] - 1]])
         out[i] = {"stats": stats, "grades": [], "trivia": [], "auto": 1}
         if (d.get("pa") or 0) < BASE_PA: out[i]["small"] = 1
-    json.dump(out, open(R + f"hub/profile_{lg}_batter.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    print(lg, "野手の能力", len(out), "/", len(players), "参考値", sum("small" in x for x in out.values()), "母集団", len(pop))
+    json.dump(out, open(R + f"hub/profile_{lg}_batter{suffix}.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    print(lg, year, "野手の能力", len(out), "/", len(players), "参考値", sum("small" in x for x in out.values()), "母集団", len(pop))
 
-for lg, base in (("npb", BASE), ("mlb", R + "MLB/2026年/公式戦/pitcher_cards_numeric/")):
+# 投手の能力。MLBは年ごと(2021～2026年)、NPBは球種データのある2026年だけ
+for lg, year in [("npb", 2026)] + [("mlb", y) for y in range(2021, 2027)]:
+    base = BASE if lg == "npb" else R + f"MLB/{year}年/公式戦/pitcher_cards_numeric/"
+    suffix = "" if year == 2026 else f"_{year}"
     hub = json.load(open(R + f"hub/{lg}_pitcher.json", encoding="utf-8"))["players"]
     norm = lambda n: re.sub(r"^h_|[\s_.．]", "", unicodedata.normalize("NFKC", n))
     files = {norm(f[:-8]): f for f in os.listdir(base) if f.endswith(".gz")}
-    seas = [(p, p["seasons"][-1]) for p in hub if p["seasons"][-1]["y"] == 2026]
+    seas = [(p, x) for p in hub for x in p["seasons"] if x["y"] == year]
     out = {}
-    log = steadiness(lg)
+    log = steadiness(lg, year)
     def games_of(p, rl):
         k = name_key(p["name"] if lg == "npb" else p["id"])
         x = (log.get(k) or (log.get(re.sub(r"^[a-z]", "", k)) if lg == "npb" else None) or {}).get(rl)      # 外国人は記録側に頭文字がないことがある
@@ -268,6 +272,6 @@ for lg, base in (("npb", BASE), ("mlb", R + "MLB/2026年/公式戦/pitcher_cards
         if not hand: x["auto"] = 1
         if small: x["small"] = 1
         out[p["id"]] = x
-    json.dump(out, open(R + f"hub/profile_{lg}_pitcher.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    build_batters(lg)
-    print(lg, "紹介", len(out), "手書き", sum("auto" not in x for x in out.values()), "対象(投球回20以上)", sum((s.get("ip") or 0) >= 20 for _, s in seas))
+    json.dump(out, open(R + f"hub/profile_{lg}_pitcher{suffix}.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    build_batters(lg, year)
+    print(lg, year, "紹介", len(out), "手書き", sum("auto" not in x for x in out.values()), "対象(投球回20以上)", sum((s.get("ip") or 0) >= 20 for _, s in seas))
