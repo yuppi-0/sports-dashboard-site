@@ -1,42 +1,38 @@
 #!/usr/bin/env python3
-"""サッカー選手まとめ(docs/soccer/player-hub.html)のデータ docs/soccer/data/hub/players.json を作る。
+"""サッカー選手まとめ(docs/soccer/player-hub.html)のデータを作る。対象はダッシュボードの全選手。
 
-- 紹介文・経歴・プロフィール: soccer/hub/texts.json(手で書いたもの。対象の選手もこのファイルで決まる)
-- 能力ランク: 2025-26のカードデータ。5大リーグで900分以上出た同じポジションの選手内の順位(S〜G)
+出力: docs/soccer/data/hub/players.json(一覧) と hub/d/<0-63>.json(選手ごとの詳細)
+材料:
+- soccer/hub/texts.json    手で書いた紹介・経歴(ある選手だけ)と、クラブ名の日本語
+- soccer/hub/metrics.json  ポジションごとの能力と、そのもとになる指標
+- soccer/hub/names_ja.json カタカナ名(英語版Wikipediaの日本語版リンク)
+- 能力ランク: 900分以上出た最も新しいシーズン(2025-26〜2021-22)の、5大リーグの同じポジション内の順位
 - 年度別成績: 2021-22〜2025-26はカードデータ、2026-27はESPNの集計
 使い方: python soccer/scripts/build_player_hub.py
 """
-import glob, json, re, unicodedata
+import glob, json, re, unicodedata, zlib
+from bisect import bisect_left, bisect_right
+from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 D = ROOT / "docs" / "soccer" / "data"
+HUB = ROOT / "soccer" / "hub"
 load = lambda f: json.load(open(f, encoding="utf-8"))
-LG = {"Premier": "プレミアリーグ", "LaLiga": "ラ・リーガ", "Bundesliga": "ブンデスリーガ", "SerieA": "セリエA", "Ligue1": "リーグ・アン"}
+AX = load(HUB / "metrics.json")["ability"]
+LGS = ("Premier", "LaLiga", "Bundesliga", "SerieA", "Ligue1")
 POS = {"FW": "センターFW", "WG": "ウイング", "MF": "中盤の選手", "SB": "サイドバック", "CB": "センターバック", "GK": "GK"}
-# 能力: (名前, [(項目, 表示名, 小さいほど良い)])
-KP = [("key_passes_p90", "キーパス/90", 0), ("big_chances_created_p90", "決定機を作った数/90", 0)]
-GOAL = [("np_goals_p90", "PK以外の得点/90", 0), ("shots_p90", "シュート/90", 0)]
-CARRY = [("progressive_carries_p90", "前へ運ぶドリブル/90", 0)]
-DRIB = [("take_ons_won_p90", "ドリブル成功/90", 0), ("take_on_pct", "ドリブル成功率(%)", 0)]
-AERIAL = [("aerials_won_p90", "空中戦の勝ち/90", 0), ("aerial_win_pct", "空中戦の勝率(%)", 0)]
-AX = {
-    "FW": [("得点", GOAL[:1]), ("シュート数", [("shots_p90", "シュート/90", 0), ("touches_att_pen_p90", "相手エリア内のタッチ/90", 0)]),
-           ("決定力", [("np_goal_conversion_pct", "シュート決定率(PK以外・%)", 0)]), ("空中戦", AERIAL), ("チャンス作り", KP)],
-    "WG": [("ドリブル", DRIB), ("チャンス作り", KP), ("得点", GOAL), ("ボール運び", CARRY),
-           ("前線の守備", [("tackles_won_p90", "タックル成功/90", 0), ("def_actions_att_third_p90", "敵陣での守備/90", 0)])],
-    "MF": [("パス配球", [("progressive_passes_p90", "前へ進めるパス/90", 0), ("pass_pct", "パス成功率(%)", 0)]), ("チャンス作り", KP),
-           ("ボール奪取", [("tackles_padj_p90", "タックル/90(保持率補正)", 0), ("interceptions_padj_p90", "パスカット/90(保持率補正)", 0)]),
-           ("ボール運び", CARRY), ("得点", GOAL)],
-    "SB": [("守備", [("tackle_win_pct", "タックル成功率(%)", 0), ("tackles_padj_p90", "タックル/90(保持率補正)", 0), ("interceptions_padj_p90", "パスカット/90(保持率補正)", 0)]),
-           ("ドリブル", DRIB), ("クロス", [("crosses_p90", "クロス/90", 0), ("cross_pct", "クロス成功率(%)", 0)]), ("チャンス作り", KP), ("ボール運び", CARRY)],
-    "CB": [("対人守備", [("tackle_win_pct", "タックル成功率(%)", 0), ("dribbled_past_pct", "ドリブルで抜かれた割合(%)", 1)]), ("空中戦", AERIAL),
-           ("読み", [("interceptions_padj_p90", "パスカット/90(保持率補正)", 0)]), ("跳ね返し", [("clearances_padj_p90", "クリア/90(保持率補正)", 0)]),
-           ("組み立て", [("progressive_passes_p90", "前へ進めるパス/90", 0), ("pass_pct", "パス成功率(%)", 0)])],
-    "GK": [("セーブ", [("gk_save_pct", "セーブ率(%)", 0)]), ("失点の少なさ", [("goals_conceded_p90", "失点/90", 1)]),
-           ("足元", [("pass_pct", "パス成功率(%)", 0)]), ("ロングキック", [("long_ball_pct", "ロングパス成功率(%)", 0)]),
-           ("飛び出し", [("gk_sweeper_actions_p90", "エリア外での対応/90", 0)])],
-}
+SHARDS = 64
+NICK = dict(x.split(":") for x in ("Marquinhos:マルキーニョス Rodri:ロドリ Rodrygo:ロドリゴ Casemiro:カゼミーロ Fabinho:ファビーニョ Jorginho:ジョルジーニョ Richarlison:リシャルリソン "
+    "Antony:アントニー Alisson:アリソン Ederson:エデルソン Neymar:ネイマール Gavi:ガビ Isco:イスコ Koke:コケ Joselu:ホセル Savinho:サヴィーニョ Savio:サヴィオ Endrick:エンドリッキ "
+    "Bremer:ブレーメル Danilo:ダニーロ Nuno:ヌーノ Vitinha:ヴィチーニャ Chiquinho:シキーニョ Evanilson:エヴァニウソン Murillo:ムリージョ Beraldo:ベラウド Fred:フレッジ Arthur:アルトゥール").split())
+season = lambda y: f"{y}-{(y + 1) % 100:02d}"
+dump = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":"))
+# 自動の紹介で使う、能力ごとの言い方(強みを名詞で)
+PRAISE = {"ドリブル": "抜く力", "チャンス作り": "決定機づくり", "得点": "得点力", "ボール運び": "前へ運ぶ力", "前線の守備": "前からの守備",
+          "シュート数": "シュートの多さ", "決定力": "決める確かさ", "空中戦": "空中戦の強さ", "パス配球": "配球", "ボール奪取": "奪う力",
+          "守備": "守りの堅さ", "クロス": "クロス", "対人守備": "1対1の強さ", "読み": "読みの良さ", "跳ね返し": "跳ね返す力", "組み立て": "組み立て",
+          "セーブ": "セーブ", "失点の少なさ": "失点の少なさ", "足元": "足元の技術", "ロングキック": "長いキック", "飛び出し": "飛び出し"}
 
 
 def norm(s):
@@ -57,73 +53,188 @@ def grade(q):      # q: 0(一番上)〜1。区切りは野球の選手まとめ�
     return next((g for lim, g in ((.05, "S"), (.15, "A"), (.30, "B"), (.50, "C"), (.65, "D"), (.80, "E"), (.90, "F")) if q <= lim), "G")
 
 
-def ability(card, pool):
-    out = []
-    for name, metrics in AX[card["group"]]:
-        cols = []
-        for key, label, low in metrics:
-            vals = [(-1 if low else 1) * v for v in (val(o, key) for o in pool) if v is not None]
-            v = val(card, key)
-            if v is not None and vals:
-                cols.append((key, label, low, v, sorted(vals)))
-        if not cols:
-            continue
-        def score(o):      # 各項目で「自分より下の選手の割合」の平均
-            r = []
-            for key, _, low, _, vals in cols:
-                x = val(o, key)
-                if x is not None:
-                    x = -x if low else x
-                    r.append(sum(a < x for a in vals) / len(vals))
-            return sum(r) / len(r) if r else None
-        scores = [s for s in map(score, pool) if s is not None]
-        me = score(card)
-        rows = [[label, round(v, 2), 1 + sum(a > (-v if low else v) for a in vals), len(vals)] for _, label, low, v, vals in cols]
-        out.append([name, grade(sum(a > me for a in scores) / max(len(scores) - 1, 1)), rows])
-    return out
+class Pool:
+    """同じシーズン・同じポジションで900分以上の選手"""
+    def __init__(self, cards, group):
+        self.cards, self.group = cards, group
+        self.vals = {k: sorted(v for v in (val(c, k) for c in cards) if v is not None) for _, ms in AX[group] for k, _, _ in ms}
+        self.scores = {name: sorted(s for s in (self.score(c, ms) for c in cards) if s is not None) for name, ms in AX[group]}
+
+    def score(self, c, metrics):      # 各項目で「自分より下の選手の割合」の平均
+        r = []
+        for key, _, low in metrics:
+            x, vals = val(c, key), self.vals[key]
+            if x is not None and vals:
+                r.append((len(vals) - bisect_right(vals, x) if low else bisect_left(vals, x)) / len(vals))
+        return sum(r) / len(r) if r else None
+
+    def ability(self, c):
+        out = []
+        for name, metrics in AX[self.group]:
+            me = self.score(c, metrics)
+            if me is None:
+                continue
+            rows = []
+            for key, label, low in metrics:
+                v, vals = val(c, key), self.vals[key]
+                if v is not None and vals:
+                    better = bisect_left(vals, v) if low else len(vals) - bisect_right(vals, v)
+                    rows.append([label, round(v, 2), 1 + better])
+            s = self.scores[name]
+            out.append([name, grade((len(s) - bisect_right(s, me)) / max(len(s) - 1, 1)), rows])
+        return out
+
+
+def auto_catch(group, ability, key):
+    pos = POS[group]
+    good = [PRAISE.get(n, n) for n, g, _ in sorted(ability, key=lambda a: "SABCDEFG".index(a[1])) if g in "SAB"][:2]
+    i = zlib.crc32(key.encode()) % 3
+    if len(good) == 2:
+        return [f"{good[0]}と{good[1]}が持ち味の{pos}", f"{good[0]}が光り、{good[1]}もある{pos}", f"{good[0]}・{good[1]}で勝負する{pos}"][i]
+    if good:
+        return [f"{good[0]}が持ち味の{pos}", f"{good[0]}で違いを出す{pos}", f"{good[0]}が目を引く{pos}"][i]
+    return [f"大きなくせのない{pos}", f"まんべんなくこなす{pos}", f"堅実にこなすタイプの{pos}"][i]
+
+
+def auto_intro(c, ability, pool_n, y, club):
+    text = f"{season(y)}は{club}で{c['matches']}試合に出場。"
+    best = min((a for a in ability if a[2]), key=lambda a: min(r[2] for r in a[2]), default=None)
+    if best:
+        label, _, rank = min(best[2], key=lambda r: r[2])
+        label = label.replace("/90", "(90分あたり)")
+        if rank <= pool_n / 2:
+            text += f"いちばん順位が高い数字は「{label}」で、{pool_n}人中{rank}位でした。"
+        else:
+            text += "順位が上半分に入る項目は、能力のもとになる数字にはありませんでした。"
+    return text
 
 
 def main():
-    src = load(ROOT / "soccer" / "hub" / "texts.json")
-    texts, clubs = src["players"], src["clubs"]
-    years = {y: [load(f) for f in glob.glob(str(D / "games" / str(y) / "*" / "*.json")) if not f.endswith("index.json")] for y in range(2021, 2026)}
-    by = {y: {} for y in years}
-    for y, cards in years.items():
+    src = load(HUB / "texts.json")
+    hand, clubs = src["players"], src["clubs"]
+    ja_names = load(HUB / "names_ja.json") if (HUB / "names_ja.json").exists() else {}
+    club = lambda t: clubs.get(t, t)
+    P, pools = defaultdict(lambda: defaultdict(list)), {}
+    for y in range(2021, 2027):
+        cards = [load(f) for f in glob.glob(str(D / "games" / str(y) / "*" / "*.json")) if not f.endswith("index.json")]
         for c in cards:
-            by[y].setdefault(norm(c["name"]), []).append(c)
-    pools = {g: [c for c in years[2025] if c["group"] == g and c["minutes"] >= 900] for g in AX}
-    now, updated = {}, ""
-    for f in glob.glob(str(D / "espn" / "2026" / "*.json")):
+            P["w" + c["id"].split("_")[0]][y].append(c)
+        if y < 2026:
+            for g in AX:
+                pool = [c for c in cards if c["group"] == g and c["minutes"] >= 900]
+                if pool:
+                    pools[y, g] = Pool(pool, g)
+    names = defaultdict(list)
+    for pid, ys in P.items():
+        names[norm(ys[max(ys)][0]["name"])].append(pid)
+    espn, updated = [], ""
+    for f in sorted(glob.glob(str(D / "espn" / "2026" / "*.json"))):
         d = load(f)
         updated = max(updated, d["updated"][:10])
-        for p in d["players"]:
-            now.setdefault(norm(p["name"]), []).append((d["league"], p))
-    out = []
-    for t in texts:
-        key = norm(t["en"])
-        cards = {y: [c for c in by[y].get(key, []) if t.get("hist") is None or c["team"] in t["hist"]] for y in years}
-        card = next((c for c in cards[2025]), None)
-        esp = [x for x in now.get(key, []) if t.get("espn") in (None, x[1]["team"])]
-        gk = t["group"] == "GK"
-        seasons = []
-        for y in sorted(years):
-            for c in cards[y]:
-                g = [x for x in c.get("game_log") or []]
-                sv = sum(x.get("saves") or 0 for x in g) if gk else c["goals"]
-                ga = sum(x.get("goals_conceded") or 0 for x in g) if gk else c["assists"]
-                seasons.append([f"{y}-{(y + 1) % 100:02d}", clubs.get(c["team"], c["team"]), c["matches"], sv, ga, f"{c['rating_avg']:.2f}" if c.get("rating_avg") else None])
-        for lg, p in esp:
-            seasons.append(["2026-27", t["team"], p["matches"], p["saves"] if gk else p["goals"], p["conceded"] if gk else p["assists"], None])
-        row = {k: t[k] for k in ("en", "ja", "team", "league", "group", "jp", "birth", "height", "foot", "nat", "catch", "intro", "history", "person")}
-        row.update(id=key, posJa=POS[t["group"]], lgJa=t.get("lgJa") or LG[t["league"]], seasons=seasons, ability=None, pool=None)
-        if card:
-            row["group"], row["posJa"], row["pool"] = card["group"], POS[card["group"]], len(pools[card["group"]])
-            row["ability"] = ability(card, pools[card["group"]])
-        out.append(row)
-    dest = D / "hub" / "players.json"
-    dest.parent.mkdir(exist_ok=True)
-    dest.write_text(json.dumps({"asof": updated, "players": out}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(len(out), "人", sum(bool(r["ability"]) for r in out), "人に能力", dest.stat().st_size)
+        espn += [(d["league"], p) for p in d["players"]]
+    # ESPNのクラブ名 → カードのクラブ名(名前が一致した選手の多数決)
+    vote = defaultdict(Counter)
+    for lg, p in espn:
+        for pid in names.get(norm(p["name"]), []):
+            for y in (2025, 2026):
+                for c in P[pid].get(y, []):
+                    vote[p["team"]][c["team"]] += 1
+    team_map = {t: v.most_common(1)[0][0] for t, v in vote.items()}
+    now, extra = defaultdict(list), {}
+    for lg, p in espn:
+        team, cands = team_map.get(p["team"], p["team"]), names.get(norm(p["name"]), [])
+        same = [i for i in cands if any(c["team"] == team for cs in P[i].values() for c in cs)]
+        recent = [i for i in cands if max(P[i]) >= 2024]
+        pid = same[0] if same else recent[0] if len(recent) == 1 else None
+        if pid is None:
+            pid = "e" + p["id"]
+            extra[pid] = p
+        now[pid].append((lg, team, p))
+    # 手で書いた紹介の相手
+    by_hand = {}
+    for t in hand:
+        cands = [i for i in names.get(norm(t["en"]), []) if not t.get("hist") or any(c["team"] in t["hist"] for cs in P[i].values() for c in cs)]
+        if not cands:
+            cands = [i for i, p in extra.items() if norm(p["name"]) == norm(t["en"])]
+        if cands:
+            by_hand[max(cands, key=lambda i: (max(P[i], default=2026), sum(c["minutes"] for cs in P[i].values() for c in cs) if i in P else 0))] = t
+        else:
+            print("手書きの相手が見つからない:", t["en"])
+    index, shards = [], [dict() for _ in range(SHARDS)]
+    for pid in sorted(set(P) | set(extra)):
+        ys, t, cur = P.get(pid, {}), by_hand.get(pid), now.get(pid, [])
+        latest = max(ys) if ys else None
+        c = max(ys[latest], key=lambda x: x["minutes"]) if ys else None
+        en = c["name"] if c else extra[pid]["name"]
+        w = ja_names.get(en) or {}
+        ja = t["ja"] if t else re.sub(r"\s*[(（].*", "", w.get("ja") or "")
+        if not t and " " not in en and "・" in ja:      # 愛称で登録されている選手は、本名ではなく愛称で出す
+            ja = NICK.get(en, "")
+        ja = ja or en
+        group = c["group"] if c else extra[pid]["group"]
+        if cur:
+            lg, team = max(cur, key=lambda x: x[2]["minutes"])[:2]
+            team = club(team)
+        elif t:
+            lg, team = t["league"], t["team"]
+        else:
+            lg, team = c["league"], club(c["team"])
+        age = c and (c["stats"].get("age") or [None])[0]
+        born = w.get("born") or (int(latest - age[0]) if age else None)
+        if t and t.get("birth"):
+            born = int(t["birth"][:4])
+        last_year = 2026 if cur else latest
+        height = c and (c["stats"].get("height") or [None])[0]
+        # 年度別成績
+        gk, seasons = group == "GK", []
+        for y in sorted(ys):
+            if y == 2026:
+                continue
+            for x in ys[y]:
+                log = x.get("game_log") or []
+                a = sum(g.get("saves") or 0 for g in log) if gk else x["goals"]
+                b = sum(g.get("goals_conceded") or 0 for g in log) if gk else x["assists"]
+                seasons.append([season(y), club(x["team"]), x["matches"], a, b, f"{x['rating_avg']:.2f}" if x.get("rating_avg") else None])
+        for _, team_, p in cur:
+            seasons.append(["2026-27", club(team_), p["matches"], p["saves"] if gk else p["goals"], p["conceded"] if gk else p["assists"], None])
+        # 能力
+        ability = pool_n = ab_year = None
+        for y in range(2025, 2020, -1):
+            cs = [x for x in ys.get(y, []) if x["minutes"] >= 900 and (y, x["group"]) in pools]
+            if cs:
+                x = max(cs, key=lambda z: z["minutes"])
+                pool, ab_year, group = pools[y, x["group"]], y, x["group"]
+                ability, pool_n = pool.ability(x), len(pool.cards)
+                break
+        # 紹介文と歩み
+        if t:
+            catch, intro, history, person = t["catch"], t["intro"], t["history"], t["person"]
+        else:
+            person, history = [], []      # 経歴は手で書いた選手だけ(自動だと年度別成績のくり返しになる)
+            if ability:
+                catch = auto_catch(group, ability, pid)
+                intro = auto_intro(x, ability, pool_n, ab_year, club(x["team"]))
+            else:
+                catch = f"{team}の{POS[group]}"
+                intro = "5大リーグで900分以上出たシーズンがないため、特徴はまだ判断できません。"
+        row = dict(catch=catch, intro=intro, history=history, person=person, seasons=seasons, ability=ability, pool=pool_n,
+                   abYear=ab_year and season(ab_year), birth=t["birth"] if t else (f"{born}年" if born else ""),
+                   height=t["height"] if t else (f"{height[0]:.0f}cm" if height else ""), foot=t["foot"] if t else "",
+                   nat=t["nat"] if t else ("日本" if w.get("jp") else ""), lgJa=(t or {}).get("lgJa"))
+        shards[zlib.crc32(pid.encode()) % SHARDS][pid] = row
+        rating = next((float(s[5]) for s in reversed(seasons) if s[0] == "2025-26" and s[5]), None)
+        goals = None if gk or not cur else sum(p["goals"] for _, _, p in cur)
+        assists = None if gk or not cur else sum(p["assists"] for _, _, p in cur)
+        jp = 1 if (t and t["jp"]) or w.get("jp") else 0
+        # [id, 名前, 英語名, クラブ, リーグ, ポジション, 日本人, 昨季の評価点, 今季の得点, 今季のアシスト, 生まれ年, 最後に出たシーズン, 手書き]
+        index.append([pid, ja, en, team, lg, group, jp, rating, goals, assists, born, last_year, 1 if t else 0])
+    dest = D / "hub"
+    (dest / "d").mkdir(parents=True, exist_ok=True)
+    (dest / "players.json").write_text(dump({"asof": updated, "players": index}), encoding="utf-8")
+    for i, s in enumerate(shards):
+        (dest / "d" / f"{i}.json").write_text(dump(s), encoding="utf-8")
+    print(len(index), "人 / 能力あり", sum(bool(r["ability"]) for s in shards for r in s.values()), "/ 手書き", sum(r[12] for r in index),
+          "/ 今季だけ", len(extra), "/ 日本人", sum(r[6] for r in index))
 
 
 if __name__ == "__main__":
