@@ -127,7 +127,7 @@ def sentences(text, name):
         p = clean(re.sub(r"^[*#]+\s*", "", p))
         for s in re.findall(r"[^。]+。", p):
             s = s.strip()
-            if not (14 <= len(s) <= 110): continue
+            if not (14 <= len(s) <= (170 if FAMILY.search(s) and ATHLETE.search(s) else 110)): continue
             if PRIVATE.search(s) or re.search(r"[?？]|\d+位|〔|\]|\[|http", s): continue
             if FAMILY.search(s) and not ATHLETE.search(s): continue
             res.append(s)
@@ -141,7 +141,7 @@ def lead_sentence(text):
         if len(p) < 20 or p.startswith(("{{", "|")): continue
         p = re.sub(r"^([^（(]{1,30})[（(][^）)]*[）)]", r"\1", p, count=1)
         ss = [s for s in re.findall(r"[^。]+。", p) if not PRIVATE.search(s) and not (FAMILY.search(s) and not ATHLETE.search(s))]
-        return [s.strip() for s in ss[:3] if 12 <= len(s) <= 110]
+        return [s.strip() for s in ss[:4] if 12 <= len(s) <= (170 if FAMILY.search(s) and ATHLETE.search(s) else 110)]
     return []
 
 
