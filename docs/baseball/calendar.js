@@ -1,5 +1,5 @@
 "use strict";
-const VER = "20270101v", $ = (s) => document.querySelector(s);
+const VER = "20270101w", $ = (s) => document.querySelector(s);
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const WD = "日月火水木金土", cache = {};
 const st = { lg: "npb", mode: "day", day: "", month: "" };
@@ -50,7 +50,7 @@ function game(g) {      // 1試合1行: 結果 | 概要の箇条書き | 活躍�
 }
 function section(out, title, items, make) {
   if (!items.length) return;
-  out.appendChild(el("h3", null, title)); const l = el("ul", "list"); items.forEach((x, i) => l.appendChild(make(x, i))); out.appendChild(l);
+  out.appendChild(el("h3", null, title)); const l = el("ul", "list"); items.forEach((x, i) => l.appendChild(make(x, i))); if (l.querySelector(":scope > .pr")) l.classList.add("cards"); out.appendChild(l);      // 選手の欄はカードを並べる
 }
 function videos(out, list) {
   if (!list.length) return;
