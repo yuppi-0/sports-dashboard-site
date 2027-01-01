@@ -66,12 +66,29 @@ function seasonTable(p) {
   const o = el("div"); o.append(w, el("p", "note", "5大リーグのみ。2025-26までは900分以上出たシーズンを掲載。"));
   return o;
 }
-function metricTable(ability) {
-  const t = el("table", "gt"), tb = el("tbody");
-  ability.forEach(([name, , ms]) => ms.forEach(([label, v, r], i) => {
-    const tr = el("tr"); tr.append(el("td", "gn1", i ? "" : name), el("td", "", label), el("td", "num", v), el("td", "num rk", r + "位")); tb.appendChild(tr);
+function metricTable(abil, key) {      // 年度を横に並べる。能力の行はランク、指標の行は数字と順位
+  const years = Object.keys(abil).sort().reverse(), w = el("div", "scroll"), t = el("table", "yt"), hr = el("tr"), th = el("thead"), tb = el("tbody");
+  hr.appendChild(el("th", "", "能力・指標"));
+  years.forEach(y => { const c = el("th", y === key ? "sel" : "", y); c.appendChild(el("small", "", `${abil[y].pos} ${abil[y].n}人中`)); hr.appendChild(c); });
+  th.appendChild(hr);
+  // 選んだ年の並びを先に、ほかの年にしかない能力(役割が変わった年)は後ろに足す
+  const order = [];
+  [key, ...years].forEach(y => abil[y].a.forEach(([name, , ms]) => {
+    let o = order.find(x => x.name === name); if (!o) order.push(o = { name, labels: [] });
+    ms.forEach(m => { if (!o.labels.includes(m[0])) o.labels.push(m[0]); });
   }));
-  t.appendChild(tb); return t;
+  order.forEach(o => {
+    const find = (y) => abil[y].a.find(a => a[0] === o.name), top = el("tr", "ab-row");
+    top.appendChild(el("td", "", o.name));
+    years.forEach(y => { const a = find(y), c = el("td", y === key ? "sel" : ""); c.appendChild(el("b", a ? "g" + a[1] : "", a ? a[1] : "")); top.appendChild(c); });
+    tb.appendChild(top);
+    o.labels.forEach(label => {
+      const tr = el("tr"); tr.appendChild(el("td", "lb", label));
+      years.forEach(y => { const a = find(y), m = a && a[2].find(x => x[0] === label), c = el("td", y === key ? "sel" : "", m ? m[1] : "—"); if (m) c.appendChild(el("small", "", m[2] + "位")); tr.appendChild(c); });
+      tb.appendChild(tr);
+    });
+  });
+  t.append(th, tb); w.appendChild(t); return w;
 }
 function render(p) {
   const d = $("#detail"); d.textContent = "";
@@ -115,7 +132,7 @@ function abilities(p, key, area, tx, chips) {      // 選んだシーズンの�
   const ab = el("div", "abil");
   x.a.forEach(([name, g]) => { const c = el("div", "ab"); c.append(el("span", "an", name), el("span", "g g" + g, g), el("span", "am", say(name, g))); ab.appendChild(c); });
   area.append(ab, el("p", "note", `${key}の5大リーグで${key === "2026-27" ? "270" : "900"}分以上出た${x.pos}${x.n}人の中の順位(S=上位5%、C=上位半分)。成功率は、挑戦回数が少ないと計算に入れません。${key === "2026-27" ? "今季は序盤の数試合分のため、参考程度です。" : ""}`));
-  const dt = box("wide", "ランクのもとになった数字", metricTable(x.a)); dt.style.cssText = "margin-top:10px;max-width:780px";
+  const dt = box("wide", "ランクのもとになった数字(年度別)", metricTable(p.abil, key)); dt.style.cssText = "margin-top:10px;max-width:780px";
   dt.appendChild(el("p", "note", "/90は90分あたりの回数。")); area.appendChild(dt);
 }
 function videosBox(p) {      // 公式チャンネルの動画。クリックで別タブのYouTubeを開く(ページ内には埋め込まない)
