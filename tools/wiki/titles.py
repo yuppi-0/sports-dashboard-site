@@ -11,9 +11,9 @@ def sections(text):
         if m:
             n = len(m[1])
             if level and n <= level: level = 0
-            if not level and re.search("タイトル|表彰|受賞", m[2]): level = n
+            if not level and re.search("タイトル|表彰|受賞|記録|節目", m[2]): level = n
         if level: out.append(re.sub(r"<ref[^>]*/>|<ref.*?</ref>|<!--.*?-->", "", line))
-    return "\n".join(out)[:8000]
+    return "\n".join(out)[:20000]
 
 def main():
     W = json.load(open("tools/wiki/basic.json", encoding="utf-8"))
