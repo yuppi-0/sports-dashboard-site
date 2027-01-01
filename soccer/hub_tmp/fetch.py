@@ -35,8 +35,17 @@ def extract(w):
     for x in sents:
         if x not in picks and n + len(x) < 1200: picks.append(x); n += len(x)
     return {"box": box, "lead": lead, "person": person[:1100], "picks": picks}
-out = {}
-titles = [w for _, _, w in P]
+out = json.load(open("wiki.json"))
+Q = {"田中碧": "田中碧 サッカー選手 デュッセルドルフ リーズ", "ハフィーニャ": "ハフィーニャ ブラジル バルセロナ サッカー選手", "ヴィチーニャ": "ヴィチーニャ ポルトガル パリ・サンジェルマン", "ティボ・クルトワ": "クルトワ ベルギー ゴールキーパー レアル・マドリード",
+     "ブルーノ・フェルナンデス (1994年生のサッカー選手)": "ブルーノ・フェルナンデス ポルトガル代表 マンチェスター・ユナイテッド", "ルイス・ディアス (1997年生のサッカー選手)": "ルイス・ディアス コロンビア バイエルン", "マイケル・オリーセ": "オリーセ フランス代表 バイエルン"}
+found = {}
+for name, query in Q.items():
+    r = requests.get("https://ja.wikipedia.org/w/api.php", headers=UA, timeout=60, params={"action": "query", "format": "json", "list": "search", "srsearch": query, "srlimit": 3}).json()
+    hits = [h["title"] for h in r["query"]["search"]]
+    print(name, hits)
+    if hits: found[name] = hits[0]
+    time.sleep(3)
+titles = list(found.values())
 for i in range(0, len(titles), 20):
     chunk = titles[i:i + 20]
     todo = list(chunk)
@@ -57,5 +66,7 @@ for i in range(0, len(titles), 20):
         todo = new
         time.sleep(3)
     time.sleep(5)
+for name, t in found.items():
+    if out.get(t): out[name] = out[t]
 json.dump(out, open("wiki.json", "w", encoding="utf-8"), ensure_ascii=False, indent=0)
 print(len(out), [t for t, v in out.items() if v is None])
