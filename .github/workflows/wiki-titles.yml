@@ -1,0 +1,21 @@
+name: wiki-titles
+on:
+  push:
+    branches: ['claude/wiki-fetch-titles-*']
+    paths: ['tools/wiki/titles.py', '.github/workflows/wiki-titles.yml']
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python tools/wiki/titles.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add tools/wiki/titles_raw.json
+          git commit -m "wiki titles" && git push
