@@ -128,14 +128,33 @@ MIN_PA, BASE_PA = 10, 100
 
 # MLBは、出塁力と盗塁の代わりに走塁と守備力(カードの seasons に入っている指標)
 def run_value(d): return ((((d.get("seasons") or {}).get("2026") or {}).get("defense") or {}).get("baserunning") or {}).get("rbaser")
-def field_value(d):      # (種類, 値)。野手は守備で防いだ点、捕手は捕球(フレーミング)と後逸防止の点
-    s = (d.get("seasons") or {}).get("2026") or {}; x = s.get("defense") or {}
-    if s.get("pos") == "捕":
-        v = [(x.get(k) or {}).get(f) for k, f in (("catcher_framing", "framing_runs"), ("catcher_blocking", "runs"))]
-        v = [a for a in v if a is not None]
-        return ("捕", sum(v)) if v else None
-    v = [o.get("fielding_runs_prevented") for o in x.get("oaa") or [] if o.get("fielding_runs_prevented") is not None]
-    return ("野", sum(v)) if v else None
+def def_key(n):      # 名前の照合用: 「Last, First」を直し、Jr.・II などの世代の表記、アクセント記号、点を除く
+    n = re.sub(r"\s*\([^)]*\)", "", n)
+    if "," in n: n = " ".join(x.strip() for x in reversed(n.split(",", 1)))
+    n = "".join(c for c in unicodedata.normalize("NFKD", n) if not "\u0300" <= c <= "\u036f").lower()
+    n = re.sub(r"\b(jr|sr|ii|iii|iv)\b\.?", "", n)
+    return re.sub(r"[^a-z]", "", n)
+
+def load_defense():
+    """tools/mlb_def/def_2026.json(Baseball Savant。規定に届かない選手も含む) → {名前: {"野": 防いだ点, "捕": 捕球+後逸防止の点}}。同じ名前で別人がいるときは使わない"""
+    path = "tools/mlb_def/def_2026.json"
+    if not os.path.exists(path): return {}
+    raw = json.load(open(path, encoding="utf-8"))
+    out = {}
+    for kind, keys in (("野", ("oaa",)), ("捕", ("framing", "blocking"))):
+        ids, total = {}, {}
+        for k in keys:
+            for pid, name, v in raw.get(k, []):
+                ids.setdefault(def_key(name), set()).add(pid); total[def_key(name)] = total.get(def_key(name), 0) + v
+        for n, v in total.items():
+            if len(ids[n]) == 1: out.setdefault(n, {})[kind] = v
+    return out
+DEFENSE = load_defense()
+
+def field_value(d):      # (種類, 値)。捕手は捕球の指標、ほかは守備で防いだ点
+    s = (d.get("seasons") or {}).get("2026") or {}; x = DEFENSE.get(def_key(d.get("name") or ""), {})
+    kind = "捕" if s.get("pos") == "捕" else "野"
+    return (kind, x[kind]) if kind in x else None
 RUN_NOTES = ["走塁で損をしがち", "走塁はやや苦手", "走塁は平均的", "走塁がうまい", "走塁で点を稼ぐ"]
 FIELD_NOTES = ["守備は苦手", "守備はやや苦手", "守備は平均的", "守備がうまい", "球界屈指の守備"]
 
