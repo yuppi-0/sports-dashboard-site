@@ -175,7 +175,7 @@ def main():
             pit = kind == "pitcher"; out = {}; players = json.load(open(H + f"{lg}_{kind}.json", encoding="utf-8"))["players"]
             find = card_finder(lg, kind)
             for p in players:
-                x = raw[lg].get(p["id"])
+                x = raw[lg].get(kind + ":" + p["id"]) or raw[lg].get(p["id"])      # 投手と野手で同じidの別人がいるときは「kind:id」
                 if x and x.get("born") and p.get("bd") and x["born"] != p["bd"]: x = None
                 if not x or not any(r["t"] in home for r in rows(x["text"], PIT if pit else BAT)):      # 表がない選手は、検索で集めた候補から探す
                     found = {}
@@ -185,7 +185,7 @@ def main():
                             if n: found[t] = (n, e["pages"][t])
                     best = sorted(found.items(), key=lambda kv: -kv[1][0])
                     if best and (len(best) == 1 or best[0][1][0] > best[1][1][0]): x = dict(best[0][1][1], title=best[0][0])
-                if x: used[lg][p["id"]] = x
+                if x: used[lg][kind + ":" + p["id"] if used[lg].get(p["id"], x)["title"] != x["title"] else p["id"]] = x
                 else: x = {"text": "", "title": None}
                 by = {}
                 for r in rows(x["text"], PIT if pit else BAT):
