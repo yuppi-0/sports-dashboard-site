@@ -1,0 +1,36 @@
+name: rizin-ufc
+
+# UFCの全大会・全選手の戦績を Wikipedia(英語版)から取り込み、docs/rizin/data/ufc.json に保存する（手動実行）
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rizin-update-push
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests
+      - run: python rizin/scripts/fetch_ufc.py
+      - name: コミットしてpush
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/rizin/data/ufc.json
+          if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
+          git commit -m "RIZIN: UFCの戦績を更新: $(date -u +%F)"
+          for i in 1 2 3 4 5; do
+            if git push; then break; fi
+            git pull --rebase origin main
+            sleep 5
+          done
