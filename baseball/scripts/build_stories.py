@@ -100,7 +100,11 @@ def award_lines(lg, p, aw, full, history):
 def season_line(pit, s):
     v = lambda k: s.get(k) or 0
     g = v("g")
-    if not g: return ""
+    if not g:      # MLBの投手は登板数がないので、投球回で書く
+        if pit and v("ip") >= 1 and s.get("era") is not None:
+            w = int(s["ip"]); f = round((s["ip"] - w) * 10)
+            return f"2026年は{w}回{'' if not f else ('1/3' if f < 5 else '2/3')}を投げ、防御率{s['era']:.2f}"
+        return ""
     if pit:
         era = f"{s['era']:.2f}" if s.get("era") is not None else None
         if v("w") and v("ip") / g >= 3.5 and era: return f"2026年は{v('w')}勝、防御率{era}"
@@ -108,6 +112,9 @@ def season_line(pit, s):
     if v("pa") >= 100 and s.get("avg") is not None:
         return f"2026年は打率{('%.3f' % s['avg']).lstrip('0')}" + (f"、{v('hr')}本塁打" if v("hr") else "")
     return f"2026年は{g}試合に出場"
+
+NPB_PREF = ("読売", "阪神", "中日", "横浜", "広島", "東京ヤクルト", "福岡", "北海道", "千葉ロッテ", "東北楽天", "オリックス", "埼玉西武")
+NPB_NAMES = ("ジャイアンツ", "タイガース", "ドラゴンズ", "ベイスターズ", "カープ", "スワローズ", "ホークス", "ファイターズ", "マリーンズ", "イーグルス", "バファローズ", "ライオンズ")
 
 def build(lg):
     npb = lg == "npb"
@@ -173,11 +180,12 @@ def build(lg):
         # 経歴: 入団 → 移籍 → 受賞(成績の節目は画面側で足す)
         hist = []
         if ok and dy and rank:
-            if domestic: hist.append([dy, f"*{rank}*で{pro[0][0]}に入団した。"])
+            if domestic:      # 独立リーグなどを経た選手は、最初のNPB球団を入団先にする
+                club = next((n for n, _ in pro if n.startswith(NPB_PREF) and n.endswith(NPB_NAMES)), None)
+                if club: hist.append([dy, f"*{rank}*で{club}に入団した。"])
             elif not npb and "ドラフト" in rank: hist.append([dy, f"{rank}で指名され、プロ入りした。"])
         if ok and npb and pro and not hist:
-            npb_names = ("ジャイアンツ", "タイガース", "ドラゴンズ", "ベイスターズ", "カープ", "スワローズ", "ホークス", "ファイターズ", "マリーンズ", "イーグルス", "バファローズ", "ライオンズ")
-            j = next(((n, y) for n, y in pro if n.startswith(("読売", "阪神", "中日", "横浜", "広島", "東京ヤクルト", "福岡", "北海道", "千葉ロッテ", "東北楽天", "オリックス", "埼玉西武")) and n.endswith(npb_names)), None)
+            j = next(((n, y) for n, y in pro if n.startswith(NPB_PREF) and n.endswith(NPB_NAMES)), None)
             if j: hist.append([str(j[1]), f"{j[0]}に入団した。"])
         years = [x for x in p["seasons"]]
         for a, b in zip(years, years[1:]):

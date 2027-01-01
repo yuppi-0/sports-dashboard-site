@@ -528,7 +528,7 @@ const styleLines = (p, sea) => p.ai && p.ai.ov && sea && sea.y === 2026 ? String
 // ---- 読み物の形の紹介(data/hub/story_npb.json にある選手だけ): ひとこと → すごいところ → 人となり → 歩み ----
 const STORY = {};
 async function loadStories() {      // リーグごと。投手・野手の両方で使う
-  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270102d`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
+  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270102e`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
 }
 const storyOf = (p) => STORY[st.lg] ? STORY[st.lg][p.id] : null;
 const BIG_TITLE = /MVP|沢村賞|サイ・ヤング|新人王/;
@@ -604,6 +604,37 @@ function rareMarks(p, x, told) {      // めったに出ないシーズン記録
   });
   return out;
 }
+function tidy(list) {      // 同じ年に同じ数字を2回書かないように、経歴の文をまとめる
+  const years = new Map(); list.forEach(([y, t]) => { const k = String(y); (years.get(k) || years.set(k, []).get(k)).push(t); });
+  const out = [];
+  years.forEach((ts, y) => {
+    const find = (re, not) => ts.findIndex((t, i) => i !== not && re.test(t));
+    // 本塁打数がほかの文にあれば、自身最多・規定到達の文からは省く
+    ts.forEach((t, i) => { const m = t.match(/打率([.\d]+)、(\d+)本塁打をマークした。$/); if (m && find(new RegExp(`(^|[^\\d])${m[2]}本塁打`), i) >= 0) ts[i] = t.replace(m[0], `打率${m[1]}をマークした。`); });
+    // 自身最多の勝・セーブと、投球回・登板数の文は1つに
+    const a = find(/自身最多の\*\d+(勝|セーブ|ホールド)\*をマークした/), b = find(/自身最多となる\*[^*]+(回|試合)[^*]*\*(を投げ|に登板し)/);
+    if (a >= 0 && b >= 0) { const head = ts[a].match(/^(.*?)自身最多の(\*\d+(?:勝|セーブ|ホールド)\*)/); ts[b] = `${head[1]}自身最多となる${head[2]}を挙げ、` + ts[b].replace(/^.*?自身最多となる/, "").replace("を投げ、", "を投げて").replace("に登板し、", "に登板して"); ts[a] = null; }
+    // 野手の自身最多(本塁打・安打・盗塁)と、出場数の文も1つに
+    const g = find(/自身最多となる\*\d+試合\*に出場し、打率/), best = ts.map((t, i) => [t && t.match(/^(.*?)自身最多の(\*\d+(?:本塁打|安打|盗塁)\*)をマークした。$/), i]).filter(v => v[0]);
+    if (g >= 0 && best.length) { ts[g] = `${best[0][0][1]}自身最多の${best.map(v => v[0][2]).join("、")}をマークし、打率${ts[g].match(/打率(\.\d+|\d\.\d+)/)[1]}を残した。`; best.forEach(v => { ts[v[1]] = null; }); }
+    // 規定投球回の文が2つあれば1つに
+    const q = ts.findIndex(t => t && /自身初となる\*規定投球回\*に到達した。$/.test(t)), r = ts.findIndex(t => t && /^規定投球回に到達し、/.test(t));
+    if (q >= 0 && r >= 0) { ts[q] = ts[q].replace("に到達した。", "に到達し、") + ts[r].replace(/^規定投球回に到達し、/, ""); ts[r] = null; }
+    else if (r >= 0 && ts.some(t => t && /\*規定投球回\*に到達し、防御率/.test(t))) ts[r] = null;
+    // 救援での勝ち星は、2桁勝利などの文と合わせる
+    const w = ts.findIndex(t => t && /^救援で\*\d+勝\*をマークした/.test(t));
+    if (w >= 0) { const n = ts[w].match(/\d+勝/)[0], j = ts.findIndex((t, i) => t && i !== w && t.includes(`*${n}*をマーク`)); if (j >= 0) { ts[j] = ts[j].replace(`*${n}*をマーク`, `*${n}*を救援でマーク`); ts[w] = null; } }
+    // トリプルスリー・30-30に含まれる盗塁数は繰り返さない
+    ts.forEach((t, i) => { const m = t && t.match(/(\d+)盗塁(で\*トリプルスリー|\*を記録した)/); if (m && /本塁打/.test(t)) ts.forEach((u, j) => { if (u && j !== i && new RegExp(`(自身最多の|自身初となる|シーズン)\\*${m[1]}盗塁\\*`).test(u)) ts[j] = null; }); });
+    ts.forEach((t, i) => { const m = t && t.match(/(\d+)本塁打(?:、\d+盗塁で\*トリプルスリー|・\d+盗塁\*を記録した)/); if (m) ts.forEach((u, j) => { if (u && j !== i && new RegExp(`(自身最多の|自身初の2桁本塁打となる|シーズン)\\*${m[1]}本塁打\\*をマークした`).test(u)) ts[j] = null; }); });
+    ts.forEach(t => { if (t) out.push([y, t]); });
+  });
+  return out;
+}
+function firstGame(p) {      // 経歴に書けることがない選手は、初めて出場した年を出す
+  const npb = st.lg === "npb", y = Math.min(...p.seasons.map(s => s.y));
+  return y > (npb ? 2005 : 2021) ? [[String(y), `${npb ? "一軍" : "メジャー"}の公式戦に初めて${st.kind === "pitcher" ? "登板" : "出場"}した。`]] : [];
+}
 function ageNow(y, m, d) {      // 開いた日の満年齢
   const t = new Date(); return t.getFullYear() - y - ((t.getMonth() + 1 < m || (t.getMonth() + 1 === m && t.getDate() < d)) ? 1 : 0);
 }
@@ -622,7 +653,7 @@ function storyBox(x, p) {
   if (x.basic) { const d = el("dl", "basic"); x.basic.forEach(([k, v]) => { d.appendChild(el("dt", null, k)); d.appendChild(el("dd", null, k === "生年月日" ? withAge(v) : v)); }); part(left, "basic", "プロフィール", d); }
   const hl = (node, text) => { String(text).split("*").forEach((s, i) => { if (s) node.appendChild(i % 2 ? el("em", "hl", s) : document.createTextNode(s)); }); return node; };      // *で囲んだ所は色を変える
   const u = el("ul"); x.person.forEach(v => u.appendChild(el("li", null, v))); if (x.person.length) part(left, "person", "人物", u);
-  const t = el("ol", "line"); let prev = null, box2 = null; [...x.history, ...(x.more || []), ...(marks => [...marks, ...rareMarks(p, x, marks)])(seasonMarks(p, x))].sort((a, b) => Number(a[0]) - Number(b[0])).forEach(([y, text]) => {      // 同じ年は、年を1つにまとめる
+  const t = el("ol", "line"); let prev = null, box2 = null; (list => list.length ? list : firstGame(p))(tidy([...x.history, ...(x.more || []), ...(marks => [...marks, ...rareMarks(p, x, marks)])(seasonMarks(p, x))])).sort((a, b) => Number(a[0]) - Number(b[0])).forEach(([y, text]) => {      // 同じ年は、年を1つにまとめる
     if (y !== prev) { const li = el("li"); li.appendChild(el("b", null, y)); box2 = el("div"); li.appendChild(box2); t.appendChild(li); prev = y; }
     box2.appendChild(hl(el("p"), text)); }); if (t.childNodes.length) part(right, "hist", "経歴", t); if (!left.childNodes.length) left.remove(); if (!right.childNodes.length) right.remove(); if (!cols.childNodes.length) cols.remove();
   return box;
@@ -799,7 +830,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270102d`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270102e`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
