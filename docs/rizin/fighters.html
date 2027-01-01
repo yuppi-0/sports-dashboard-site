@@ -92,8 +92,7 @@ function profHtml(o){
   var hist=years.length?part('hist','経歴','<ol>'+years.map(function(y){return '<li><b>'+E(y[0])+'</b><div>'+y[1].map(function(t){return '<p>'+hl(t)+'</p>'}).join('')+'</div></li>'}).join('')+'</ol>'):'';
   var src=x.page?'<a href="https://ja.wikipedia.org/wiki/'+encodeURIComponent(x.page)+'" target="_blank" rel="noopener noreferrer">Wikipedia</a>（CC BY-SA 4.0）と試合記録から自動作成':'試合記録から自動作成';
   // 紹介(ひとこと → 経歴 → プロフィール・人物)を一番上にまとめ、その下に成績と試合
-  var about=(basic||person?'<div class="cols'+(basic&&person?'':' one-col')+'">'+(basic?'<div>'+basic+'</div>':'')+(person?'<div>'+person+'</div>':'')+'</div>':'');
-  return {head:'<h3 class="sec">選手紹介</h3><div class="st"><p class="one">'+E(x.one)+'</p></div>',body:'<div class="st">'+hist+about+'<div class="note">出典：'+src+'</div></div>'};
+  return {head:'<h3 class="sec">選手紹介</h3><div class="st"><p class="one">'+E(x.one)+'</p></div>',body:'<div class="st"><div class="cols'+(basic||person?'':' one-col')+'">'+(basic||person?'<div>'+basic+person+'</div>':'')+'<div>'+hist+'</div></div><div class="note">出典：'+src+'</div></div>'};
 }
 function show(name){
   var o=D.byName[name];if(!o)return;cur=name;var v=V(o);var opening=!document.body.classList.contains('det');document.body.classList.add('det');
