@@ -1,7 +1,7 @@
 """years.py で取った「年度別成績」の表を、選手まとめの年度別成績 docs/baseball/data/hub/wy_{リーグ}_{投手|野手}.json にする。
 画面の年度別成績は、このWikipedia(日本語版、CC BY-SA 4.0)の値だけを使う。
 使い方: python tools/wiki/parse_years.py years_raw.json"""
-import json, re, sys
+import gzip, json, os, re, sys, unicodedata
 
 H = "docs/baseball/data/hub/"
 NPB = {"巨人", "阪神", "中日", "DeNA", "横浜", "広島", "ヤクルト", "ソフトバンク", "ダイエー", "日本ハム", "ロッテ", "楽天", "西武", "オリックス", "近鉄", "大阪近鉄"}
@@ -95,6 +95,39 @@ def record(y, team, v, pit):
              "k": pct(v.get("so"), v.get("pa")), "bb": pct(v.get("bb"), v.get("pa"))}
     return {k: x for k, x in r.items() if x is not None}
 
+CARDS = {"npb": "docs/baseball/data/プロ野球/2026年/1軍/レギュラーシーズン/", "mlb": "docs/baseball/data/MLB/2026年/公式戦/"}
+
+def card_finder(lg, kind):
+    base = CARDS[lg] + kind + "_cards_numeric/"
+    norm = lambda n: re.sub(r"^h_|[\s_.．]", "", unicodedata.normalize("NFKC", n))
+    files = {norm(f[:-8]): f for f in os.listdir(base) if f.endswith(".gz")}
+    def find(p):
+        f = files.get(norm(p["name"]) if lg == "npb" else norm(p["id"])) or files.get(norm(p["id"]))
+        return json.load(gzip.open(base + f, "rt", encoding="utf-8")) if f else {}
+    return find
+
+def own_2026(p, card, pit):
+    """Wikipediaに2026年の行がないときの、手元の集計の行(own=1)。通算の計算に使う数も、分かる分を足す"""
+    s = p["seasons"][-1]
+    if s["y"] != 2026: return None
+    r = {k: v for k, v in s.items() if v is not None and k not in ("war", "gb", "sw", "r", "pos")}
+    if pit:
+        r.setdefault("g", card.get("games"))
+        r.setdefault("so", card.get("k")); r.setdefault("bbn", card.get("bb"))
+        if r.get("era") is not None and r.get("ip") is not None: r["er"] = round(r["era"] * innings_of(r["ip"]) / 9)
+        if r.get("so") and r.get("k"): r["bf"] = round(r["so"] / r["k"] * 100)
+    else:
+        for k, src in (("g", "games"), ("h", "h"), ("ab", "ab"), ("so", "k"), ("bbn", "bb")):
+            r.setdefault(k, card.get(src))
+        if r.get("ab") is None and r.get("h") is not None and r.get("avg"): r["ab"] = round(r["h"] / r["avg"])
+        if r.get("ab") and r.get("slg") is not None: r["tb"] = round(r["slg"] * r["ab"])
+    r = {k: v for k, v in r.items() if v is not None}
+    r["own"] = 1
+    return r
+
+def innings_of(ip):      # 手元の投球回は小数(.3/.7 = 1/3・2/3)
+    return round(ip * 3) / 3
+
 def main():
     raw = json.load(open(sys.argv[1], encoding="utf-8"))
     awards = json.load(open("tools/wiki/awards.json", encoding="utf-8"))
@@ -102,9 +135,10 @@ def main():
         home = NPB if lg == "npb" else MLB
         for kind in ("pitcher", "batter"):
             pit = kind == "pitcher"; out = {}; players = json.load(open(H + f"{lg}_{kind}.json", encoding="utf-8"))["players"]
+            find = card_finder(lg, kind)
             for p in players:
                 x = raw[lg].get(p["id"])
-                if not x or (x["born"] and p.get("bd") and x["born"] != p["bd"]): continue
+                if not x or (x["born"] and p.get("bd") and x["born"] != p["bd"]): x = {"text": "", "title": None}
                 by = {}
                 for r in rows(x["text"], PIT if pit else BAT):
                     if r["t"] and (r["t"] in home or (r["total"])): by.setdefault(r["y"], []).append(r)
@@ -117,6 +151,9 @@ def main():
                 for r in recs:      # タイトル欄: 同じWikipediaの受賞歴(このリーグの分)
                     got = [n for y, lgx, n in (awards.get(lg, {}).get(p["id"]) or {}).get("aw", []) if y == r["y"] and lgx == lg.upper()]
                     if got: r["aw"] = got
+                if p["seasons"][-1]["y"] == 2026 and not any(r["y"] == 2026 for r in recs):
+                    o = own_2026(p, find(p), pit)
+                    if o: recs.append(o)
                 if recs: out[p["id"]] = {"page": x["title"], "rows": recs}
             json.dump(out, open(H + f"wy_{lg}_{kind}.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
             now = [p for p in players if p["seasons"][-1]["y"] == 2026]
@@ -125,9 +162,9 @@ def main():
             for p in players:
                 w = {r["y"]: r for r in out.get(p["id"], {}).get("rows", [])}
                 for s in p["seasons"]:
-                    if 2021 <= s["y"] <= 2025 and s["y"] in w:
+                    if 2021 <= s["y"] <= 2025 and s["y"] in w and not w[s["y"]].get("own"):
                         total += 1
                         same += (abs(w[s["y"]].get("ip", -9) - (s.get("ip") or 0)) < 0.15) if pit else (w[s["y"]].get("pa") == s.get("pa"))
-            print(lg, kind, "表あり", len(out), "/", len(players), "| 2026年出場", len(now), "表あり", sum(p["id"] in out for p in now), "2026年の行あり", sum(any(r["y"] == 2026 for r in out.get(p["id"], {}).get("rows", [])) for p in now), f"| 手元と一致 {same}/{total}")
+            print(lg, kind, "表あり", len(out), "/", len(players), "| 2026年出場", len(now), "表あり", sum(p["id"] in out for p in now), "2026年の行あり", sum(any(r["y"] == 2026 for r in out.get(p["id"], {}).get("rows", [])) for p in now), "うち手元の値", sum(any(r.get("own") for r in out.get(p["id"], {}).get("rows", [])) for p in now), f"| 手元と一致 {same}/{total}")
 
 if __name__ == "__main__": main()
