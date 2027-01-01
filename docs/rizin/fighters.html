@@ -53,6 +53,7 @@ h3{font-size:14px;margin:6px 0}
  .cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.card{padding:7px 2px}.card b{font-size:18px}.card span{font-size:10px;line-height:1.35;display:block}
 }
 .pk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:start;border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;background:var(--panel)}.pk-b{grid-column:1;grid-row:1;display:flex;align-items:center;gap:6px;min-width:0}.pk-o{font-size:14px;min-width:0;overflow-wrap:anywhere}.pk-v{grid-column:2;grid-row:1/3}.pk-m{grid-column:1;grid-row:2;font-size:12px;color:var(--dim);line-height:1.6;min-width:0}.pk-m .fct{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.pk-m .fct span{font-size:11px;border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:#b9c6e4;background:#0b1426}
+.stat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px;margin-bottom:14px}.st-a,.st-b{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}.st-a{display:flex;align-items:center;gap:14px}.ring{--p:0;flex:none;width:92px;height:92px;border-radius:50%;background:conic-gradient(var(--win) calc(var(--p)*1%),#2a3550 0);display:grid;place-content:center;text-align:center;position:relative}.ring::before{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--panel)}.ring b,.ring span{position:relative;display:block}.ring b{font-size:20px}.ring span{font-size:10px;color:var(--dim)}.recs{display:flex;flex-wrap:wrap;gap:4px 12px}.rc{font-size:13px;color:var(--dim)}.rc b{font-size:24px;margin-right:2px;color:var(--text)}.rc.w b{color:var(--win)}.rc.l b{color:#f08a94}.rc.d b{color:var(--draw)}.sub2{font-size:11px;color:var(--dim);margin-top:4px}.form{display:flex;align-items:center;gap:4px;margin-top:8px}.form em{font-style:normal;font-size:11px;color:var(--dim);margin-right:4px}.fm{font-style:normal;font-size:11px;font-weight:800;width:22px;height:22px;line-height:22px;text-align:center;border-radius:6px;color:#06101f}.fm.W{background:var(--win)}.fm.L{background:var(--loss);color:#fff}.fm.D,.fm.N{background:var(--draw)}.mb{margin-bottom:12px}.mb:last-child{margin-bottom:0}.mb-h{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--dim);margin-bottom:5px}.mb-h b{color:var(--text)}.mb-h span{font-size:16px;color:var(--text);font-weight:800}.mb-bar{display:flex;height:22px;border-radius:7px;overflow:hidden;gap:2px}.mb-bar i{font-style:normal;font-size:11px;font-weight:800;color:#fff;display:flex;align-items:center;justify-content:center;min-width:6px}.m0{background:#f97316}.m1{background:#a855f7}.m2{background:#3b82f6}.m3{background:#64748b}.mb-lg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:11px;color:var(--dim)}.mb-lg u{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;text-decoration:none}.mb-n{font-size:12px;color:var(--dim)}@media(max-width:700px){.stat{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
 <div class="wrap"><div class="left"><div class="tools"><input id="q" type="search" placeholder="選手名で検索" autocomplete="off"><select id="so" aria-label="並び順"><option value="n">試合数</option><option value="w">勝ち数</option><option value="r">勝率</option><option value="l">最近の試合順</option></select></div><div class="tools sub"><div class="seg" id="seg"><button data-m="all" aria-pressed="true">通算（RIZIN以外含む）</button><button data-m="rizin" aria-pressed="false">RIZINのみ</button></div></div><div class="list" id="list"><div class="msg">読み込み中…</div></div></div>
 <div class="right" id="det"><div class="msg">左の一覧から選手をえらんでください</div></div></div>
@@ -87,6 +88,20 @@ function part(key,title,body){      // スマホは経歴だけ開き、ほか�
 }
 function withAge(t){      // 開いた日の満年齢を足す
   var m=String(t).match(/^(\d{4})年(\d+)月(\d+)日$/);if(!m)return t;var n=new Date(),a=n.getFullYear()-m[1]-((n.getMonth()+1<+m[2]||(n.getMonth()+1===+m[2]&&n.getDate()<+m[3]))?1:0);return t+'（'+a+'歳）';
+}
+function statHtml(v){
+  var t=v.W+v.L,pct=t?Math.round(v.W/t*100):0,lab={W:'勝',L:'負',D:'分',N:'NC'};
+  var rec='<span class="rc w"><b>'+v.W+'</b>勝</span><span class="rc l"><b>'+v.L+'</b>敗</span>'+(v.D?'<span class="rc d"><b>'+v.D+'</b>分</span>':'')+(v.N?'<span class="rc d"><b>'+v.N+'</b>NC</span>':'');
+  var form=v.fights.slice(0,5).map(function(x){return '<i class="fm '+x.me.r+'">'+lab[x.me.r]+'</i>'}).join('');
+  return '<div class="stat"><div class="st-a"><div class="ring" style="--p:'+pct+'"><b>'+(t?pct+'%':'－')+'</b><span>勝率</span></div><div><div class="recs">'+rec+'</div><div class="sub2">全'+v.fights.length+'試合（勝率は引分・NCを除く）</div><div class="form"><em>直近5試合</em>'+form+'</div></div></div><div class="st-b">'+mbar('勝ち方',v.win)+mbar('負け方',v.loss)+'</div></div>';
+}
+function mbar(title,m){
+  var keys=['KO','一本','判定','その他'],n={};keys.forEach(function(k){n[k]=(m[k]||0)+(k==='その他'?(m['反則']||0):0)});
+  var t=0;keys.forEach(function(k){t+=n[k]});
+  var h='<div class="mb"><div class="mb-h"><b>'+title+'</b><span>'+t+'</span></div>';
+  if(!t)return h+'<div class="mb-n">'+(title==='勝ち方'?'勝ちなし':'負けなし')+'</div></div>';
+  var on=keys.filter(function(k){return n[k]});
+  return h+'<div class="mb-bar">'+on.map(function(k){return '<i class="m'+keys.indexOf(k)+'" style="flex:'+n[k]+'">'+(n[k]/t>=0.14?n[k]:'')+'</i>'}).join('')+'</div><div class="mb-lg">'+on.map(function(k){return '<span><u class="m'+keys.indexOf(k)+'"></u>'+k+' '+n[k]+'</span>'}).join('')+'</div></div>';
 }
 function pickFights(o){
   var v=V(o),notes={};
@@ -131,8 +146,7 @@ function show(name){
   var t=v.W+v.L,wr=t?Math.round(v.W/t*100)+'%':'-';
   var pr=profHtml(o);
   var h='<h2><button class="back" id="bk" type="button">‹ 一覧</button><span>'+RZ.flag(o.flag)+' '+E(o.name)+'</span></h2><div class="sub">'+(MODE==='rizin'?'RIZINでの戦績 '+E(rs(v))+'（RIZINのMMAのみ）':(o.career?'通算戦績 '+E(rs(v))+'（RIZIN以外を含む）｜うちRIZIN '+E(rs(o.rizin)):'RIZINでの戦績 '+E(rs(v))+'（この選手の通算戦績ページは見つかりませんでした）'))+'</div>'+
-   pr.head+pr.body+'<h3 class="sec">成績</h3><div class="cards"><div class="card"><b>'+v.W+'</b><span>勝ち</span></div><div class="card"><b>'+v.L+'</b><span>負け</span></div><div class="card"><b>'+wr+'</b><span>勝率（引分・NC除く）</span></div><div class="card"><b>'+v.fights.length+'</b><span>全試合数</span></div></div>'+
-   '<h3 class="sec">勝ち方・負け方</h3><div class="mt">'+bars(v.win,'w','勝ち方')+bars(v.loss,'l','負け方')+'</div><h3 class="sec">試合（新しい順）</h3>'+
+   pr.head+pr.body+'<h3 class="sec">成績</h3>'+statHtml(v)+'<h3 class="sec">試合（新しい順）</h3>'+
    '<div id="fx"></div>'+
    '<div class="note">通算戦績は、各選手のWikipedia（日本語）ページの戦績表から自動で作っています。団体・ルールの列のうち「推定」と付いたものは、大会名や試合時間の形式からの推定で、誤りがあるかもしれません。RIZINの大会ページの試合結果とは、日付と選手名で結びつけています。出典: Wikipedia日本語版（CC BY-SA 4.0）。動画はRIZIN公式YouTubeチャンネルです。Wikipediaの記載の間違いや更新の遅れは反映されます。「▶ 動画」はRIZIN公式チャンネルの動画。見つからない試合は検索リンクです。</div>';
   var d=document.getElementById('det');d.innerHTML=h;d.scrollTop=0;
