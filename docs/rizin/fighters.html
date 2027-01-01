@@ -112,7 +112,7 @@ function statHtml(v){
   var t=v.W+v.L,pct=t?Math.round(v.W/t*100):0,lab={W:'勝',L:'負',D:'分',N:'NC'};
   var rec='<span class="rc w"><b>'+v.W+'</b>勝</span><span class="rc l"><b>'+v.L+'</b>敗</span>'+(v.D?'<span class="rc d"><b>'+v.D+'</b>分</span>':'')+(v.N?'<span class="rc d"><b>'+v.N+'</b>NC</span>':'');
   var form=v.fights.slice(0,5).map(function(x){return '<i class="fm '+x.me.r+'">'+lab[x.me.r]+'</i>'}).join('');
-  return '<div class="stat"><div class="st-a"><div class="ring" style="--p:'+pct+'"><b>'+(t?pct+'%':'－')+'</b><span>勝率</span></div><div><div class="recs">'+rec+'</div><div class="sub2">全'+v.fights.length+'試合（勝率は引分・NCを除く）</div><div class="form"><em>直近5試合</em>'+form+'</div></div></div><div class="st-b">'+mbar('勝ち方',v.win)+mbar('負け方',v.loss)+'</div></div>';
+  return '<div class="stat"><div class="st-a"><div class="ring" style="--p:'+pct+'"><b>'+(t?pct+'%':'－')+'</b><span>勝率</span></div><div><div class="recs">'+rec+'</div><div class="sub2">全'+v.fights.length+'試合（勝率は引分・NCを除く）</div><div class="form"><em>直近5試合</em>'+form+'</div></div></div><div class="st-b">'+mbar('勝ち方',v.win)+mbar('負け方',v.loss)+(function(){var a=0,b=0,k;for(k in v.win)a+=v.win[k];for(k in v.loss)b+=v.loss[k];return (a!==v.W||b!==v.L)?'<div class="mf">帯は試合一覧から数えた値（'+a+'勝'+b+'敗）。上の勝敗はWikipediaの合計欄のため、差が出ることがあります。</div>':''})()+'</div></div>';
 }
 function mbar(title,m){
   var keys=['KO','一本','判定','その他'],n={};keys.forEach(function(k){n[k]=(m[k]||0)+(k==='その他'?(m['反則']||0):0)});
@@ -201,9 +201,9 @@ function ruleOf(f){
     if(/キック|ムエタイ|空手/.test(r)&&!/MMA|MIX/.test(r))return ['キック',0];
     if(/ボクシング/.test(r)&&!/MMA|MIX/.test(r))return ['ボクシング',0];
     if(/エキシビ|プロレス/.test(r))return ['エキシビション',0];
-    return f.mma===false?['MMA以外',0]:['MMA',0];
+    return f.mma===false?['－',0]:['MMA',0];
   }
-  if(og==='RIZIN')return f.mma===false?['MMA以外',0]:['MMA',0];
+  if(og==='RIZIN')return f.mma===false?['－',0]:['MMA',0];
   if(f.rk==='mma')return ['MMA',0];if(f.rk==='kick')return ['キック',0];if(f.rk==='box')return ['ボクシング',0];if(f.rk==='ex')return ['エキシビション',0];   // 戦績表の見出しで分かる場合は確定
   if(/(^|\s)[123]分\d+R|延長/.test(m))return ['キック',1];
   if(/(^|\s)(5|10|15)分/.test(m))return ['MMA',1];
@@ -223,9 +223,11 @@ function fightsRender(o){
   var orgs=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]});
   if(orgs.indexOf(FILT)<0)FILT='all';
   var chips=MODE==='all'&&orgs.length>1?'<div class="fx-chips"><button data-o="all" aria-pressed="'+(FILT==='all')+'">すべて '+v.fights.length+'</button>'+orgs.map(function(g){return '<button data-o="'+E(g)+'" aria-pressed="'+(FILT===g)+'">'+E(g)+' '+cnt[g]+'</button>'}).join('')+'</div>':'';
-  var vis=v.fights.filter(function(x){return (FILT==='all'||RZ.org(x.f.e.title)===FILT)&&(!MFILT||(x.me.r===MFILT.r&&mk(x.f)===MFILT.k))});var rows=vis.map(function(x){var f=x.f,rl=ruleOf(f);
+  var mmaOnly=(MODE==='RIZIN')||(MODE==='all'&&o.career&&o.career.rec&&o.career.rec.rb);   // 帯の集計がMMAだけのとき(RIZIN・MMA合計欄あり)は、絞り込みもMMAの試合だけ
+  var inScope=function(x){return !mmaOnly||(x.f.mma!==false&&(!x.f.rk||x.f.rk==='mma'))};
+  var vis=v.fights.filter(function(x){return (FILT==='all'||RZ.org(x.f.e.title)===FILT)&&(!MFILT||(x.me.r===MFILT.r&&mk(x.f)===MFILT.k&&inScope(x)))});var rows=vis.map(function(x){var f=x.f,rl=ruleOf(f);
     var og=RZ.org(f.e.title),rp=resultParts(f);
-    return '<tr><td class="c1"><span class="badge '+x.me.r+'">'+({W:'勝',L:'負',D:'分',N:'NC'}[x.me.r])+'</span></td><td class="c2"><b><span class="name" data-n="'+E(x.op.n)+'">'+E(x.op.n)+'</span></b>'+(f.mma?'':'<span class="tagk">MMA以外</span>')+'</td><td class="rs2"><b>'+E(rp[0])+'</b>'+(rp[1]?'<small>'+E(rp[1])+'</small>':'')+'</td><td class="dt">'+E(RZ.jpDate(f.e.date))+'</td><td class="rl">'+E(rl[0])+(rl[1]?'<i>推定</i>':'')+'</td><td class="ev"><span class="og"><b class="'+(og==='RIZIN'?'rz':'')+'">'+E(og)+'</b></span>'+E(f.e.title)+'</td><td class="vd">'+RZ.videoHtml(f)+'</td></tr>'}).join('');
+    return '<tr><td class="c1"><span class="badge '+x.me.r+'">'+({W:'勝',L:'負',D:'分',N:'NC'}[x.me.r])+'</span></td><td class="c2"><b><span class="name" data-n="'+E(x.op.n)+'">'+E(x.op.n)+'</span></b>'+'</td><td class="rs2"><b>'+E(rp[0])+'</b>'+(rp[1]?'<small>'+E(rp[1])+'</small>':'')+'</td><td class="dt">'+E(RZ.jpDate(f.e.date))+'</td><td class="rl">'+E(rl[0])+(rl[1]?'<i>推定</i>':'')+'</td><td class="ev"><span class="og"><b class="'+(og==='RIZIN'?'rz':'')+'">'+E(og)+'</b></span>'+E(f.e.title)+'</td><td class="vd">'+RZ.videoHtml(f)+'</td></tr>'}).join('');
   var mf=MFILT?'<div class="mf"><span><b>'+(MFILT.r==='W'?'勝ち':'負け')+' × '+E(MFILT.k)+'</b> の試合を表示中（'+vis.length+'試合'+(vis.length!==MFILT.n?'。帯の数は'+MFILT.n+'で、集計元が違うため差が出ることがあります':'')+'）</span><button id="mfx" type="button">解除</button></div>':'';fx.innerHTML=mf+chips+'<div class="tw"><table class="ft"><thead><tr><th class="c1">勝敗</th><th class="c2">対戦相手</th><th>試合結果</th><th>開催年月日</th><th>ルール</th><th>団体・大会名</th><th>動画</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
 }
 function markMF(){document.querySelectorAll('[data-mk]').forEach(function(el){el.classList.toggle('on',!!MFILT&&el.dataset.mr===MFILT.r&&el.dataset.mk===MFILT.k)})}
