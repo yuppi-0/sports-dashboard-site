@@ -8,6 +8,7 @@ var RZ = (function () {
   var F3 = {JPN:'🇯🇵',USA:'🇺🇸',BRA:'🇧🇷',KOR:'🇰🇷',RUS:'🇷🇺',CHN:'🇨🇳',AUS:'🇦🇺',CAN:'🇨🇦',FRA:'🇫🇷',GBR:'🇬🇧',ENG:'🇬🇧',GEO:'🇬🇪',KAZ:'🇰🇿',UZB:'🇺🇿',MEX:'🇲🇽',NED:'🇳🇱',THA:'🇹🇭',PHI:'🇵🇭',IRI:'🇮🇷',ARM:'🇦🇲',AZE:'🇦🇿',BLR:'🇧🇾',UKR:'🇺🇦',AGO:'🇦🇴',SAM:'🇼🇸',NZL:'🇳🇿',ESP:'🇪🇸',GER:'🇩🇪',ITA:'🇮🇹',TUR:'🇹🇷',MGL:'🇲🇳',MYA:'🇲🇲',IND:'🇮🇳',TPE:'🇹🇼',POL:'🇵🇱',SWE:'🇸🇪',IRL:'🇮🇪',ARG:'🇦🇷',CUB:'🇨🇺',JAM:'🇯🇲',RSA:'🇿🇦',NGR:'🇳🇬',CMR:'🇨🇲',TJK:'🇹🇯',KGZ:'🇰🇬',HUN:'🇭🇺',CZE:'🇨🇿',BUL:'🇧🇬',SRB:'🇷🇸',CRO:'🇭🇷',LTU:'🇱🇹'};
   function flag(c) { return F3[c] || (c ? '' : ''); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function cn(s) { return String(s || '').replace(/^:?[a-z]{2,3}:/i, ''); }   // 「:en:」などのWikipediaの言語間リンクの記号を除く
   function key(e, f) { return e.date + '|' + f.a.n + '|' + f.b.n; }
   function load() {
     var t = '?v=' + VER + '&_=' + Math.floor(Date.now() / 3600000);
@@ -47,8 +48,8 @@ var RZ = (function () {
         }
         o.fights = cr.fights.slice().sort(function (x, y) { return x.d < y.d ? 1 : -1; }).map(function (x) {
           var lk = byDN[x.d + '|' + o.name], isR = !!lk;
-          var pf = {e: {date: x.d, title: x.e + (x.n ? '【' + x.n + '】' : '')}, m: x.m, rd: null, tm: '', mma: lk ? lk.mma : true, rule: lk ? lk.rule : '', v: lk ? lk.v : (vo[x.d + '|' + o.name + '|' + x.o] || null), a: {n: o.name}, b: {n: x.o}, q: isR ? null : x.o + ' vs ' + o.name + ' ' + x.e, rz: isR || /^(超?RIZIN|THE MATCH)/.test(x.e)};
-          return {f: pf, me: {r: x.r}, op: {n: x.o}};
+          var pf = {e: {date: x.d, title: x.e + (x.n ? '【' + x.n + '】' : '')}, m: x.m, rd: null, tm: '', mma: lk ? lk.mma : true, rule: lk ? lk.rule : '', v: lk ? lk.v : (vo[x.d + '|' + o.name + '|' + x.o] || null), a: {n: o.name}, b: {n: cn(x.o)}, q: isR ? null : x.o + ' vs ' + o.name + ' ' + x.e, rz: isR || /^(超?RIZIN|THE MATCH)/.test(x.e)};
+          return {f: pf, me: {r: x.r}, op: {n: cn(x.o)}};
         });
       });
       list.forEach(function (o) {   // AIが書いた紹介文。名試合は日付と相手でデータの試合に結びつけ、結果・決まり手はデータから表示する
