@@ -251,16 +251,23 @@ function pitchNote(gs) {      // 球種の3つのランクを一言で
   if (n === 1) { const i = up.indexOf(true); return ["空振りを取る球", "カウントを取る球", "ゴロを打たせる球"][i] + (bad.length ? `。${bad[0]}` : ""); }
   return bad.length ? bad.slice(0, 2).join("。") : "どれも平均的";
 }
-function gradeGrid(list) {      // 球種ごとのランク(G〜S)の表。投球割合の多い順
-  const g = el("div", "grades"), t = el("table", "gt"), hr = el("tr");
-  [["球種", ""], ["投球割合", ""], ...GRADE_COLS.map(c => [c, "gv"]), ["ひとこと", "gsay"]].forEach(([h, c]) => hr.appendChild(el("th", c, h)));
+let countOpen = false;      // 「カウント」の内訳を開いているか。選手を替えても保つ
+function gradeGrid(list) {      // 球種ごとのランク(G〜S)の表。投球割合の多い順。見出しの「カウント」を押すと、内訳(ゾーン勝負・振らせる)が開く
+  const g = el("div", "grades"), t = el("table", "gt" + (countOpen ? " open" : "")), hr = el("tr"), btn = el("button", "gtgl");
+  btn.type = "button";
+  const label = () => { btn.textContent = `${GRADE_COLS[1]} ${countOpen ? "▾" : "▸"}`; btn.setAttribute("aria-expanded", String(countOpen)); };
+  const span = () => t.querySelectorAll("tr.gsub td").forEach(td => { td.colSpan = countOpen ? 7 : 5; });
+  btn.addEventListener("click", (e) => { e.stopPropagation(); countOpen = !countOpen; t.classList.toggle("open", countOpen); label(); span(); });
+  label();
+  [["球種", ""], ["投球割合", "gph"], [GRADE_COLS[0], "gv"], [null, "gv"], ["ゾーン\n勝負", "gv gx"], ["振ら\nせる", "gv gx"], [GRADE_COLS[2], "gv"], ["ひとこと", "gsay"]].forEach(([h, c]) => { const th = el("th", c, h); if (h === null) th.appendChild(btn); hr.appendChild(th); });
   const th = el("thead"); th.appendChild(hr); t.appendChild(th);
-  list.slice().sort((a, b) => b[1] - a[1]).forEach(([name, pct, gs]) => {
-    const tb = el("tbody"), r = el("tr"), say = pitchNote(gs); r.appendChild(el("td", "gn1", name));
+  list.slice().sort((a, b) => b[1] - a[1]).forEach(([name, pct, gs, sub]) => {
+    const tb = el("tbody"), r = el("tr"), say = pitchNote(gs), nm = el("td", "gn1", name); nm.appendChild(el("span", "gpct", `${pct}%`)); r.appendChild(nm);
     const pc = el("td", "gp"), bar = el("span", "gbar"), fill = el("i"); fill.style.width = `${Math.min(pct * 2, 100)}%`; bar.appendChild(fill); pc.appendChild(bar); pc.appendChild(document.createTextNode(`${pct}%`)); r.appendChild(pc);
-    gs.forEach(v => { const td = el("td", "gv"); td.appendChild(el("b", "g g" + (v === "-" ? "n" : v), v)); r.appendChild(td); });
+    const cell = (v, cls) => { const td = el("td", cls); td.appendChild(el("b", "g g" + (v === "-" ? "n" : v), v)); r.appendChild(td); };
+    cell(gs[0], "gv"); cell(gs[1], "gv"); (sub || ["-", "-"]).forEach(v => cell(v, "gv gx")); cell(gs[2], "gv");
     r.appendChild(el("td", "gsay", say)); tb.appendChild(r);
-    const r2 = el("tr", "gsub"), td = el("td", null, say); td.colSpan = 5; r2.appendChild(td); tb.appendChild(r2);      // スマホは、ひとことを下の段に出す
+    const r2 = el("tr", "gsub"), td = el("td", null, say); td.colSpan = countOpen ? 7 : 5; r2.appendChild(td); tb.appendChild(r2);      // スマホは、ひとことを下の段に出す
     t.appendChild(tb);
   });
   g.appendChild(t);
@@ -291,7 +298,7 @@ function withStyle(secs, p, sea) {
 }
 function rankNote(p) {      // 能力・球種ランクの見方は、選手特徴のいちばん下にまとめる
   const box = el("div");
-  loadProfiles().then(pr => { if (pr[p.id]) ["※ 球種ランクは同じ球種の中の順位（S＝上位5%〜G）", "※ 安定感：先発はQS率、救援は無失点率"].forEach(t => box.appendChild(el("div", "note", t))); });
+  loadProfiles().then(pr => { if (pr[p.id]) ["※ 球種ランクは同じ球種の中の順位（S＝上位5%〜G）", "※ カウントの内訳の「ゾーン勝負」は傾向の強さで、良し悪しではありません", "※ 安定感：先発はQS率、救援は無失点率"].forEach(t => box.appendChild(el("div", "note", t))); });
   return box;
 }
 function featArea(p, sea) {
@@ -528,7 +535,7 @@ const styleLines = (p, sea) => p.ai && p.ai.ov && sea && sea.y === 2026 ? String
 // ---- 読み物の形の紹介(data/hub/story_npb.json にある選手だけ): ひとこと → すごいところ → 人となり → 歩み ----
 const STORY = {};
 async function loadStories() {      // リーグごと。投手・野手の両方で使う
-  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270101u`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
+  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270101v`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
 }
 const storyOf = (p) => STORY[st.lg] ? STORY[st.lg][p.id] : null;
 const BIG_TITLE = /MVP|沢村賞|サイ・ヤング|新人王/;
@@ -771,7 +778,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270101u`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270101v`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
