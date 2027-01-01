@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' https://i.ytimg.com data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>サッカー選手まとめ</title>
 <style>
@@ -67,6 +67,9 @@ td.tmc{color:color-mix(in srgb,var(--tc,#e2e8f0) 55%,#fff);font-weight:700}
 .tx{font-size:14.5px;line-height:1.7;margin:0;max-width:780px}
 .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}.chips button{background:var(--panel2);border:1px solid rgba(148,163,184,.2);color:var(--dim);border-radius:7px;padding:5px 12px;font-size:13px;cursor:pointer}.chips button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
 .tx[hidden]{display:none}
+.vids{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x proximity}
+.vid{flex:0 0 230px;scroll-snap-align:start;background:var(--panel2);border-radius:8px;overflow:hidden;text-decoration:none;color:var(--text)}
+.vid img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#000}.vid .tt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;line-height:1.4;padding:5px 7px 2px}.vid .ch{display:block;font-size:11px;color:var(--dim);padding:0 7px 6px}
 .abil{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:780px;margin-top:10px}
 .ab{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--panel2);border-radius:8px;padding:8px 4px;text-align:center}
 .ab .an{font-size:13px;font-weight:800;color:var(--bright)}.ab .g{font-size:28px;font-weight:900;line-height:1.15}.ab .am{font-size:12px;line-height:1.45}
@@ -89,6 +92,7 @@ footer{padding:12px 20px 40px;font-size:12px;line-height:1.7;color:var(--dim);bo
  #back{display:block;grid-row:span 2;padding:5px 12px}
  .cols{display:flex;flex-direction:column;gap:8px}
  .box summary{cursor:pointer}.box summary::after{content:"＋";font-size:16px;color:var(--dim)}.box[open] summary::after{content:"−"}
+ .vid{flex-basis:68%}
  .abil{gap:4px}.ab{padding:6px 2px}.ab .an{font-size:10.5px;white-space:nowrap;letter-spacing:-.04em}.ab .g{font-size:24px}.ab .am{font-size:10px}
  table{font-size:12px}th,td{padding:4px 6px}
  .gt th,.gt td{padding:5px 5px}.gt .gn1{white-space:nowrap}
@@ -121,10 +125,11 @@ footer{padding:12px 20px 40px;font-size:12px;line-height:1.7;color:var(--dim);bo
    <div>※ 能力と成績は公開の試合記録による独自集計(5大リーグ)</div>
    <div>※ 紹介文はAIが数字と資料をもとに作成、または数字から自動作成</div>
    <div>※ 経歴・人物・カタカナ名の一部は<a href="https://ja.wikipedia.org/" target="_blank" rel="noopener noreferrer">Wikipedia</a>(<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ja" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>)をもとに要約</div>
+   <div>※ 動画は公式チャンネルへのリンク(YouTube APIで取得)。<a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">YouTube利用規約</a>・<a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Googleプライバシーポリシー</a></div>
    <div>※ 誤りの指摘・削除依頼は<a href="https://github.com/yuppi-0/sports-dashboard-site/issues" target="_blank" rel="noopener noreferrer">こちら</a></div>
   </footer>
  </div>
 </div>
-<script src="player-hub.js?v=7"></script>
+<script src="player-hub.js?v=8"></script>
 </body>
 </html>

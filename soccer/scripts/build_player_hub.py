@@ -6,6 +6,8 @@
 - soccer/hub/texts.json    手で書いた紹介・経歴(ある選手だけ)と、クラブ名の日本語
 - soccer/hub/metrics.json  ポジションごとの能力と、そのもとになる指標
 - soccer/hub/names_ja.json カタカナ名(英語版Wikipediaの日本語版リンク)
+- soccer/hub/birthplace.json 出身と生年月日(日本語版Wikipediaの冒頭文から)
+- soccer/hub/videos.json   関連動画(collect_videos.py で作る)
 - 能力ランク: シーズンごとに、5大リーグの同じポジション内の順位(900分以上。進行中の2026-27は270分以上)
 - hub/y/<開幕年>.json: シーズンを選んだときの一覧用
 - 年度別成績: 2021-22〜2025-26はカードデータ、2026-27はESPNの集計
@@ -142,6 +144,8 @@ def main():
     src = load(HUB / "texts.json")
     hand, clubs = src["players"], src["clubs"]
     ja_names = load(HUB / "names_ja.json") if (HUB / "names_ja.json").exists() else {}
+    videos = load(HUB / "videos.json") if (HUB / "videos.json").exists() else {}
+    places = load(HUB / "birthplace.json") if (HUB / "birthplace.json").exists() else {}
     club = lambda t: clubs.get(t, t)
     P, pools = defaultdict(lambda: defaultdict(list)), {}
     for y in range(2021, 2027):
@@ -267,9 +271,11 @@ def main():
             else:
                 catch = f"{team}の{POS[group]}"
                 intro = "5大リーグでの出場時間がまだ少なく、特徴は判断できません。"
-        row = dict(catch=catch, intro=intro, history=history, person=person, seasons=seasons, abil=abil, first=first, birth=t["birth"] if t else (f"{born}年" if born else ""),
+        bp = places.get(en, {})
+        row = dict(videos=videos.get(pid, []), catch=catch, intro=intro, history=history, person=person, seasons=seasons, abil=abil, first=first, birth=(t and t["birth"]) or bp.get("birth") or (f"{born}年" if born else ""),
                    height=t["height"] if t else (f"{height[0]:.0f}cm" if height else ""), foot=t["foot"] if t else "",
-                   nat=t["nat"] if t else ("日本" if w.get("jp") else ""), lgJa=(t or {}).get("lgJa"))
+                   nat=t["nat"] if t else ("日本" if w.get("jp") else ""),
+                   **{"from": "・".join(x for x in ((t["nat"] if t and t["nat"] != "日本" and not bp.get("from", "").startswith(t["nat"]) else ""), bp.get("from", "")) if x)}, lgJa=(t or {}).get("lgJa"))
         shards[zlib.crc32(pid.encode()) % SHARDS][pid] = row
         rating = next((float(s[5]) for s in reversed(seasons) if s[0] == "2025-26" and s[5]), None)
         goals = None if gk or not cur else sum(p["goals"] for _, _, p in cur)
