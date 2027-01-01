@@ -154,7 +154,7 @@ def main():
                 if p["seasons"][-1]["y"] == 2026 and not any(r["y"] == 2026 for r in recs):
                     o = own_2026(p, find(p), pit)
                     if o: recs.append(o)
-                if recs: out[p["id"]] = {"page": x["title"], "rows": recs}
+                if recs: out[p["id"]] = {"page": x["title"], "rows": recs, **({"born": x["born"]} if x.get("born") else {})}
             json.dump(out, open(H + f"wy_{lg}_{kind}.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
             now = [p for p in players if p["seasons"][-1]["y"] == 2026]
             # 手元の値との突き合わせ(2021-2025年)
