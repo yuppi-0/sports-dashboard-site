@@ -236,8 +236,8 @@ function featSections(secs) {      // [[見出し, [文, ...] または [[球種
   return box;
 }
 const profiles = {};
-async function loadProfiles() {      // ひと目でわかる紹介(投手)。カードを開いた時に読み込む
-  const f = `profile_${st.lg}_${st.kind}`;
+async function loadProfiles(year = 2026) {      // MLBは年ごとのファイル(2026年だけ名前に年が付かない)      // ひと目でわかる紹介(投手)。カードを開いた時に読み込む
+  const f = `profile_${st.lg}_${st.kind}` + (year === 2026 ? "" : `_${year}`);
   if (!profiles[f]) { try { const r = await fetch(`data/hub/${f}.json?v=` + VERQ); profiles[f] = r.ok ? await r.json() : {}; } catch (e) { profiles[f] = {}; } }
   return profiles[f];
 }
@@ -288,15 +288,41 @@ function withStyle(secs, p, sea) {
   if (d) d[1] = [...new Set([...styleLines(p, sea), ...d[1].filter(t => t !== "目立った偏りがなく、平均的な内容" || !styleLines(p, sea).length)])];
   return out;
 }
-function rankNote(p) {      // 能力・球種ランクの見方は、選手特徴のいちばん下にまとめる
-  const box = el("div"), pit = st.kind === "pitcher";
-  loadProfiles().then(pr => { const x = pr[p.id]; if (!x) return;
-    const notes = pit ? ["※ 球種ランクは同じ球種の中の順位（S＝上位5%〜G）", "※ 安定感：先発はQS率、救援は無失点率"] : ["※ 能力は打席100以上の打者の中の順位（S＝上位5%〜G）", ...(st.lg === "mlb" ? ["※ 走塁は走塁で稼いだ点、守備力は守備で防いだ点（捕手は捕球の指標）"] : [])];
-    if (x.small) notes.unshift(pit ? "※ 投球回が20未満のため、能力は参考値" : "※ 打席が100未満のため、能力は参考値");
-    notes.forEach(t => box.appendChild(el("div", "note", t))); });
+function rankNote(p) {      // NPBの注記は、選手特徴のいちばん下にまとめる(MLBは年ごとなので mlbFeat の中で出す)
+  const box = el("div");
+  if (st.lg === "mlb") return box;
+  loadProfiles().then(pr => { const x = pr[p.id]; if (x) rankNotes(x, 2026).forEach(t => box.appendChild(el("div", "note", t))); });
   return box;
 }
+let featYear = null;      // MLBの能力で選んでいる年。選手を替えても、その年の成績があれば保つ
+function mlbFeat(p, sea) {      // MLBは、選手特徴を年ごとに切り替えて見る(2021年以降)
+  const years = p.seasons.map(s => s.y).filter(y => y >= 2021), area = el("div");
+  if (!years.length) return featBox(p, sea);
+  const first = years.includes(featYear) ? featYear : (sea && years.includes(sea.y) ? sea.y : years[years.length - 1]);
+  const draw = (year) => {
+    Promise.all([loadProfiles(year), year === 2026 ? loadFeat() : Promise.resolve({})]).then(([pr, d]) => {
+      const x = pr[p.id], s = d[p.id] || d[p.alt]; area.textContent = "";
+      const box = x ? profileBox(storyOf(p) ? { ...x, story: 1 } : x) : el("div", "prof");
+      if (!x) box.appendChild(el("h3", "b", "選手特徴"));
+      const bar = el("div", "yrs"); bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "能力を見る年");
+      years.forEach(y => { const b = el("button", null, y); b.type = "button"; b.setAttribute("aria-pressed", String(y === year)); b.addEventListener("click", () => { featYear = y; draw(y); }); bar.appendChild(b); });
+      box.querySelector("h3").after(bar); area.appendChild(box);
+      if (!x) box.appendChild(el("div", "none", "この年は出場が少ないため、能力は判定していません。"));
+      if (st.kind === "batter" && s) { const rest = withStyle(s, p, sea).filter(v => v[0] !== "選手詳細"); if (rest.length) { const more = featSections(rest); more.querySelector("h3").remove(); area.appendChild(more); } }
+      if (x) rankNotes(x, year).forEach(t => area.appendChild(el("div", "note", t)));
+    });
+  };
+  area.appendChild(el("div", "none", "読み込み中…")); draw(first);
+  return area;
+}
+function rankNotes(x, year) {      // 能力・球種ランクの見方
+  const pit = st.kind === "pitcher";
+  const notes = pit ? ["※ 球種ランクは同じ球種の中の順位（S＝上位5%〜G）", "※ 安定感：先発はQS率、救援は無失点率"] : [`※ 能力は${year}年に打席100以上の打者の中の順位（S＝上位5%〜G）`, ...(st.lg === "mlb" ? ["※ 走塁は走塁で稼いだ点、守備力は守備で防いだ点（捕手は捕球の指標）"] : [])];
+  if (x.small) notes.unshift(pit ? "※ 投球回が20未満のため、能力は参考値" : "※ 打席が100未満のため、能力は参考値");
+  return notes;
+}
 function featArea(p, sea) {
+  if (st.lg === "mlb") return mlbFeat(p, sea);
   if (!sea || sea.y !== 2026) return featBox(p, sea);
   const area = el("div");
   area.appendChild(el("div", "none", "読み込み中…"));
@@ -539,7 +565,7 @@ const STORY = {};
 // 年度別成績は、日本語版Wikipediaの年度別成績の表の値だけを出す(data/hub/wy_{リーグ}_{投手|野手}.json。tools/wiki/parse_years.py で作る)
 const WY = {};
 async function loadWiki() {
-  const key = `${st.lg}_${st.kind}`; if (WY[key]) return; try { const r = await fetch(`data/hub/wy_${key}.json?v=20270102u`); WY[key] = r.ok ? await r.json() : {}; } catch (e) { WY[key] = {}; }
+  const key = `${st.lg}_${st.kind}`; if (WY[key]) return; try { const r = await fetch(`data/hub/wy_${key}.json?v=20270102v`); WY[key] = r.ok ? await r.json() : {}; } catch (e) { WY[key] = {}; }
 }
 const wikiRows = (p) => ((WY[`${st.lg}_${st.kind}`] || {})[p.id] || {}).rows || [];
 const wikiCols = () => COLS[st.kind].filter(c => c[0] !== "war");      // WARはWikipediaの表にないので出さない
@@ -558,7 +584,7 @@ function wikiTotal(rows) {      // 通算は、表の各年の数字から計算
   return out;
 }
 async function loadStories() {      // リーグごと。投手・野手の両方で使う
-  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270102u`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
+  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270102v`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
 }
 const storyOf = (p) => STORY[st.lg] ? STORY[st.lg][p.id] : null;
 const BIG_TITLE = /MVP|沢村賞|サイ・ヤング|新人王/;
@@ -895,7 +921,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270102u`); if (!r.ok) throw new Error(r.status); const raw = (await r.json()).players; await Promise.all([loadStories(), loadWiki()]); cache[key] = unifyWiki(raw); }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270102v`); if (!r.ok) throw new Error(r.status); const raw = (await r.json()).players; await Promise.all([loadStories(), loadWiki()]); cache[key] = unifyWiki(raw); }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
