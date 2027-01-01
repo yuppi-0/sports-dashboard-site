@@ -66,6 +66,13 @@ function seasonTable(p) {
   const o = el("div"); o.append(w, el("p", "note", "5大リーグのみ。2025-26までは900分以上出たシーズンを掲載。"));
   return o;
 }
+function clubTable(p) {
+  const w = el("div", "scroll"), t = el("table"), th = el("thead"), h = el("tr"), tb = el("tbody");
+  ["年", "クラブ", "出場", "得点"].forEach(x => h.appendChild(el("th", "", x))); th.appendChild(h);
+  p.clubs.forEach(c => { const tr = el("tr"); c.forEach(v => tr.appendChild(el("td", "", v || "—"))); tb.appendChild(tr); });
+  t.append(th, tb); w.appendChild(t);
+  const o = el("div"); o.append(w, el("p", "note", `リーグ戦の出場と得点${p.clubsAsof ? `(${p.clubsAsof}時点)` : ""}。`)); return o;
+}
 function metricTable(abil, key) {      // 年度を横に並べる。能力の行はランク、指標の行は数字と順位
   const years = Object.keys(abil).sort().reverse(), w = el("div", "scroll"), t = el("table", "yt"), hr = el("tr"), th = el("thead"), tb = el("tbody");
   hr.appendChild(el("th", "", "能力・指標"));
@@ -103,15 +110,24 @@ function render(p) {
   if (!p.hand) w.appendChild(el("p", "note", "この選手の紹介は、数字から自動で作っています。"));
   const cols = el("div", "cols");
   const dl = el("dl", "basic");
-  [["生年月日", p.birth && (a && p.birth.includes("月") ? `${p.birth}(${a}歳)` : p.birth)], ["出身", p.from || p.nat], ["ポジション(先発)", p.positions.length ? p.positions.map(([n]) => n).join("、") : p.pos], ["身長", p.height], ["利き足", p.foot], [p.old ? "最後の所属" : "所属", `${p.team}(${p.lgJa || LGJA[p.league] || ""})`], ["英語表記", p.en === p.ja ? "" : p.en]].forEach(([k, v]) => { if (v) dl.append(el("dt", "", k), el("dd", "", v)); });
+  [["愛称", p.nick], ["生年月日", p.birth && (a && p.birth.includes("月") ? `${p.birth}(${a}歳)` : p.birth)], ["出身", p.from || p.nat], ["ポジション(先発)", p.positions.length ? p.positions.map(([n]) => n).join("、") : p.pos], ["身長", p.height], ["体重", p.weight], ["利き足", p.foot], [p.old ? "最後の所属" : "所属", `${p.team}(${p.lgJa || LGJA[p.league] || ""})`], ["背番号", p.number], ["育成", (p.youth || []).join(" → ")], ["英語表記", p.en === p.ja ? "" : p.en]].forEach(([k, v]) => { if (v) dl.append(el("dt", "", k), el("dd", "", v)); });
   cols.appendChild(box("basicbox" + (p.person.length ? "" : " wide"), "プロフィール", dl));
-  if (p.person.length) { const ul = el("ul"); p.person.forEach(x => ul.appendChild(el("li", "", x))); cols.appendChild(box("", "人物", ul)); }
+  const ulist = (items) => { const ul = el("ul"); items.forEach(x => ul.appendChild(el("li", "", x))); return ul; };
+  if (p.person.length) cols.appendChild(box("", "人物", ulist(p.person)));
   const line = el("ul", "line"), years = [];
   p.history.forEach(([y, t]) => { const z = years.find(x => x[0] === y); z ? z[1].push(t) : years.push([y, [t]]); });
   years.forEach(([y, ts]) => { const li = el("li"), c = el("div"); ts.forEach(t => c.appendChild(rich(t))); li.append(el("b", "", y), c); line.appendChild(li); });
   if (p.history.length) { const hist = box("wide", "経歴", line, true); if (!WIDE.matches) cols.prepend(hist); else cols.appendChild(hist); }      // スマホは経歴を先に
+  if (p.style && p.style.length) cols.appendChild(box("wide", "プレースタイル・評価", ulist(p.style)));
+  if (p.titles && p.titles.length) cols.appendChild(box("wide", "タイトル・表彰", ulist(p.titles)));
   cols.appendChild(box("wide", "年度別成績", seasonTable(p), !p.history.length));
+  if (p.clubs && p.clubs.length) cols.appendChild(box("wide", "所属クラブの歩み", clubTable(p)));
   w.appendChild(cols);
+  if (p.wiki) {      // 抜き出した文章の出典
+    const n = el("p", "note"), a = el("a", "", `Wikipedia「${p.wiki}」`);
+    a.href = "https://ja.wikipedia.org/wiki/" + encodeURIComponent(p.wiki.replace(/ /g, "_")); a.target = "_blank"; a.rel = "noopener noreferrer";
+    n.append("経歴・人物などの出典: ", a, "(CC BY-SA 4.0)をもとに抜粋"); w.appendChild(n);
+  }
 
   w.append(el("h3", "", "選手特徴"));
   const keys = Object.keys(p.abil).sort().reverse(), area = el("div"), tx = el("p", "tx");
