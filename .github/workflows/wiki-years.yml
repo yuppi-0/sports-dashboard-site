@@ -1,0 +1,21 @@
+name: wiki-years
+on:
+  push:
+    branches: ['claude/wiki-fetch-titles-years-*']
+    paths: ['tools/wiki/years.py', '.github/workflows/wiki-years.yml']
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python tools/wiki/years.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add tools/wiki/years_raw.json
+          git commit -m "wiki yearly stats" && git push
