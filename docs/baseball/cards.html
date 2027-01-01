@@ -7615,10 +7615,11 @@ document.addEventListener("click", (e) => {
   if(bb && backOrigin){
     const hash = backOrigin.hash;
     backOrigin = null;
-    location.hash = hash;                    // hashchange → applyHash が元のページへ戻す
+    location.replace(hash.charAt(0) === "#" ? hash : "#" + hash);      // 戻るボタンの履歴を増やさない。hashchange → applyHash が元のページへ戻す
   }
 });
 window.addEventListener("hashchange", applyHash);
+document.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a || e.defaultPrevented || e.button) return; e.preventDefault(); location.replace(a.getAttribute("href")); });      // ページ内の移動は、戻るボタンの履歴を増やさない
 
 (function init(){
   const h = parseHash();

@@ -51,7 +51,7 @@ iframe.on{display:block}
 <div class="stage" id="stage"></div>
 <script>
 (function () {
-  var VER = '20270102j';      // 画面を更新したら、この値も変える（古い表示がブラウザに残るのを防ぐ）
+  var VER = '20270102k';      // 画面を更新したら、この値も変える（古い表示がブラウザに残るのを防ぐ）
   var SRC = {games: 'index.html', cards: 'cards.html', 'lab-npb': 'draft-npb.html', 'lab-mlb': 'draft-mlb.html', hub: 'player-hub.html', cal: 'calendar.html'};
   var stage = document.getElementById('stage'), frames = {};
   var st = {tab: 'games', view: 'cum', league: 'npb', kind: 'b', farm: 'ichi'}, fixed = new WeakSet();
@@ -86,7 +86,8 @@ iframe.on{display:block}
       f.addEventListener('load', function () { apply(); setTimeout(apply, 1500); });
       stage.appendChild(f); frames[key] = f;
     } else if (hash) {
-      try { frames[key].contentWindow.location.hash = hash; } catch (e) { frames[key].src = SRC[key] + '?v=' + VER + hash; }
+      try { var w = frames[key].contentWindow; w.location.replace(w.location.href.split('#')[0] + (hash.charAt(0) === '#' ? hash : '#' + hash)); }      // 戻るボタンの履歴を増やさない
+       catch (e) { frames[key].src = SRC[key] + '?v=' + VER + hash; }
     }
     Object.keys(frames).forEach(function (k) { frames[k].classList.toggle('on', k === key); });
     ui(); apply();

@@ -535,7 +535,7 @@ const styleLines = (p, sea) => p.ai && p.ai.ov && sea && sea.y === 2026 ? String
 // ---- 読み物の形の紹介(data/hub/story_npb.json にある選手だけ): ひとこと → すごいところ → 人となり → 歩み ----
 const STORY = {};
 async function loadStories() {      // リーグごと。投手・野手の両方で使う
-  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270102j`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
+  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270102k`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
 }
 const storyOf = (p) => STORY[st.lg] ? STORY[st.lg][p.id] : null;
 const BIG_TITLE = /MVP|沢村賞|サイ・ヤング|新人王/;
@@ -766,7 +766,7 @@ function sideList(list) {
     const { p, v } = list[i]; st.sel = p.id;
     [...side.children].forEach((b, k) => { b.classList.toggle("on", k === i); if (k === i) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
     pane.textContent = ""; const c = card(p, v, seaOf(p), i + 1, true); pane.appendChild(c);
-    if (!WIDE) { const back = el("button", "back", "‹ 一覧"); back.type = "button"; back.addEventListener("click", () => history.back()); c.querySelector(".top").prepend(back); }
+    if (!WIDE) { const back = el("button", "back", "‹ 一覧"); back.type = "button"; back.addEventListener("click", closeDetail); c.querySelector(".top").prepend(back); }
     $("#pane").scrollTop = 0;
   };
   list.forEach(({ p, v }, i) => {
@@ -776,7 +776,7 @@ function sideList(list) {
     const m = el("span", "im"); if (s.t) m.appendChild(teamTag(s.t)); if (TEAM_COLOR[s.t]) b.style.setProperty("--tc", TEAM_COLOR[s.t]);
     m.appendChild(document.createTextNode(st.kind === "pitcher" ? roleWord(p, s) : (st.lg === "npb" && s.pos ? posName(s.pos) : "野手"))); who.appendChild(m); b.appendChild(who);
     if (col) { const k = el("span", "ik"); k.appendChild(el("b", null, fmt(v[col[0]], col[2]))); k.appendChild(el("span", null, col[1])); b.appendChild(k); }
-    b.addEventListener("click", () => { show(i); if (!WIDE) { document.documentElement.classList.add("dopen"); history.pushState({ detail: 1 }, "", location.href); } $("#pane").scrollTop = 0; });
+    b.addEventListener("click", () => { show(i); if (!WIDE) { document.documentElement.classList.add("dopen"); } $("#pane").scrollTop = 0; });
     side.appendChild(b);
   });
   closeDetail();
@@ -838,7 +838,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270102j`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270102k`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }

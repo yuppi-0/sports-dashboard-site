@@ -1,5 +1,5 @@
 "use strict";
-const VER = "20270102j", $ = (s) => document.querySelector(s);
+const VER = "20270102k", $ = (s) => document.querySelector(s);
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const WD = "日月火水木金土", cache = {};
 const st = { lg: "npb", mode: "day", day: "", month: "" };
@@ -15,7 +15,7 @@ let data;
 function openPlayer(p) {      // 選手まとめの、その選手を開く
   const hash = new URLSearchParams({ lg: st.lg, kind: p.k, year: "2026", id: p.id }).toString();
   if (window.parent !== window) window.parent.postMessage({ type: "goto", tab: "hub", hash }, location.origin);
-  else location.href = "player-hub.html#" + hash;
+  else location.replace("player-hub.html#" + hash);
 }
 const TEAM = { "阪神": "#ffe100", "巨人": "#f97709", "DeNA": "#0a8fd6", "広島": "#e5002d", "ヤクルト": "#00b463", "中日": "#2f6fd0", "ソフトバンク": "#f9c800", "日本ハム": "#4f9fe0", "オリックス": "#c4a24a", "楽天": "#b0253d", "西武": "#3a6fb8", "ロッテ": "#9aa4b2" };
 function dot(t) { const d = el("i", "tc"); if (TEAM[t]) d.style.background = TEAM[t]; return d; }
