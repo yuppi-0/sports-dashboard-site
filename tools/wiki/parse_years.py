@@ -4,7 +4,7 @@
 import gzip, json, os, re, sys, unicodedata
 
 H = "docs/baseball/data/hub/"
-NPB = {"巨人", "阪神", "中日", "DeNA", "横浜", "広島", "ヤクルト", "ソフトバンク", "ダイエー", "日本ハム", "ロッテ", "楽天", "西武", "オリックス", "近鉄", "大阪近鉄"}
+NPB = {"巨人", "阪神", "中日", "DeNA", "横浜", "広島", "ヤクルト", "ソフトバンク", "ダイエー", "日本ハム", "ロッテ", "楽天", "西武", "オリックス", "近鉄", "大阪近鉄", "大洋", "南海", "阪急"}
 MLB = set("ATH OAK ATL AZ ARI BAL BOS CHC CIN CLE COL CWS CHW DET HOU KC KCR LAA LAD MIA FLA MIL MIN NYM NYY PHI PIT SD SDP SEA SF SFG STL TB TBR TEX TOR WSH WSN MON ANA".split())
 # 表の列(年度・球団より後ろ)。投手は24列、打者は23列
 PIT = "g gs cg sho nbb w l s hld wpct bf ip h hr bb ibb hbp so wp bk r er era whip".split()
@@ -32,6 +32,15 @@ def team_name(head):
     if not m: return None
     return re.sub(r"<[^>]+>|\s", "", m[2] or m[1])
 
+# 名前が変わった球団は、表では「横浜DeNA」「ダイエーソフトバンク」「OAKATH」のように続けて書かれるので、年に合う名前にする
+RENAMED = {"大洋横浜": ((1992, "大洋"), (9999, "横浜")), "横浜DeNA": ((2011, "横浜"), (9999, "DeNA")), "大洋横浜DeNA": ((1992, "大洋"), (2011, "横浜"), (9999, "DeNA")),
+           "南海ダイエー": ((1988, "南海"), (9999, "ダイエー")), "ダイエーソフトバンク": ((2004, "ダイエー"), (9999, "ソフトバンク")), "南海ダイエーソフトバンク": ((1988, "南海"), (2004, "ダイエー"), (9999, "ソフトバンク")),
+           "阪急オリックス": ((1988, "阪急"), (9999, "オリックス")), "OAKATH": ((2024, "OAK"), (9999, "ATH")), "FLAMIA": ((2011, "FLA"), (9999, "MIA")), "ANALAA": ((2004, "ANA"), (9999, "LAA")), "MONWSH": ((2004, "MON"), (9999, "WSH"))}
+def current(team, year):
+    for until, name in RENAMED.get(team, ()):
+        if year <= until: return name
+    return team
+
 def tables(text):
     for m in re.finditer(r"\{\|.*?\n\s*\|\}", text, re.S): yield m[0]
 
@@ -57,7 +66,7 @@ def rows(text, cols):
             if year is None: continue
             v = {k: number(c) for k, c in zip(cols, cells)}
             if v.get("g") is None: continue
-            out.append({"y": year, "t": team, "total": total, "v": v})
+            out.append({"y": year, "t": current(team, year), "total": total, "v": v})
     return out
 
 def merge(items, pit):
