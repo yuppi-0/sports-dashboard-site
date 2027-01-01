@@ -253,14 +253,14 @@ function pitchNote(gs) {      // 球種の3つのランクを一言で
 }
 function gradeGrid(list) {      // 球種ごとのランク(G〜S)の表。投球割合の多い順
   const g = el("div", "grades"), t = el("table", "gt"), hr = el("tr");
-  [["球種", ""], ["投球割合", ""], [GRADE_COLS[0], "gv"], [GRADE_COLS[1], "gv"], ["振らせる", "gv"], [GRADE_COLS[2], "gv"], ["ひとこと", "gsay"]].forEach(([h, c]) => hr.appendChild(el("th", c, h)));
+  [["球種", ""], ["投球割合", ""], [GRADE_COLS[0], "gv"], [GRADE_COLS[1], "gv"], [GRADE_COLS[2], "gv"], ["ひとこと", "gsay"]].forEach(([h, c]) => hr.appendChild(el("th", c, h)));
   const th = el("thead"); th.appendChild(hr); t.appendChild(th);
-  list.slice().sort((a, b) => b[1] - a[1]).forEach(([name, pct, gs, chase]) => {
+  list.slice().sort((a, b) => b[1] - a[1]).forEach(([name, pct, gs]) => {
     const tb = el("tbody"), r = el("tr"), say = pitchNote(gs); r.appendChild(el("td", "gn1", name));
     const pc = el("td", "gp"), bar = el("span", "gbar"), fill = el("i"); fill.style.width = `${Math.min(pct * 2, 100)}%`; bar.appendChild(fill); pc.appendChild(bar); pc.appendChild(document.createTextNode(`${pct}%`)); r.appendChild(pc);
-    [gs[0], gs[1], chase || "-", gs[2]].forEach(v => { const td = el("td", "gv"); td.appendChild(el("b", "g g" + (v === "-" ? "n" : v), v)); r.appendChild(td); });
+    gs.forEach(v => { const td = el("td", "gv"); td.appendChild(el("b", "g g" + (v === "-" ? "n" : v), v)); r.appendChild(td); });
     r.appendChild(el("td", "gsay", say)); tb.appendChild(r);
-    const r2 = el("tr", "gsub"), td = el("td", null, say); td.colSpan = 6; r2.appendChild(td); tb.appendChild(r2);      // スマホは、ひとことを下の段に出す
+    const r2 = el("tr", "gsub"), td = el("td", null, say); td.colSpan = 5; r2.appendChild(td); tb.appendChild(r2);      // スマホは、ひとことを下の段に出す
     t.appendChild(tb);
   });
   g.appendChild(t);
@@ -528,7 +528,7 @@ const styleLines = (p, sea) => p.ai && p.ai.ov && sea && sea.y === 2026 ? String
 // ---- 読み物の形の紹介(data/hub/story_npb.json にある選手だけ): ひとこと → すごいところ → 人となり → 歩み ----
 const STORY = {};
 async function loadStories() {      // リーグごと。投手・野手の両方で使う
-  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270101y`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
+  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270101z`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
 }
 const storyOf = (p) => STORY[st.lg] ? STORY[st.lg][p.id] : null;
 const BIG_TITLE = /MVP|沢村賞|サイ・ヤング|新人王/;
@@ -771,7 +771,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270101y`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270101z`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
