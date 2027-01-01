@@ -8,7 +8,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -16,18 +15,16 @@ jobs:
       - name: 調べる
         run: |
           python - <<'PY'
-          import re, requests, json, sys
-          sys.path.insert(0,"rizin/scripts")
-          WH={"User-Agent":"dashboard-probe/1.0"}
-          api="https://ja.wikipedia.org/w/api.php"
-          j=requests.get(api,params={"action":"query","titles":"武尊","prop":"revisions","rvprop":"content|timestamp","rvslots":"main","redirects":1,"format":"json","formatversion":2},headers=WH,timeout=30).json()
-          pg=j["query"]["pages"][0]; r=pg["revisions"][0]
-          print("title",pg["title"],"timestamp",r["timestamp"],"redirects",j["query"].get("redirects"))
-          w=r["slots"]["main"]["content"]
-          for m in re.finditer(r"\n(=+[^=\n]+=+)",w): print("H",m.group(1))
-          i=w.find("== 戦績"); print(w[i:i+1800])
-          import rizin_update as ru
-          c=ru.parse_career(w) if hasattr(ru,"parse_career") else None
-          print(str(c)[:600])
-          print(json.dumps(json.load(open("docs/rizin/data/fighters.json"))["fighters"]["武尊"]["rec"]))
+          import re, requests, time
+          WH={"User-Agent":"sports-dashboard-research/1.0 (low rate)"}
+          def wt(host,t):
+              j=requests.get(f"https://{host}/w/api.php",params={"action":"query","titles":t,"prop":"revisions","rvprop":"content","rvslots":"main","redirects":1,"format":"json","formatversion":2},headers=WH,timeout=30).json()
+              p=j["query"]["pages"][0]
+              return p.get("revisions",[{}])[0].get("slots",{}).get("main",{}).get("content","")
+          w=wt("en.wikipedia.org","UFC 300"); print("EN UFC300",len(w)); i=w.find("==Results"); print(w[i:i+2500])
+          time.sleep(2)
+          w=wt("en.wikipedia.org","List of UFC events"); print("EN LIST",len(w)); i=w.find("Past events"); print(w[i:i+1800]); print(len(re.findall(r"\[\[UFC \d+",w)))
+          time.sleep(2)
+          w=wt("ja.wikipedia.org","UFC 300"); print("JA UFC300",len(w)); print(w[:1500])
+          w=wt("ja.wikipedia.org","UFCの大会一覧"); print("JA LIST",len(w)); print(w[:800])
           PY
