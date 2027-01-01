@@ -179,8 +179,8 @@ def person_wp(wp, name):
         if len(t) >= 8 and good(t): out.append(t if t.endswith("。") else t + "。")
     nk = nick_of(wp.get("box", {}))
     if nk: out.append(f"「{nk}」の呼び名がある。")
-    out += [t for t in wp.get("person", []) if good(t)][:4]
-    return list(dict.fromkeys(out))[:6]
+    out += [t for t in wp.get("person", []) if good(t)][:6]
+    return list(dict.fromkeys(out))[:9]
 
 def career_wp(wp):
     """Wikipediaの来歴から、試合結果以外の出来事(転向・移籍・王座など)"""

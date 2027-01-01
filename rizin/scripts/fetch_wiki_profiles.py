@@ -9,8 +9,12 @@ API = "https://ja.wikipedia.org/w/api.php"
 WH = {"User-Agent": "sports-dashboard-research/1.0 (batch, low rate)"}
 D = "docs/rizin/data/"
 
-PRIVATE = re.compile(r"結婚|離婚|再婚|入籍|婚約|妻|夫人|旦那|夫が|長男|次男|三男|長女|次女|子供|子ども|息子|娘|出産|妊娠|交際|恋人|彼女|彼氏|不倫|熱愛|父親|母親|実父|実母|両親|祖父|祖母|叔父|叔母|兄は|弟は|姉は|妹は|兄の|弟の|姉の|妹の|従兄|従弟|親族|家族|実家|"
+# 入れない文: 結婚・交際・出産・病気・事件・お金など（私生活）
+PRIVATE = re.compile(r"結婚|離婚|再婚|入籍|婚約|妻|夫人|旦那|夫が|出産|妊娠|交際|恋人|彼女|彼氏|不倫|熱愛|"
                      r"病気|入院|癌|がん|死去|死亡|逝去|自殺|うつ|鬱|逮捕|起訴|書類送検|容疑|有罪|不祥事|事件|暴行|薬物|大麻|覚醒剤|違法|賭博|炎上|パワハラ|セクハラ|訴訟|裁判|借金|年収|資産|純資産|身長は|血液型|誕生日|出典|要出典|参照")
+# 家族の話は、相手が格闘家・スポーツ選手などの場合だけ入れる（例:「叔父は総合格闘家の山本“KID”徳郁」）
+FAMILY = re.compile(r"父|母|祖父|祖母|叔父|叔母|伯父|伯母|兄|弟|姉|妹|従兄|従弟|甥|姪|長男|次男|三男|長女|次女|息子|娘|親族|家族|一族")
+ATHLETE = re.compile(r"格闘家|選手|ボクサー|レスラー|キックボクサー|力士|王者|チャンピオン|柔道|レスリング|相撲|空手|ムエタイ|オリンピック|五輪|アスリート|元プロ|ジム|道場|指導")
 
 
 def get(params):
@@ -125,6 +129,7 @@ def sentences(text, name):
             s = s.strip()
             if not (14 <= len(s) <= 110): continue
             if PRIVATE.search(s) or re.search(r"[?？]|\d+位|〔|\]|\[|http", s): continue
+            if FAMILY.search(s) and not ATHLETE.search(s): continue
             res.append(s)
     return res
 
@@ -135,7 +140,7 @@ def lead_sentence(text):
         p = clean(para)
         if len(p) < 20 or p.startswith(("{{", "|")): continue
         p = re.sub(r"^([^（(]{1,30})[（(][^）)]*[）)]", r"\1", p, count=1)
-        ss = [s for s in re.findall(r"[^。]+。", p) if not PRIVATE.search(s)]
+        ss = [s for s in re.findall(r"[^。]+。", p) if not PRIVATE.search(s) and not (FAMILY.search(s) and not ATHLETE.search(s))]
         return [s.strip() for s in ss[:3] if 12 <= len(s) <= 110]
     return []
 
@@ -155,15 +160,15 @@ def analyze(title, w):
     pm = re.search(r"[。、]([^。、（）「」]{2,12}?)出身", lead_txt)
     if pm and not (box.get("birth_place") or box.get("出身地") or box.get("出身")): box["birth_place"] = pm.group(1)
     for h, body in secs[1:]:
-        if re.search(r"私生活|家族|親族|交友|脚注|出典|関連|外部|獲得タイトル|表彰|入場曲|戦績|出演|著書|テレビ|CM|映画", h): continue
-        if re.search(r"人物|エピソード|特徴|ファイトスタイル|選手像|ファイト", h):
+        if re.search(r"脚注|出典|関連|外部|獲得タイトル|表彰|入場曲|戦績|出演|著書|テレビ|CM|映画", h): continue
+        if re.search(r"人物|エピソード|特徴|ファイトスタイル|選手像|ファイト|私生活|家族|親族|交友|関係|生い立ち|出自", h):
             person += sentences(body, title)
         elif re.search(r"来歴|経歴|略歴|生い立ち|格闘家として|プロ|デビュー|RIZIN|K-?1|UFC|DEEP|修斗|パンクラス|HERO|DREAM|PRIDE|全日本|国内|海外|キャリア|引退|アマチュア|新生|初期|王座|タイトル|GP|トーナメント", h):
             for s in sentences(body, title):
                 m = YEAR.match(s)
                 if m and KEEP.search(s): career.append([m.group(1), s])
     dedup = lambda xs: list(dict.fromkeys(xs))
-    return {"t": title, "box": {k: v[:120] for k, v in box.items() if k in BOXKEYS}, "lead": lead, "person": dedup(person)[:8], "career": [list(x) for x in dict.fromkeys(tuple(c) for c in career)][:12]}
+    return {"t": title, "box": {k: v[:120] for k, v in box.items() if k in BOXKEYS}, "lead": lead, "person": dedup(person)[:12], "career": [list(x) for x in dict.fromkeys(tuple(c) for c in career)][:12]}
 
 
 BOXKEYS = {"birth_date", "生年月日", "birth_place", "出身地", "出身", "height", "身長", "weight", "体重", "reach", "リーチ", "weight_class", "階級", "team", "所属", "チーム", "style", "バックボーン", "birth_name", "本名", "nickname", "通称", "愛称", "ニックネーム", "別名", "years_active", "活動期間", "stance", "fighting_out_of", "拠点"}
