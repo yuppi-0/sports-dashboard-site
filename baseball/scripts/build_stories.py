@@ -9,6 +9,7 @@ R = "docs/baseball/data/hub/"
 load = lambda f: json.load(open(f, encoding="utf-8"))
 WIKI = load("tools/wiki/basic.json")
 AWARDS = load("tools/wiki/awards.json")
+WY = {f"{lg}_{k}": load(R + f"wy_{lg}_{k}.json") for lg in ("npb", "mlb") for k in ("pitcher", "batter")}      # 年度別成績(Wikipedia)
 POS = {"捕": "捕手", "一": "一塁手", "二": "二塁手", "三": "三塁手", "遊": "遊撃手", "左": "外野手", "中": "外野手", "右": "外野手", "指": "指名打者", "打": "野手", "走": "野手"}
 MLB_TEAM = dict(x.split(":") for x in "ATH:アスレチックス ATL:ブレーブス AZ:Dバックス BAL:オリオールズ BOS:レッドソックス CHC:カブス CIN:レッズ CLE:ガーディアンズ COL:ロッキーズ CWS:ホワイトソックス DET:タイガース HOU:アストロズ KC:ロイヤルズ LAA:エンゼルス LAD:ドジャース MIA:マーリンズ MIL:ブルワーズ MIN:ツインズ NYM:メッツ NYY:ヤンキース PHI:フィリーズ PIT:パイレーツ SD:パドレス SEA:マリナーズ SF:ジャイアンツ STL:カージナルス TB:レイズ TEX:レンジャーズ TOR:ブルージェイズ WSH:ナショナルズ".split())
 BIG = re.compile("MVP|沢村賞|サイ・ヤング|新人王|首位打者|本塁打王")
@@ -97,21 +98,21 @@ def award_lines(lg, p, aw, full, history):
         out.append([str(y), f"{pre}*{what}*に到達した。" if what.startswith("通算") else f"{pre}*{what}*を達成した。"])
     return sorted(out, key=lambda h: h[0])
 
-def season_line(pit, s):
-    v = lambda k: s.get(k) or 0
-    g = v("g")
-    if not g:      # MLBの投手は登板数がないので、投球回で書く
-        if pit and v("ip") >= 1 and s.get("era") is not None:
-            w = int(s["ip"]); f = round((s["ip"] - w) * 10)
-            return f"2026年は{w}回{'' if not f else ('1/3' if f < 5 else '2/3')}を投げ、防御率{s['era']:.2f}"
-        return ""
+def season_line(pit, rows):
+    """画面の年度別成績の表(Wikipedia。2026年の未掲載分は手元の値)の2026年の行から、ひとことの成績の部分を作る"""
+    x = next((r for r in rows if r["y"] == 2026), None)
+    if not x: return ""
+    v = lambda x, k: x.get(k) or 0
+    y = 2026
+    g = v(x, "g")
+    if not g: return ""
     if pit:
-        era = f"{s['era']:.2f}" if s.get("era") is not None else None
-        if v("w") and v("ip") / g >= 3.5 and era: return f"2026年は{v('w')}勝、防御率{era}"
-        return f"2026年は{g}試合に登板" + (f"し、防御率{era}" if era else "")
-    if v("pa") >= 100 and s.get("avg") is not None:
-        return f"2026年は打率{('%.3f' % s['avg']).lstrip('0')}" + (f"、{v('hr')}本塁打" if v("hr") else "")
-    return f"2026年は{g}試合に出場"
+        era = f"{x['era']:.2f}" if x.get("era") is not None else None
+        if v(x, "w") and v(x, "ip") / g >= 3.5 and era: return f"{y}年は{v(x, 'w')}勝、防御率{era}"
+        return f"{y}年は{g}試合に登板" + (f"し、防御率{era}" if era else "")
+    if v(x, "pa") >= 100 and x.get("avg") is not None:
+        return f"{y}年は打率{('%.3f' % x['avg']).lstrip('0')}" + (f"、{v(x, 'hr')}本塁打" if v(x, "hr") else "")
+    return f"{y}年は{g}試合に出場"
 
 NPB_PREF = ("読売", "阪神", "中日", "横浜", "広島", "東京ヤクルト", "福岡", "北海道", "千葉ロッテ", "東北楽天", "オリックス", "埼玉西武")
 NPB_NAMES = ("ジャイアンツ", "タイガース", "ドラゴンズ", "ベイスターズ", "カープ", "スワローズ", "ホークス", "ファイターズ", "マリーンズ", "イーグルス", "バファローズ", "ライオンズ")
@@ -157,7 +158,7 @@ def build(lg):
             verb = "に選ばれた" if name in ("MVP", "新人王") else ("を受賞した" if name not in TITLES else "を獲得した")
             one = f"{y}年の新人王、{t}の{role}" if name == "新人王" else f"{when}{name}{verb}、{t}の{role}"
         else:
-            line = season_line(pit, s)
+            line = season_line(pit, WY.get(f"{lg}_{kind}", {}).get(i, {}).get("rows", []))
             one = f"{t}の{role}。{line}" if line else f"{t}の{role}"
         basic = []
         if ok:
@@ -187,9 +188,14 @@ def build(lg):
         if ok and npb and pro and not hist:
             j = next(((n, y) for n, y in pro if n.startswith(NPB_PREF) and n.endswith(NPB_NAMES)), None)
             if j: hist.append([str(j[1]), f"{j[0]}に入団した。"])
-        years = [x for x in p["seasons"]]
-        for a, b in zip(years, years[1:]):
-            if a.get("t") and b.get("t") and a["t"] != b["t"]: hist.append([str(b["y"]), f"{MLB_TEAM.get(b['t'], b['t'])}に移籍した。"])
+        # 移籍: Wikipediaの基本情報の経歴欄にある球団と開始年から
+        clubs = []
+        for n, y in pro:
+            club = n.startswith(NPB_PREF) and n.endswith(NPB_NAMES) if npb else any(t in n for t in MLB_TEAM.values())
+            if club and (not clubs or clubs[-1][0] != n): clubs.append((n, y))
+            elif not club and npb and any(t in n for t in MLB_TEAM.values()) and (not clubs or clubs[-1][0] != n): clubs.append((n, y))
+        if ok:
+            for n, y in clubs[1:]: hist.append([str(y), f"{n}に移籍した。"])
         hist.sort(key=lambda h: h[0])
         out[i] = {"one": one, "basic": basic, "history": hist, "person": [], "page": w["title"] if ok else None, "auto": 1}
     # 受賞と通算の節目は、手で書いた分にも足す
