@@ -222,6 +222,31 @@ def split_top(t):
     return out
 
 
+def fight_lines(w):
+    """wikitextから、見出しの行と {{Fight-cont|…}} を出てくる順に取り出す。
+    1つのテンプレートが複数行にまたがる場合や、1行に複数並ぶ場合も1件ずつ正しく取る（以前は行単位で読んでいて取りこぼしがあった）"""
+    out = []
+    pat = re.compile(r"^=+[^=\n][^\n]*?=+[ \t]*$|\{\{Fight-cont\|", re.M)
+    pos = 0
+    while True:
+        m = pat.search(w, pos)
+        if not m:
+            break
+        if m.group(0).startswith("{{"):
+            i, depth = m.start(), 0
+            j = i
+            while j < len(w):
+                if w.startswith("{{", j): depth += 1; j += 2
+                elif w.startswith("}}", j):
+                    depth -= 1; j += 2
+                    if depth == 0: break
+                else: j += 1
+            out.append(re.sub(r"\s*\n\s*", " ", w[i:j]).strip()); pos = max(j, m.end())
+        else:
+            out.append(m.group(0).strip()); pos = m.end()
+    return out
+
+
 def parse_career(w):
     rec = None
     m = re.search(r"\{\{MMA recordbox(.*?)\n?\|?\}\}", w, re.S | re.I)
@@ -233,8 +258,7 @@ def parse_career(w):
                "l": [g("koloss"), g("subloss"), g("decloss"), g("otherloss") + g("dqloss")]}
     rows = []
     kind = "mma"        # 戦績表のどの見出しの下にある試合か（mma / kick / box / ex / amateur）
-    for line in w.split("\n"):
-        line = line.strip()
+    for line in fight_lines(w):
         hm = re.match(r"^=+\s*(.+?)\s*=+$", line)
         if hm:
             h = hm.group(1)
@@ -243,8 +267,6 @@ def parse_career(w):
             elif re.search("ボクシング", h): kind = "box"
             elif re.search("プロレス|エキシビ|ミックスマッチ", h): kind = "ex"
             elif re.search("総合|MMA", h): kind = "mma"
-            continue
-        if not line.startswith("{{Fight-cont|") or not line.endswith("}}"):
             continue
         if kind == "amateur":
             continue                      # アマチュアの試合はプロの戦績に含めない
@@ -262,7 +284,15 @@ def parse_career(w):
         rows.append({"k": kind, "r": mk, "o": re.sub(r"^:?[a-z]{2,3}:", "", re.sub(r"\s+", " ", clean(f[1]))), "ow": lk.group(1).strip() if lk else "", "m": clean(f[2]), "e": ev.strip(), "n": note,
                      "d": "%s-%02d-%02d" % (dm.group(1), int(dm.group(2)), int(dm.group(3)))})
     if not rec and rows:
-        rec = {"W": sum(r["r"] == "W" for r in rows), "L": sum(r["r"] == "L" for r in rows), "D": sum(r["r"] == "D" for r in rows), "N": sum(r["r"] == "N" for r in rows), "w": [0, 0, 0, 0], "l": [0, 0, 0, 0]}
+        km = re.search(r"\{\{(?:Kickboxing|Muay Thai|Boxing) ?record ?box(.*?)\n\|?\}\}", w, re.S | re.I)
+        if km and all(r["k"] in ("kick", "ex", "amateur") for r in rows):     # キックだけの選手は、キックの戦績表の合計を使う（エキシビションは含まれない）
+            kv = {k.strip().lower(): v.strip() for k, v in re.findall(r"\|\s*([A-Za-z ]+?)\s*=\s*([^\n|]*)", km.group(1))}
+            g = lambda k: int(re.match(r"\d+", kv.get(k, "") or "x").group(0)) if re.match(r"\d+", kv.get(k, "") or "x") else 0
+            if g("wins") + g("losses") + g("draws") > 0:
+                rec = {"W": g("wins"), "L": g("losses"), "D": g("draws"), "N": g("no contests"), "w": [0, 0, 0, 0], "l": [0, 0, 0, 0]}
+    if not rec and rows:
+        rows_p = [r for r in rows if r["k"] != "ex"]      # エキシビションは勝敗に入れない
+        rec = {"W": sum(r["r"] == "W" for r in rows_p), "L": sum(r["r"] == "L" for r in rows_p), "D": sum(r["r"] == "D" for r in rows_p), "N": sum(r["r"] == "N" for r in rows_p), "w": [0, 0, 0, 0], "l": [0, 0, 0, 0]}
     return rec, rows
 
 
