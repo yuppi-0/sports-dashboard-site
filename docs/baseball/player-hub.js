@@ -539,7 +539,7 @@ const STORY = {};
 // 年度別成績は、日本語版Wikipediaの年度別成績の表の値だけを出す(data/hub/wy_{リーグ}_{投手|野手}.json。tools/wiki/parse_years.py で作る)
 const WY = {};
 async function loadWiki() {
-  const key = `${st.lg}_${st.kind}`; if (WY[key]) return; try { const r = await fetch(`data/hub/wy_${key}.json?v=20270102q`); WY[key] = r.ok ? await r.json() : {}; } catch (e) { WY[key] = {}; }
+  const key = `${st.lg}_${st.kind}`; if (WY[key]) return; try { const r = await fetch(`data/hub/wy_${key}.json?v=20270102r`); WY[key] = r.ok ? await r.json() : {}; } catch (e) { WY[key] = {}; }
 }
 const wikiRows = (p) => ((WY[`${st.lg}_${st.kind}`] || {})[p.id] || {}).rows || [];
 const wikiCols = () => COLS[st.kind].filter(c => c[0] !== "war");      // WARはWikipediaの表にないので出さない
@@ -558,7 +558,7 @@ function wikiTotal(rows) {      // 通算は、表の各年の数字から計算
   return out;
 }
 async function loadStories() {      // リーグごと。投手・野手の両方で使う
-  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270102q`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
+  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270102r`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
 }
 const storyOf = (p) => STORY[st.lg] ? STORY[st.lg][p.id] : null;
 const BIG_TITLE = /MVP|沢村賞|サイ・ヤング|新人王/;
@@ -651,6 +651,20 @@ function tidy(list) {      // 同じ年に同じ数字を2回書かないよう�
     // 野手の自身最多(本塁打・安打・盗塁)と、出場数の文も1つに
     const g = find(/自身最多となる\*\d+試合\*に出場し、打率/), best = ts.map((t, i) => [t && t.match(/^(.*?)自身最多の(\*\d+(?:本塁打|安打|盗塁)\*)をマークした。$/), i]).filter(v => v[0]);
     if (g >= 0 && best.length) { ts[g] = `${best[0][0][1]}自身最多の${best.map(v => v[0][2]).join("、")}をマークし、打率${ts[g].match(/打率(\.\d+|\d\.\d+)/)[1]}を残した。`; best.forEach(v => { ts[v[1]] = null; }); }
+    // 野手の「自身最多」が2つ以上あるときは1文に
+    const bests = ts.map((t, i) => [t && t.match(/^(.*?)自身最多の(\*\d+(?:本塁打|安打|盗塁)\*)をマークした。$/), i]).filter(v => v[0]);
+    if (bests.length > 1) { ts[bests[0][1]] = `${bests[0][0][1]}自身最多の${bests.map(v => v[0][2]).join("、")}をマークした。`; bests.slice(1).forEach(v => { ts[v[1]] = null; }); }
+    // タイトルを取った年の同じ数字は、タイトルの文に入れる
+    [[/本塁打王/, /^(?:シーズン|.*?自身最多の)\*(\d+本塁打)\*(?:を放った|をマークした)。$/], [/打点王/, /^\*(\d+打点)\*を挙げた。$/], [/最多勝/, /^(?:シーズン|.*?自身最多の)\*(\d+勝)\*をマークした。$/],
+     [/最多安打/, /^(?:シーズン|.*?自身(?:最多の|初となる))\*(\d+安打)\*(?:を放った|をマークした)。$/], [/盗塁王/, /^(?:シーズン|.*?自身(?:最多の|初となる))\*(\d+盗塁)\*(?:を記録した|をマークした)。$/],
+     [/最多奪三振/, /^シーズン\*(\d+奪三振)\*を記録した。$/], [/最多セーブ/, /^(?:シーズン|.*?自身最多の)\*(\d+セーブ)\*(?:を挙げた|をマークした)。$/]].forEach(([title, num]) => {
+      const i = ts.findIndex(t => t && title.test(t) && /(獲得した|選ばれた)。$/.test(t)); if (i < 0 || /\d+(本塁打|打点|勝|奪三振|セーブ|安打|盗塁)\*?[でを、]/.test(ts[i].replace(/\d+(度目|年連続)/g, "")) && num.test(ts[i])) return;
+      const j = ts.findIndex((t, k) => t && k !== i && num.test(t)); if (j < 0) return;
+      const m = ts[j].match(num), pre = ts[i].match(/^\*(\d+[^*]*)\*で、/);
+      ts[i] = pre ? ts[i].replace(/^\*(\d+[^*]*)\*で、/, `*${pre[1]}、${m[1]}*で、`) : `*${m[1]}*で、` + ts[i]; ts[j] = null; });
+    // 最優秀防御率の年の「規定投球回に到達し、防御率」は、タイトルの文に入れる
+    { const i = ts.findIndex(t => t && /最優秀防御率/.test(t) && /獲得した。$/.test(t) && !/防御率\d/.test(t)), j = ts.findIndex(t => t && /^規定投球回に到達し、\*?防御率[\d.]+/.test(t));
+      if (i >= 0 && j >= 0) { ts[i] = `*防御率${ts[j].match(/防御率([\d.]+\d)/)[1]}*で、` + ts[i]; ts[j] = null; } }
     // 規定投球回の文が2つあれば1つに
     const q = ts.findIndex(t => t && /自身初となる\*規定投球回\*に到達した。$/.test(t)), r = ts.findIndex(t => t && /^規定投球回に到達し、/.test(t));
     if (q >= 0 && r >= 0) { ts[q] = ts[q].replace("に到達した。", "に到達し、") + ts[r].replace(/^規定投球回に到達し、/, ""); ts[r] = null; }
@@ -881,7 +895,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270102q`); if (!r.ok) throw new Error(r.status); const raw = (await r.json()).players; await Promise.all([loadStories(), loadWiki()]); cache[key] = unifyWiki(raw); }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270102r`); if (!r.ok) throw new Error(r.status); const raw = (await r.json()).players; await Promise.all([loadStories(), loadWiki()]); cache[key] = unifyWiki(raw); }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
