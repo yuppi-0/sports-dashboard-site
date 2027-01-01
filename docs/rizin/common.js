@@ -106,7 +106,7 @@ var RZ = (function () {
     return 'その他';
   }
   function recStr(o) { return o.W + '勝' + o.L + '敗' + (o.D ? o.D + '分' : '') + (o.N ? o.N + 'NC' : ''); }
-  return {videoHtml: videoHtml, org: org, jpDate: jpDate, resultText: resultText, load: load, esc: esc, flag: flag, videoLink: videoLink, recStr: recStr};
+  return {mclass: mclass, videoHtml: videoHtml, org: org, jpDate: jpDate, resultText: resultText, load: load, esc: esc, flag: flag, videoLink: videoLink, recStr: recStr};
 })();
 // 動画をその場で再生（埋め込みが禁止されている動画は「YouTubeで開く」から見られる）
 (function () {

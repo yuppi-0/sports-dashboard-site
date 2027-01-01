@@ -52,6 +52,7 @@ h3{font-size:14px;margin:6px 0}
  .right h2{display:flex;align-items:center;gap:10px;font-size:20px}.right .back{flex:none;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-size:13px}
  .cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.card{padding:7px 2px}.card b{font-size:18px}.card span{font-size:10px;line-height:1.35;display:block}
 }
+.pk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:start;border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;background:var(--panel)}.pk-b{grid-column:1;grid-row:1;display:flex;align-items:center;gap:6px;min-width:0}.pk-o{font-size:14px;min-width:0;overflow-wrap:anywhere}.pk-v{grid-column:2;grid-row:1/3}.pk-m{grid-column:1;grid-row:2;font-size:12px;color:var(--dim);line-height:1.6;min-width:0}.pk-m .fct{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.pk-m .fct span{font-size:11px;border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:#b9c6e4;background:#0b1426}
 </style></head><body>
 <div class="wrap"><div class="left"><div class="tools"><input id="q" type="search" placeholder="選手名で検索" autocomplete="off"><select id="so" aria-label="並び順"><option value="n">試合数</option><option value="w">勝ち数</option><option value="r">勝率</option><option value="l">最近の試合順</option></select></div><div class="tools sub"><div class="seg" id="seg"><button data-m="all" aria-pressed="true">通算（RIZIN以外含む）</button><button data-m="rizin" aria-pressed="false">RIZINのみ</button></div></div><div class="list" id="list"><div class="msg">読み込み中…</div></div></div>
 <div class="right" id="det"><div class="msg">左の一覧から選手をえらんでください</div></div></div>
@@ -81,20 +82,47 @@ function bars(m,cls,title){
 var STORY={};
 function hl(t){return E(t).replace(/\*([^*]+)\*/g,'<em>$1</em>')}      // *で囲んだ所は色を変える
 function part(key,title,body){      // スマホは経歴だけ開き、ほかは押して開く
-  var open=key==='hist'||!matchMedia('(max-width:900px)').matches;
+  var open=key==='pick'||!matchMedia('(max-width:900px)').matches;
   return '<section class="s-'+key+'"><details'+(open?' open':'')+'><summary><h4>'+title+'</h4></summary>'+body+'</details></section>';
 }
 function withAge(t){      // 開いた日の満年齢を足す
   var m=String(t).match(/^(\d{4})年(\d+)月(\d+)日$/);if(!m)return t;var n=new Date(),a=n.getFullYear()-m[1]-((n.getMonth()+1<+m[2]||(n.getMonth()+1===+m[2]&&n.getDate()<+m[3]))?1:0);return t+'（'+a+'歳）';
 }
+function pickFights(o){
+  var v=V(o),notes={};
+  if(o.career)o.career.fights.forEach(function(x){if(x.n)notes[x.d]=x.n});
+  var cnt={};v.fights.forEach(function(x){cnt[x.op.n]=(cnt[x.op.n]||0)+1});
+  var sc=v.fights.map(function(x){
+    var f=x.f,n=notes[f.e.date]||(/【(.+)】/.exec(f.e.title)||[])[1]||'',tg=[],s=0,og=RZ.org(f.e.title);
+    if(/タイトル|王座|決定戦/.test(n)){s+=6;tg.push('タイトル戦・王座決定戦')}
+    else if(/グランプリ|トーナメント|決勝/.test(n)){s+=4;tg.push('グランプリ・トーナメント')}
+    var op=D.byName[x.op.n];
+    if(op&&op.career&&op.W>=20&&op.W/Math.max(1,op.W+op.L)>=0.7){s+=3;tg.push('強豪との対戦（相手は通算'+op.W+'勝）')}
+    if(cnt[x.op.n]>1){s+=2;tg.push('再戦')}
+    var fin=/^\s*1R/.test(f.m||'')||f.rd===1;
+    if(fin&&(RZ.mclass?RZ.mclass(f.m||f.mc||''):'')!=='判定'&&/KO|TKO|一本|絞|固め|アーム|ロック|チョーク/.test((f.m||'')+(f.mc||''))){s+=2;tg.push('1ラウンド決着')}
+    if(f.v){s+=3;tg.push('動画あり')}
+    if(x.me.r==='W')s+=1;
+    if(og==='RIZIN')s+=1;
+    return {x:x,s:s,tg:tg};
+  }).filter(function(c){return c.s>=4}).sort(function(a,b){return b.s-a.s||(a.x.f.e.date<b.x.f.e.date?1:-1)});
+  var top=sc.slice(0,3);     // 勝った試合を最低1つ入れる（負け試合ばかりに偏らないように）
+  if(top.length===3&&!top.some(function(c){return c.x.me.r==='W'})){var w=sc.slice(3).filter(function(c){return c.x.me.r==='W'})[0];if(w)top[2]=w}
+  return top;
+}
+function pickHtml(o){
+  var ps=pickFights(o);if(!ps.length)return '';
+  return ps.map(function(c){var x=c.x,f=x.f;
+    return '<div class="pk"><div class="pk-b"><span class="badge '+x.me.r+'">'+({W:'勝',L:'負',D:'分',N:'NC'}[x.me.r])+'</span><span class="pk-o">vs <b>'+E(x.op.n)+'</b></span></div><div class="pk-m"><div>'+E(RZ.jpDate(f.e.date))+'　'+E(f.e.title)+'</div><div>'+E(RZ.resultText(f))+'</div><div class="fct">'+c.tg.map(function(t){return '<span>'+E(t)+'</span>'}).join('')+'</div></div><div class="pk-v">'+RZ.videoHtml(f)+'</div></div>'}).join('')+'<div class="note">勝敗・大会の格・相手の実績・再戦・決着・動画の有無から、自動で選んでいます。</div>';
+}
 function profHtml(o){
-  var x=STORY[o.name];if(!x)return {head:'',body:''};
+  var x=STORY[o.name];if(!x){var pk0=pickHtml(o);return {head:'',body:pk0?'<div class="st">'+part('pick','ピックアップ試合',pk0)+'</div>':''}}
   var basic=x.basic.length?part('basic','プロフィール','<dl>'+x.basic.map(function(b){return '<dt>'+E(b[0])+'</dt><dd>'+E(b[0]==='生年月日'?withAge(b[1]):b[1])+'</dd>'}).join('')+'</dl>'):'';
   var person=x.person.length?part('person','人物','<ul>'+x.person.map(function(t){return '<li>'+E(t)+'</li>'}).join('')+'</ul>'):'';
   var years=[];x.history.forEach(function(h){var l=years[years.length-1];if(l&&l[0]===h[0])l[1].push(h[1]);else years.push([h[0],[h[1]]])});
-  var hist=years.length?part('hist','経歴','<ol>'+years.map(function(y){return '<li><b>'+E(y[0])+'</b><div>'+y[1].map(function(t){return '<p>'+hl(t)+'</p>'}).join('')+'</div></li>'}).join('')+'</ol>'):'';
+  var pk=pickHtml(o),hist=pk?part('pick','ピックアップ試合',pk):'';
   var src=x.page?'<a href="https://ja.wikipedia.org/wiki/'+encodeURIComponent(x.page)+'" target="_blank" rel="noopener noreferrer">Wikipedia</a>を参照':'試合記録';
-  // 紹介(ひとこと → 経歴 → プロフィール・人物)を一番上にまとめ、その下に成績と試合
+  // 紹介(ひとこと → ピックアップ試合 → プロフィール・人物)を一番上にまとめ、その下に成績と試合
   return {head:'<h3 class="sec">選手紹介</h3><div class="st"><p class="one">'+E(x.one)+'</p></div>',body:'<div class="st"><div class="cols'+(basic||person?'':' one-col')+'">'+(basic||person?'<div>'+basic+person+'</div>':'')+'<div>'+hist+'</div></div><div class="note">出典：'+src+'</div></div>'};
 }
 function show(name){
