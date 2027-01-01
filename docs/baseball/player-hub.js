@@ -524,7 +524,7 @@ const styleLines = (p, sea) => p.ai && p.ai.ov && sea && sea.y === 2026 ? String
 // ---- 読み物の形の紹介(data/hub/story_npb.json にある選手だけ): ひとこと → すごいところ → 人となり → 歩み ----
 const STORY = {};
 async function loadStories() {      // リーグごと。投手・野手の両方で使う
-  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270101p`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
+  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270101q`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
 }
 const storyOf = (p) => STORY[st.lg] ? STORY[st.lg][p.id] : null;
 const BIG_TITLE = /MVP|沢村賞|サイ・ヤング|新人王/;
@@ -546,6 +546,27 @@ function seasonMarks(p, x) {      // 経歴に足す、成績の節目(1年目�
     const best = ss.reduce((a, s) => v(s) > v(a) ? s : a, ss[0]);
     if (ss.length > 1 && v(best) >= minBest && best !== f && best !== rookie) add(best.y, re, `${head}自身最多の*${v(best)}${unit}*をマークした。`);
   });
+  // 初めて規定投球回・規定打席に届いた年(記録がその前の年からある場合だけ「自身初」と言える)
+  {
+    const games = (y) => !npb ? 162 : y === 2020 ? 120 : y <= 2006 ? 146 : y <= 2014 ? 144 : 143;
+    const reached = (s) => pit ? (s.ip || 0) >= games(s.y) : (s.pa || 0) >= Math.floor(games(s.y) * 3.1), what = pit ? "規定投球回" : "規定打席";
+    const f = ss.find(reached);
+    if (f && !x.history.some(h => h[1].includes(what))) out.push([String(f.y), f === rookie ? `プロ1年目で*${what}*に到達した。` : `${head}自身初の*${what}*に到達した。`]);
+  }
+  // キャリアハイのシーズン: 救援は登板数、先発は投球回、野手は出場数が自身最多の年
+  if (ss.length > 1) {
+    const top = (k) => ss.reduce((a, s) => (s[k] || 0) > (a[k] || 0) ? s : a, ss[0]), seen = (y) => x.history.some(h => Number(h[0]) === y && /試合に登板|試合に出場|回を投げ/.test(h[1]));
+    let y = null, text = "";
+    if (pit) {
+      const g = top("g"), ip = top("ip"), last = ss.filter(s => roleOf(s) === "先発").length * 2 > ss.length;      // 先発の年が多ければ投球回で見る
+      if (last && (ip.ip || 0) >= 50 && ip.era != null) { const w = Math.floor(ip.ip), f = Math.round((ip.ip - w) * 10); y = ip.y; text = `${head}自身最多となる*${w}回${f ? (f < 5 ? "1/3" : "2/3") : ""}*を投げ、防御率${fmt(ip.era, 2)}をマークした。`; }
+      else if (!last && (g.g || 0) >= 20 && g.era != null) { y = g.y; text = `${head}自身最多となる*${g.g}試合*に登板し、防御率${fmt(g.era, 2)}をマークした。`; }
+    } else {
+      const g = top("g");
+      if ((g.g || 0) >= 50 && g.avg != null) { y = g.y; text = `${head}自身最多となる*${g.g}試合*に出場し、打率${fmt(g.avg, 3)}、${g.hr || 0}本塁打をマークした。`; }
+    }
+    if (y && !seen(y)) out.push([String(y), text]);
+  }
   return out;
 }
 function ageNow(y, m, d) {      // 開いた日の満年齢
@@ -743,7 +764,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270101p`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270101q`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
