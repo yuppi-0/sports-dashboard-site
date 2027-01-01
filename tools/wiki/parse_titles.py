@@ -36,6 +36,7 @@ def parse(raw, lg):
             if re.search("NPB|日本プロ野球|^日本", title): league = "NPB"
             elif re.search("MLB|メジャー", title) and "マイナー" not in title: league = "MLB"
             elif re.search("MiLB|マイナー|KBO|CPBL|韓国|台湾|メキシコ|独立|アマ|高校|大学|社会人|国際|代表|その他", title) and not (sec == "記録" and "その他" in title): league = None
+            if re.search("日米|NPB[/・+＋]MLB|MLB[/・+＋]NPB", title): league = None      # 日米などの合算は、別の通算なので載せない
             sub = title; continue
         if not line.startswith("*") or not league: continue
         t = plain(line.lstrip("*: "))
@@ -53,7 +54,7 @@ def parse(raw, lg):
             name = next((n for n, p in NAMES if re.fullmatch(p, re.sub(r"\s*[（(].*?[)）]", "", m[1]).strip())), None)
             if not name: continue
             for y in years(m[2]): aw.setdefault((league, name), set()).add(y)
-    return {"aw": sorted([y, lgx, n] for (lgx, n), ys in aw.items() for y in ys), "marks": sorted(marks)}
+    return {"aw": sorted([y, lgx, n] for (lgx, n), ys in aw.items() for y in ys), "marks": sorted({(lgx, w): [y, lgx, w] for y, lgx, w in sorted(marks)}.values())}      # 同じ節目が2回あるときは後の年(先の年は合算の記録)
 
 def main():
     raw = json.load(open(sys.argv[1], encoding="utf-8"))
