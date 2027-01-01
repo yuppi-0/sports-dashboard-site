@@ -392,7 +392,7 @@ function heat(s, key) {
   if (v == null || (!rate && (!HEAT[st.kind].count.includes(key) || !v))) return null;
   if (rate && (pit ? (s.ip || 0) < 20 : (s.pa || 0) < 100)) return null;      // 出場が少ない年の比率は、色を付けない
   const id = `${st.lg}_${st.kind}_${s.y}_${key}`;
-  if (!heatCache[id]) heatCache[id] = players.map(p => p.seasons.find(x => x.y === s.y)).filter(x => x && x[key] != null && (pit ? (x.ip || 0) >= 30 : (x.pa || 0) >= 200)).map(x => x[key]).sort((a, b) => a - b);
+  if (!heatCache[id] || !heatCache[id].length) heatCache[id] = players.map(p => wikiRows(p).find(x => x.y === s.y)).filter(x => x && x[key] != null && (pit ? (x.ip || 0) >= 30 : (x.pa || 0) >= 200)).map(x => x[key]).sort((a, b) => a - b);
   const a = heatCache[id]; if (a.length < 30) return null;
   let lo = 0, hi = 0; a.forEach(x => { if (x < v) lo++; if (x <= v) hi++; });
   let r = (lo + hi) / 2 / a.length; if (LOW_BETTER[st.kind].has(key)) r = 1 - r;
@@ -400,7 +400,7 @@ function heat(s, key) {
   return t && (rate || t.startsWith("top")) ? "h " + t : null;
 }
 function detail(p, sea) {
-  const d = el("div", "det"), cols = colsNow(), lab = {};
+  const d = el("div", "det"), cols = wikiCols(), lab = {}, rows = wikiRows(p);
   (p.aw || []).forEach(([y, t]) => (lab[y] = lab[y] || []).push(t));
   const stats = el("div");      // 経歴や人物と同じ開閉できる枠(スマホは閉じた状態、PCは開いたまま)
   const ybox = el("div", "story ystats"), ysec = el("section", "s-stats"), yd = el("details"), ysum = el("summary"); yd.open = WIDE; ysum.appendChild(el("h4", null, "年度別成績")); yd.appendChild(ysum); ysec.appendChild(yd); ybox.appendChild(ysec);
@@ -409,9 +409,11 @@ function detail(p, sea) {
   ["年", "チーム", ...(aged ? ["年齢"] : []), ...cols.map(c => c[1]), "タイトル"].forEach(h => hr.appendChild(el("th", null, h)));
   const th = el("thead"); th.appendChild(hr); t.appendChild(th);
   const tb = el("tbody");
-  p.seasons.forEach(s => { const L = lab[s.y] || [], r = el("tr"); [s.y, s.t, ...(aged ? [ageOf(p, s.y)] : []), ...cols.map(c => fmt(s[c[0]], c[2])), ""].forEach((x, i, ar) => { const td = el("td", i === ar.length - 1 ? "lbl" : (i >= lead ? heat(s, cols[i - lead][0]) : (i === 1 ? "tmc" : null)), x); if (i === 1 && TEAM_COLOR[x]) td.style.setProperty("--tc", TEAM_COLOR[x]); r.appendChild(td); }); const cell = r.lastChild; L.forEach((name, i) => { cell.appendChild(el("span", "ttl" + (BIG_TITLE.test(name) ? " big" : ""), name)); }); tb.appendChild(r); });      // タイトルは大きな賞の色を変え、賞の途中で改行しない
-  if (p.seasons.length > 1) { const sm = summarize(p, st.kind), r = el("tr", "tot"); ["通算", ...(aged ? [""] : []), ...cols.map(c => fmt(sm[c[0]], c[2])), ""].forEach(x => r.appendChild(el("td", null, x))); r.firstChild.colSpan = 2; tb.appendChild(r); }      // 「通算」は年とチームの2列分の中央
+  rows.forEach(s => { const L = [...new Set([...(lab[s.y] || []), ...(s.aw || [])])], r = el("tr"); [s.y, s.t, ...(aged ? [ageOf(p, s.y)] : []), ...cols.map(c => fmt(s[c[0]], c[2])), ""].forEach((x, i, ar) => { const td = el("td", i === ar.length - 1 ? "lbl" : (i >= lead ? heat(s, cols[i - lead][0]) : (i === 1 ? "tmc" : null)), x); if (i === 1 && TEAM_COLOR[x]) td.style.setProperty("--tc", TEAM_COLOR[x]); r.appendChild(td); }); const cell = r.lastChild; L.forEach((name, i) => { cell.appendChild(el("span", "ttl" + (BIG_TITLE.test(name) ? " big" : ""), name)); }); tb.appendChild(r); });      // タイトルは大きな賞の色を変え、賞の途中で改行しない
+  if (rows.length > 1) { const sm = wikiTotal(rows), r = el("tr", "tot"); ["通算", ...(aged ? [""] : []), ...cols.map(c => fmt(sm[c[0]], c[2])), ""].forEach(x => r.appendChild(el("td", null, x))); r.firstChild.colSpan = 2; tb.appendChild(r); }      // 「通算」は年とチームの2列分の中央
   t.appendChild(tb); sc.appendChild(t); stats.appendChild(sc);
+  if (!rows.length) { sc.remove(); stats.appendChild(el("div", "note", "Wikipediaに年度別成績の表がありません。")); }
+  else if (p.seasons.some(s => s.y === 2026) && !rows.some(r => r.y === 2026)) stats.appendChild(el("div", "note", "※ 2026年は、Wikipediaの表にまだ載っていません"));
   const legend = el("div", "note legend");      // 表の見方は1行に並べる
   if (st.kind === "pitcher") legend.appendChild(el("span", null, "※ S＝セーブ、H＝ホールド"));
   legend.appendChild(el("span", null, "※ 文字の色：青緑は上位、赤は下位")); stats.appendChild(legend);
@@ -534,8 +536,29 @@ const styleLines = (p, sea) => p.ai && p.ai.ov && sea && sea.y === 2026 ? String
 
 // ---- 読み物の形の紹介(data/hub/story_npb.json にある選手だけ): ひとこと → すごいところ → 人となり → 歩み ----
 const STORY = {};
+// 年度別成績は、日本語版Wikipediaの年度別成績の表の値だけを出す(data/hub/wy_{リーグ}_{投手|野手}.json。tools/wiki/parse_years.py で作る)
+const WY = {};
+async function loadWiki() {
+  const key = `${st.lg}_${st.kind}`; if (WY[key]) return; try { const r = await fetch(`data/hub/wy_${key}.json?v=20270102l`); WY[key] = r.ok ? await r.json() : {}; } catch (e) { WY[key] = {}; }
+}
+const wikiRows = (p) => ((WY[`${st.lg}_${st.kind}`] || {})[p.id] || {}).rows || [];
+const wikiCols = () => COLS[st.kind].filter(c => c[0] !== "war");      // WARはWikipediaの表にないので出さない
+function wikiTotal(rows) {      // 通算は、表の各年の数字から計算し直す
+  const out = {}, sum = (k) => rows.every(r => r[k] != null) ? rows.reduce((a, r) => a + r[k], 0) : null;
+  const pct = (a, b) => a != null && b ? Math.round(a / b * 1000) / 10 : null;
+  (st.kind === "pitcher" ? ["g", "w", "l", "s", "hld", "so", "bbn", "cg", "sho"] : ["g", "pa", "h", "d2", "d3", "hr", "rbi", "sb", "so", "bbn"]).forEach(k => { out[k] = sum(k); });
+  if (st.kind === "pitcher") {
+    const ip = rows.reduce((a, r) => a + Math.round((r.ip || 0) * 3), 0) / 3, er = sum("er"), bf = sum("bf");
+    out.ip = ip; out.era = er != null && ip ? er * 9 / ip : null; out.k = pct(out.so, bf); out.bb = pct(out.bbn, bf); out.kbb = out.k != null && out.bb != null ? out.k - out.bb : null;
+  } else {
+    const ab = sum("ab"), tb = sum("tb"), hbp = sum("hbp") || 0, sf = sum("sf") || 0, ob = (ab || 0) + (out.bbn || 0) + hbp + sf;
+    out.avg = ab ? out.h / ab : null; out.obp = ob ? (out.h + (out.bbn || 0) + hbp) / ob : null; out.slg = ab && tb != null ? tb / ab : null;
+    out.ops = out.obp != null && out.slg != null ? out.obp + out.slg : null; out.k = pct(out.so, out.pa); out.bb = pct(out.bbn, out.pa);
+  }
+  return out;
+}
 async function loadStories() {      // リーグごと。投手・野手の両方で使う
-  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270102k`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
+  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270102l`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
 }
 const storyOf = (p) => STORY[st.lg] ? STORY[st.lg][p.id] : null;
 const BIG_TITLE = /MVP|沢村賞|サイ・ヤング|新人王/;
@@ -838,11 +861,11 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270102k`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270102l`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
-  st.minw = hashInit.minw != null ? hashInit.minw : defMin(); hashInit.minw = null; fillSort(); fillMin(); fillSelects(); st.show = 50; await Promise.all([loadProfiles(), loadStories()]); render();
+  st.minw = hashInit.minw != null ? hashInit.minw : defMin(); hashInit.minw = null; fillSort(); fillMin(); fillSelects(); st.show = 50; await Promise.all([loadProfiles(), loadStories(), loadWiki()]); render();
   if (hashInit.id) {      // カレンダーなどから、選手を指定して開いた
     const id = hashInit.id; hashInit.id = null; st.minw = 0; fillMin(); render();
     const b = [...document.querySelectorAll(".item")].find(x => x.dataset.id === id); if (b) { b.click(); b.scrollIntoView({ block: "center" }); }

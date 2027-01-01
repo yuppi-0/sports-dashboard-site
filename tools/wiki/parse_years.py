@@ -1,0 +1,133 @@
+"""years.py で取った「年度別成績」の表を、選手まとめの年度別成績 docs/baseball/data/hub/wy_{リーグ}_{投手|野手}.json にする。
+画面の年度別成績は、このWikipedia(日本語版、CC BY-SA 4.0)の値だけを使う。
+使い方: python tools/wiki/parse_years.py years_raw.json"""
+import json, re, sys
+
+H = "docs/baseball/data/hub/"
+NPB = {"巨人", "阪神", "中日", "DeNA", "横浜", "広島", "ヤクルト", "ソフトバンク", "ダイエー", "日本ハム", "ロッテ", "楽天", "西武", "オリックス", "近鉄", "大阪近鉄"}
+MLB = set("ATH OAK ATL AZ ARI BAL BOS CHC CIN CLE COL CWS CHW DET HOU KC KCR LAA LAD MIA FLA MIL MIN NYM NYY PHI PIT SD SDP SEA SF SFG STL TB TBR TEX TOR WSH WSN MON ANA".split())
+# 表の列(年度・球団より後ろ)。投手は24列、打者は23列
+PIT = "g gs cg sho nbb w l s hld wpct bf ip h hr bb ibb hbp so wp bk r er era whip".split()
+BAT = "g pa ab r h d2 d3 hr tb rbi sb cs sh sf bb ibb hbp so gdp avg obp slg ops".split()
+
+def clean(line):
+    line = re.sub(r"\{\{(?:[Bb]y2|[Bb]y|[Mm]lby|[Nn]pby)\|(\d{4})[^{}]*\}\}", r"\1", line)
+    for _ in range(3): line = re.sub(r"\{\{[^{}]*\}\}", "", line)
+    return line.replace("'''", "").replace("''", "")
+
+def number(s):
+    s = s.split("|")[-1].strip()
+    s = re.sub(r"<[^>]+>|[,*†‡\s]", "", s)
+    if re.fullmatch(r"-?\d+", s): return int(s)
+    if re.fullmatch(r"-?\d*\.\d+", s): return float(s)
+    return None
+
+def innings(v):      # 156.1 は 156回1/3
+    if v is None: return None
+    w = int(v); f = round((v - w) * 10)
+    return w + f / 3
+
+def team_name(head):
+    m = re.search(r"\[\[([^\]|]+)(?:\|([^\]]*))?\]\]", head)
+    if not m: return None
+    return re.sub(r"<[^>]+>|\s", "", m[2] or m[1])
+
+def tables(text):
+    for m in re.finditer(r"\{\|.*?\n\s*\|\}", text, re.S): yield m[0]
+
+def rows(text, cols):
+    n = len(cols); out = []
+    for t in tables(text):
+        year = team = None
+        for chunk in re.split(r"\n\s*\|-[^\n]*", clean(t))[1:]:
+            if re.search(r"^\s*!", chunk, re.M): continue      # 通算の行・見出し
+            lines = chunk.split("\n")
+            vi = next((i for i, x in enumerate(lines) if x.count("||") >= n - 3), None)
+            if vi is None: continue
+            cells = lines[vi].lstrip("|").split("||")
+            head = "\n".join(lines[:vi])
+            if len(cells) > n: head += "\n" + "||".join(cells[:-n]); cells = cells[-n:]
+            if len(cells) != n: continue
+            total = bool(re.search(r"(^|\|)\s*計\s*($|\n|\|\|)", head))
+            link_free = re.sub(r"\[\[[^\]|]*\|", "[[", head)
+            y = re.search(r"(?<![\d#])((?:19|20)\d\d)(?!\d)", link_free)
+            tm = team_name(head)
+            if y: year = int(y[1])
+            if tm: team = tm
+            if year is None: continue
+            v = {k: number(c) for k, c in zip(cols, cells)}
+            if v.get("g") is None: continue
+            out.append({"y": year, "t": team, "total": total, "v": v})
+    return out
+
+def merge(items, pit):
+    """同じ年に複数の球団の行があるときは、1行にまとめる"""
+    if len(items) == 1: return items[0]["t"], items[0]["v"]
+    tot = [x for x in items if x["total"]]
+    parts = [x for x in items if not x["total"]]
+    teams = "・".join(dict.fromkeys(x["t"] for x in parts if x["t"]))
+    if tot: return teams, tot[0]["v"]
+    v = {}
+    for k in (PIT if pit else BAT):
+        a = [x["v"].get(k) for x in parts if x["v"].get(k) is not None]
+        v[k] = sum(a) if a else None
+    if pit:
+        ip = sum(innings(x["v"]["ip"]) or 0 for x in parts); w = int(ip + 1e-6); v["ip"] = w + round((ip - w) * 3) / 10
+        v["era"] = round(v["er"] * 9 / ip, 2) if ip and v.get("er") is not None else None
+    else:
+        ab, h = v.get("ab") or 0, v.get("h") or 0
+        v["avg"] = round(h / ab, 3) if ab else None
+        ob = ab + (v.get("bb") or 0) + (v.get("hbp") or 0) + (v.get("sf") or 0)
+        v["obp"] = round((h + (v.get("bb") or 0) + (v.get("hbp") or 0)) / ob, 3) if ob else None
+        v["slg"] = round((v.get("tb") or 0) / ab, 3) if ab else None
+        v["ops"] = round(v["obp"] + v["slg"], 3) if v["obp"] is not None and v["slg"] is not None else None
+    return teams, v
+
+def record(y, team, v, pit):
+    pct = lambda a, b: round(a / b * 100, 1) if a is not None and b else None
+    if pit:
+        ip = innings(v.get("ip")); k, bb = pct(v.get("so"), v.get("bf")), pct(v.get("bb"), v.get("bf"))
+        r = {"y": y, "t": team, "g": v.get("g"), "w": v.get("w"), "l": v.get("l"), "s": v.get("s"), "hld": v.get("hld"), "ip": None if ip is None else round(ip, 1), "era": v.get("era"),
+             "kbb": None if k is None or bb is None else round(k - bb, 1), "k": k, "bb": bb, "so": v.get("so"), "bbn": v.get("bb"), "cg": v.get("cg"), "sho": v.get("sho"),
+             "bf": v.get("bf"), "er": v.get("er"), "gs": v.get("gs")}
+    else:
+        r = {"y": y, "t": team, **{k: v.get(k) for k in ("g", "pa", "ab", "h", "d2", "d3", "hr", "rbi", "sb", "avg", "obp", "slg", "ops", "so", "tb", "hbp", "sf")}, "bbn": v.get("bb"),
+             "k": pct(v.get("so"), v.get("pa")), "bb": pct(v.get("bb"), v.get("pa"))}
+    return {k: x for k, x in r.items() if x is not None}
+
+def main():
+    raw = json.load(open(sys.argv[1], encoding="utf-8"))
+    awards = json.load(open("tools/wiki/awards.json", encoding="utf-8"))
+    for lg in ("npb", "mlb"):
+        home = NPB if lg == "npb" else MLB
+        for kind in ("pitcher", "batter"):
+            pit = kind == "pitcher"; out = {}; players = json.load(open(H + f"{lg}_{kind}.json", encoding="utf-8"))["players"]
+            for p in players:
+                x = raw[lg].get(p["id"])
+                if not x or (x["born"] and p.get("bd") and x["born"] != p["bd"]): continue
+                by = {}
+                for r in rows(x["text"], PIT if pit else BAT):
+                    if r["t"] and (r["t"] in home or (r["total"])): by.setdefault(r["y"], []).append(r)
+                recs = []
+                for y in sorted(by):
+                    items = by[y]
+                    if all(i["total"] for i in items): continue
+                    team, v = merge(items, pit)
+                    recs.append(record(y, team, v, pit))
+                for r in recs:      # タイトル欄: 同じWikipediaの受賞歴(このリーグの分)
+                    got = [n for y, lgx, n in (awards.get(lg, {}).get(p["id"]) or {}).get("aw", []) if y == r["y"] and lgx == lg.upper()]
+                    if got: r["aw"] = got
+                if recs: out[p["id"]] = {"page": x["title"], "rows": recs}
+            json.dump(out, open(H + f"wy_{lg}_{kind}.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+            now = [p for p in players if p["seasons"][-1]["y"] == 2026]
+            # 手元の値との突き合わせ(2021-2025年)
+            same = total = 0
+            for p in players:
+                w = {r["y"]: r for r in out.get(p["id"], {}).get("rows", [])}
+                for s in p["seasons"]:
+                    if 2021 <= s["y"] <= 2025 and s["y"] in w:
+                        total += 1
+                        same += (abs(w[s["y"]].get("ip", -9) - (s.get("ip") or 0)) < 0.15) if pit else (w[s["y"]].get("pa") == s.get("pa"))
+            print(lg, kind, "表あり", len(out), "/", len(players), "| 2026年出場", len(now), "表あり", sum(p["id"] in out for p in now), "2026年の行あり", sum(any(r["y"] == 2026 for r in out.get(p["id"], {}).get("rows", [])) for p in now), f"| 手元と一致 {same}/{total}")
+
+if __name__ == "__main__": main()
