@@ -39,7 +39,26 @@ def norm(s):
     return re.sub("[^a-z]", "", unicodedata.normalize("NFKD", s.replace("ø", "o").replace("ı", "i")).lower())
 
 
+# 成功率の指標に必要な挑戦回数(ダッシュボードの順位と同じ: run.py の RANK_SPECS)。足りない選手は、その指標を使わない
+MIN_TRIES = {"take_on_pct": 10, "pass_pct": 100, "tackle_win_pct": 10, "cross_pct": 10, "dribbled_past_pct": 10, "aerial_win_pct": 10,
+             "gk_save_pct": 20, "long_ball_pct": 10, "np_goal_conversion_pct": 20, "big_chance_conversion_pct": 3}
+
+
+def tries(p, key):
+    n = lambda k: val(p, k) or 0
+    if key == "dribbled_past_pct":
+        return n("tackles") + n("dribbled_past")
+    if key == "gk_save_pct":      # 枠内シュートを受けた数(セーブ+失点)。カードの試合ごとの記録から
+        return sum((g.get("saves") or 0) + (g.get("goals_conceded") or 0) for g in p.get("game_log") or [])
+    if key == "np_goal_conversion_pct":
+        return n("shots") - n("penalties_taken")
+    return n({"take_on_pct": "take_ons", "pass_pct": "passes", "tackle_win_pct": "tackles", "cross_pct": "crosses",
+              "aerial_win_pct": "aerials", "long_ball_pct": "long_balls", "big_chance_conversion_pct": "big_chances"}[key])
+
+
 def val(p, key):
+    if key in MIN_TRIES and tries(p, key) < MIN_TRIES[key]:
+        return None
     if key in ("claims_p90", "punches_p90"):      # カードに90分あたりがないので作る
         x = val(p, key[:-4])
         return None if x is None or not p.get("minutes") else x * 90 / p["minutes"]
@@ -79,7 +98,8 @@ class Pool:
         out = []
         for name, metrics in AX[self.group]:
             me = self.score(c, metrics)
-            if me is None:
+            if me is None:      # 挑戦回数が足りず、どの指標も使えない
+                out.append([name, "—", []])
                 continue
             rows = []
             for key, label, low in metrics:
@@ -94,7 +114,7 @@ class Pool:
 
 def auto_catch(group, ability, key):
     pos = POS[group]
-    good = [PRAISE.get(n, n) for n, g, _ in sorted(ability, key=lambda a: "SABCDEFG".index(a[1])) if g in "SAB"][:2]
+    good = [PRAISE.get(n, n) for n, g, _ in sorted(ability, key=lambda a: "SABCDEFG—".index(a[1])) if g in ("S", "A", "B")][:2]
     i = zlib.crc32(key.encode()) % 3
     if len(good) == 2:
         return [f"{good[0]}と{good[1]}が持ち味の{pos}", f"{good[0]}が光り、{good[1]}もある{pos}", f"{good[0]}・{good[1]}で勝負する{pos}"][i]

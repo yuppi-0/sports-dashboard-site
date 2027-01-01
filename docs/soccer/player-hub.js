@@ -20,7 +20,7 @@ const SAY = {
   "セーブ": ["止めまくる", "よく止める", "平均より下", "セーブ率が課題"], 
   "足元": ["足元が正確", "つなげる", "大きく蹴る", "大きく蹴る"], "ロングキック": ["正確に届ける", "届けられる", "精度はいまひとつ", "精度が課題"], "飛び出し": ["広く守る", "よく出る", "ゴール前重視", "出ていかない"],
 };
-const say = (name, g) => (SAY[name] || [])["SABCDEFG".indexOf(g) < 2 ? 0 : "BC".includes(g) ? 1 : "DE".includes(g) ? 2 : 3] || "";
+const say = (name, g) => g === "—" ? "回数が少ない" : (SAY[name] || [])["SABCDEFG".indexOf(g) < 2 ? 0 : "BC".includes(g) ? 1 : "DE".includes(g) ? 2 : 3] || "";
 const WIDE = matchMedia("(min-width:900px)");
 let DATA, cur = null, who = "", curList = [], show = 100;
 const shards = {};
@@ -96,7 +96,7 @@ function render(p) {
   if (!p.ability) { if (p.hand) w.appendChild(el("p", "note", "5大リーグで900分以上出たシーズンがないため、能力ランクはまだありません。")); return; }
   const ab = el("div", "abil");
   p.ability.forEach(([name, g]) => { const c = el("div", "ab"); c.append(el("span", "an", name), el("span", "g g" + g, g), el("span", "am", say(name, g))); ab.appendChild(c); });
-  w.append(ab, el("p", "note", `${p.abYear}の5大リーグで900分以上出た${p.posJa}${p.pool}人の中の順位(S=上位5%、C=上位半分)。`));
+  w.append(ab, el("p", "note", `${p.abYear}の5大リーグで900分以上出た${p.posJa}${p.pool}人の中の順位(S=上位5%、C=上位半分)。成功率は、挑戦回数が少ないと計算に入れません。`));
   const dt = box("wide", "ランクのもとになった数字", metricTable(p)); dt.style.cssText = "margin-top:10px;max-width:780px";
   dt.appendChild(el("p", "note", "/90は90分あたりの回数。")); w.appendChild(dt);
   if (WIDE.matches) dt.querySelector("summary").textContent = "ランクのもとになった数字";
