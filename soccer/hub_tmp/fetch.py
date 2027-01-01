@@ -71,28 +71,30 @@ def extract_stats(w):
         if lv: stats.append(head + "\n" + body)
     return {"tables": [t[:20000] for t in tables[:6]], "awards": "\n".join(awards)[:8000], "stats": "\n".join(stats)[:24000]}
 
-def keys(s):      # ローマ字の名前の突き合わせ用(順序・長音の違いを無視する)
+def keys(s):
     s = unicodedata.normalize("NFKD", s)
     s = "".join(c for c in s if not "\u0300" <= c <= "\u036f").lower()
-    t = [re.sub(r"oh(?![aiueo])", "o", re.sub(r"ou|oo", "o", w)).replace("uu", "u") for w in re.findall(r"[a-z]+", s)]
-    return frozenset(t)
-want = {keys(n): n for n in N}
-links = set()
-for title, w in pages(CLUBS):
-    for m in re.finditer(r"\[\[([^\]|#]+)(?:\|[^\]]*)?\]\]", w):
-        t = m[1].strip()
-        if ":" not in t and not re.search(r"\d{4}|リーグ|大会|カップ|高校|高等学校|大学|クラブ|FC|代表|サッカー(?!選手)|県|市$|区$|スタジアム|競技場|監督", t): links.add(t)
-    print(title, len(links), flush=True)
-found, arts, stats = {}, {}, {}
-for title, w in pages(sorted(links)):
-    if not re.search(r"\{\{\s*サッカー選手", w): continue
-    m = re.search(r"\|\s*アルファベット表記\s*=\s*([^\n|}<]+)", w)
-    alpha = m[1].strip() if m else ""
-    name = want.get(keys(alpha)) if alpha else None
-    if not name or name in found: continue
-    try:
+    out = []
+    for w in re.findall(r"[a-z]+", s):      # ヘボン式と訓令式・長音の違いを吸収する
+        w = re.sub(r"oh(?![aiueo])", "o", re.sub(r"ou|oo", "o", w)).replace("uu", "u")
+        for a, b in (("shi", "si"), ("chi", "ti"), ("tsu", "tu"), ("fu", "hu"), ("ji", "zi"), ("sh", "sy"), ("ch", "ty"), ("j", "zy"), ("z", "s")):
+            w = w.replace(a, b)
+        out.append(w)
+    return frozenset(out)
+found = json.load(gzip.open("jnames.json.gz", "rt", encoding="utf-8"))
+arts = json.load(gzip.open("jarticles.json.gz", "rt", encoding="utf-8"))
+stats = json.load(gzip.open("jstats.json.gz", "rt", encoding="utf-8"))
+want = {keys(n): n for n in N if n not in found}
+for k, name in list(want.items()):
+    hits = [h["title"] for h in query({"action": "query", "format": "json", "list": "search", "srsearch": name + " サッカー選手", "srlimit": 5, "maxlag": 5})["query"]["search"]]
+    time.sleep(1.5)
+    if not hits: continue
+    for title, w in pages(hits):
+        if not re.search(r"\{\{\s*サッカー選手", w): continue
+        m = re.search(r"\|\s*アルファベット表記\s*=\s*([^\n|}<]+)", w)
+        if not m or keys(m[1]) != k: continue
         arts[title] = {"title": title, **extract_article(w)}; stats[title] = extract_stats(w); found[name] = title
-    except Exception as e: print("parse error", title, repr(e)[:100])
+        break
 for fn, d in (("jnames.json.gz", found), ("jarticles.json.gz", arts), ("jstats.json.gz", stats)):
     with gzip.open(fn, "wt", encoding="utf-8") as f: json.dump(d, f, ensure_ascii=False)
-print("matched", len(found), "of", len(N), "candidates", len(links))
+print("matched", len(found), "of", len(N))
