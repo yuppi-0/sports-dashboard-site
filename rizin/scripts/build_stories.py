@@ -177,7 +177,14 @@ def person_wp(wp, name):
         t = re.sub(r"^[^、。]{1,30}?は、", "", t) if i == 0 else t
         t = re.sub(r"（[^）]*）", "", t).strip()
         if len(t) >= 8 and good(t): out.append(t if t.endswith("。") else t + "。")
-    nk = nick_of(wp.get("box", {}))
+    bx = wp.get("box", {})
+    rel = []      # 基本情報欄の「家族」「親族」。配偶者・子は入れない（私生活）。例: 山本徳郁（叔父）
+    for k in ("family", "relative", "relatives", "家族", "親族"):
+        for nm, rl in re.findall(r"([^\s（）()]{2,16})[（(]([^）)]{1,8})[）)]", bx.get(k, "")):
+            if re.search(r"妻|夫|配偶|婚|子|娘|息子|孫|恋|彼", rl): continue
+            rel.append(f"{nm}（{rl}）")
+    if rel: out.append("親族に" + "、".join(list(dict.fromkeys(rel))[:6]) + "がいる。")
+    nk = nick_of(bx)
     if nk: out.append(f"「{nk}」の呼び名がある。")
     out += [t for t in wp.get("person", []) if good(t)][:6]
     return list(dict.fromkeys(out))[:9]
