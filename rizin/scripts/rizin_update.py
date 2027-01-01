@@ -28,6 +28,7 @@ def wt(title):
 
 
 def clean(s):
+    s = re.sub(r"<!--.*?-->", "", s, flags=re.S)
     s = re.sub(r"\{\{仮リンク\|([^|}]*)[^}]*\}\}", r"\1", s)
     s = re.sub(r"<ref[^>]*?/>|<ref.*?</ref>", "", s, flags=re.S)
     s = re.sub(r"\{\{Efn2?\|.*?\}\}", "", s)
