@@ -1,6 +1,6 @@
 // RIZIN共通: データ読み込み・選手ごとの集計
 var RZ = (function () {
-  var VER = '20270102r';
+  var VER = '20270102y';
   function flagEmoji(c) {
     if (!c || !/^[A-Za-z]{2}$/.test(c)) return '';
     var map = {JPN: '🇯🇵'}; return map[c] || '';
@@ -17,7 +17,8 @@ var RZ = (function () {
       fetch('data/fighters.json' + t).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
       fetch('data/profiles.json' + t).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
       fetch('data/videos_other.json' + t).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
-      fetch('data/fightnotes.json' + t).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })]).then(function (a) {
+      fetch('data/fightnotes.json' + t).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
+      fetch('data/ufc.json' + t).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })]).then(function (a) {
       var prof = a[3] || {}, vo = a[4] || {}, fnotes = a[5] || {};
       var evs = a[0].events, vids = a[1] || {}, car = (a[2] || {}).fighters || {}, fm = {}, byDN = {};
       evs.forEach(function (e) {
@@ -34,6 +35,12 @@ var RZ = (function () {
             if (me.r === 'L' && o.loss[f.mc] != null) o.loss[f.mc]++;
           });
         });
+      });
+      var ufc = (a[6] || {}).fighters || {};      // UFCの全選手（RIZIN・日本語の戦績表にいない選手）。戦績はUFCの試合だけ
+      Object.keys(ufc).forEach(function (n) {
+        if (fm[n] || car[n]) return;
+        fm[n] = {name: n, flag: '', W: 0, L: 0, D: 0, N: 0, win: {KO: 0, 一本: 0, 判定: 0, 反則: 0}, loss: {KO: 0, 一本: 0, 判定: 0, 反則: 0}, fights: [], last: '', ufcOnly: true};
+        car[n] = ufc[n];
       });
       var list = Object.keys(fm).map(function (k) { var o = fm[k]; o.n = o.W + o.L + o.D + o.N; o.fights.sort(function (x, y) { return x.f.e.date < y.f.e.date ? 1 : -1; }); return o; });
       list.forEach(function (o) {

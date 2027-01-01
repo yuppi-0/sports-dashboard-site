@@ -187,7 +187,7 @@ function show(name){
   
   var t=v.W+v.L,wr=t?Math.round(v.W/t*100)+'%':'-';
   var pr=profHtml(o);
-  var h='<h2><button class="back" id="bk" type="button">‹ 一覧</button><span>'+RZ.flag(o.flag)+' '+E(o.name)+'</span></h2><div class="sub">'+(MODE!=='all'?E(MODE)+'での戦績 '+E(rs(v))+(MODE==='RIZIN'?'（MMAのみ）':'（全ルール）'):(o.career?'通算戦績 '+E(rs(v))+'（RIZIN以外を含む）｜うちRIZIN '+E(rs(o.rizin)):'RIZINでの戦績 '+E(rs(v))+'（この選手の通算戦績ページは見つかりませんでした）'))+'</div>'+
+  var h='<h2><button class="back" id="bk" type="button">‹ 一覧</button><span>'+RZ.flag(o.flag)+' '+E(o.name)+'</span></h2><div class="sub">'+(MODE!=='all'?E(MODE)+'での戦績 '+E(rs(v))+(MODE==='RIZIN'?'（MMAのみ）':'（全ルール）'):(o.ufcOnly?'UFCでの戦績 '+E(rs(v)):o.career?'通算戦績 '+E(rs(v))+'（RIZIN以外を含む）｜うちRIZIN '+E(rs(o.rizin)):'RIZINでの戦績 '+E(rs(v))+'（この選手の通算戦績ページは見つかりませんでした）'))+'</div>'+
    pr.head+pr.body+'<h3 class="sec">成績</h3>'+statHtml(v)+'<h3 class="sec">試合（新しい順）</h3>'+
    '<div id="fx"></div>'+
    '<div class="note">通算戦績は、各選手のWikipedia（日本語）ページの戦績表から自動で作っています。団体・ルールの列のうち「推定」と付いたものは、大会名や試合時間の形式からの推定で、誤りがあるかもしれません。RIZINの大会ページの試合結果とは、日付と選手名で結びつけています。出典: Wikipedia日本語版（CC BY-SA 4.0）。動画はRIZIN公式YouTubeチャンネルです。Wikipediaの記載の間違いや更新の遅れは反映されます。「▶ 動画」はRIZIN公式チャンネルの動画。見つからない試合は検索リンクです。</div>';
