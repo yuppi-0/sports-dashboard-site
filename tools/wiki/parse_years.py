@@ -1,6 +1,6 @@
 """years.py で取った「年度別成績」の表を、選手まとめの年度別成績 docs/baseball/data/hub/wy_{リーグ}_{投手|野手}.json にする。
 画面の年度別成績は、このWikipedia(日本語版、CC BY-SA 4.0)の値だけを使う。
-使い方: python tools/wiki/parse_years.py years_raw.json"""
+使い方: python tools/wiki/parse_years.py tools/wiki/years_matched.json.gz  (取り直したときは years_raw.json と、検索で集めた years_more.json などを続けて渡す)"""
 import gzip, json, os, re, sys, unicodedata
 
 H = "docs/baseball/data/hub/"
@@ -137,8 +137,37 @@ def own_2026(p, card, pit):
 def innings_of(ip):      # 手元の投球回は小数(.3/.7 = 1/3・2/3)
     return round(ip * 3) / 3
 
+def load_json(path):
+    op = gzip.open if path.endswith(".gz") else open
+    with op(path, "rt", encoding="utf-8") as f: return json.load(f)
+
+def matches(p, x, pit, home):
+    """検索で集めた候補のページが、その選手本人かを手元の成績との一致で判定する。一致した年数(本人と言えないときは0)"""
+    if x.get("born") and p.get("bd") and x["born"] != p["bd"]: return 0
+    born = bool(x.get("born") and x["born"] == p.get("bd"))
+    by = {}
+    for r in rows(x["text"], PIT if pit else BAT):
+        if r["t"] in home: by.setdefault(r["y"], []).append(r)
+    same = strong = overlap = 0
+    for s in p["seasons"]:
+        items = [r for r in by.get(s["y"], []) if not r["total"]]
+        if not items: continue
+        overlap += 1
+        _, v = merge(items, pit)
+        if pit:
+            ok = v.get("ip") is not None and s.get("ip") is not None and abs((innings(v["ip"]) or 0) - s["ip"]) < 0.2
+            two = ok and s.get("era") is not None and v.get("era") is not None and abs(v["era"] - s["era"]) < 0.02 and s["ip"] >= 10
+        else:
+            ok = s.get("pa") is not None and v.get("pa") == s.get("pa")
+            two = ok and v.get("hr") == s.get("hr") and s["pa"] >= 30
+        same += ok; strong += two
+    if not same or same / overlap < 0.7: return 0
+    return same if born or same >= 2 or strong else 0
+
 def main():
-    raw = json.load(open(sys.argv[1], encoding="utf-8"))
+    raw = load_json(sys.argv[1])
+    extra = [load_json(f) for f in sys.argv[2:]]
+    used = {"npb": {}, "mlb": {}}
     awards = json.load(open("tools/wiki/awards.json", encoding="utf-8"))
     for lg in ("npb", "mlb"):
         home = NPB if lg == "npb" else MLB
@@ -147,7 +176,17 @@ def main():
             find = card_finder(lg, kind)
             for p in players:
                 x = raw[lg].get(p["id"])
-                if not x or (x["born"] and p.get("bd") and x["born"] != p["bd"]): x = {"text": "", "title": None}
+                if x and x.get("born") and p.get("bd") and x["born"] != p["bd"]: x = None
+                if not x or not any(r["t"] in home for r in rows(x["text"], PIT if pit else BAT)):      # 表がない選手は、検索で集めた候補から探す
+                    found = {}
+                    for e in extra:
+                        for t in e["cand"].get(p["id"], []):
+                            n = matches(p, e["pages"][t], pit, home)
+                            if n: found[t] = (n, e["pages"][t])
+                    best = sorted(found.items(), key=lambda kv: -kv[1][0])
+                    if best and (len(best) == 1 or best[0][1][0] > best[1][1][0]): x = dict(best[0][1][1], title=best[0][0])
+                if x: used[lg][p["id"]] = x
+                else: x = {"text": "", "title": None}
                 by = {}
                 for r in rows(x["text"], PIT if pit else BAT):
                     if r["t"] and (r["t"] in home or (r["total"])): by.setdefault(r["y"], []).append(r)
@@ -175,5 +214,6 @@ def main():
                         total += 1
                         same += (abs(w[s["y"]].get("ip", -9) - (s.get("ip") or 0)) < 0.15) if pit else (w[s["y"]].get("pa") == s.get("pa"))
             print(lg, kind, "表あり", len(out), "/", len(players), "| 2026年出場", len(now), "表あり", sum(p["id"] in out for p in now), "2026年の行あり", sum(any(r["y"] == 2026 for r in out.get(p["id"], {}).get("rows", [])) for p in now), "うち手元の値", sum(any(r.get("own") for r in out.get(p["id"], {}).get("rows", [])) for p in now), f"| 手元と一致 {same}/{total}")
+    with gzip.open("tools/wiki/years_matched.json.gz", "wt", encoding="utf-8") as f: json.dump(used, f, ensure_ascii=False, separators=(",", ":"))
 
 if __name__ == "__main__": main()
