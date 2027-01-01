@@ -174,7 +174,7 @@ def analyze(title, w):
     return {"t": title, "box": {k: v[:120] for k, v in box.items() if k in BOXKEYS}, "lead": lead, "person": dedup(person)[:12], "career": [list(x) for x in dict.fromkeys(tuple(c) for c in career)][:12]}
 
 
-BOXKEYS = {"birth_date", "生年月日", "birth_place", "出身地", "出身", "height", "身長", "weight", "体重", "reach", "リーチ", "weight_class", "階級", "team", "所属", "チーム", "style", "バックボーン", "birth_name", "本名", "nickname", "通称", "愛称", "ニックネーム", "別名", "years_active", "活動期間", "stance", "fighting_out_of", "拠点"}
+BOXKEYS = {"family", "relative", "relatives", "家族", "親族", "birth_date", "生年月日", "birth_place", "出身地", "出身", "height", "身長", "weight", "体重", "reach", "リーチ", "weight_class", "階級", "team", "所属", "チーム", "style", "バックボーン", "birth_name", "本名", "nickname", "通称", "愛称", "ニックネーム", "別名", "years_active", "活動期間", "stance", "fighting_out_of", "拠点"}
 
 
 def main():
