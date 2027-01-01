@@ -402,10 +402,9 @@ function detail(p, sea) {
   p.seasons.forEach(s => { const L = lab[s.y] || [], r = el("tr"); [s.y, s.t, ...(aged ? [ageOf(p, s.y)] : []), ...cols.map(c => fmt(s[c[0]], c[2])), ""].forEach((x, i, ar) => { const td = el("td", i === ar.length - 1 ? "lbl" : (i >= lead ? heat(s, cols[i - lead][0]) : (i === 1 ? "tmc" : null)), x); if (i === 1 && TEAM_COLOR[x]) td.style.setProperty("--tc", TEAM_COLOR[x]); r.appendChild(td); }); const cell = r.lastChild; L.forEach((name, i) => { cell.appendChild(el("span", "ttl" + (BIG_TITLE.test(name) ? " big" : ""), name)); }); tb.appendChild(r); });      // タイトルは大きな賞の色を変え、賞の途中で改行しない
   if (p.seasons.length > 1) { const sm = summarize(p, st.kind), r = el("tr", "tot"); ["通算", "", ...(aged ? [""] : []), ...cols.map(c => fmt(sm[c[0]], c[2])), ""].forEach(x => r.appendChild(el("td", null, x))); tb.appendChild(r); }
   t.appendChild(tb); sc.appendChild(t); stats.appendChild(sc);
-  if (p.wp) {
-    stats.appendChild(el("div", "note", "※ S＝セーブ、H＝ホールド"));
-  }
-  stats.appendChild(el("div", "note", "※ 文字の色：青緑は上位、赤は下位"));
+  const legend = el("div", "note legend");      // 表の見方は1行に並べる
+  if (st.kind === "pitcher") legend.appendChild(el("span", null, "※ S＝セーブ、H＝ホールド"));
+  legend.appendChild(el("span", null, "※ 文字の色：青緑は上位、赤は下位")); stats.appendChild(legend);
   while (stats.firstChild) yd.appendChild(stats.firstChild);
   stats.appendChild(ybox);
   // 並び: 選手紹介(年度別成績まで。card で先頭にまとめる) → 選手特徴(球種別成績まで) → 関連動画
@@ -525,7 +524,7 @@ const styleLines = (p, sea) => p.ai && p.ai.ov && sea && sea.y === 2026 ? String
 // ---- 読み物の形の紹介(data/hub/story_npb.json にある選手だけ): ひとこと → すごいところ → 人となり → 歩み ----
 const STORY = {};
 async function loadStories() {      // リーグごと。投手・野手の両方で使う
-  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270101m`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
+  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270101n`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
 }
 const storyOf = (p) => STORY[st.lg] ? STORY[st.lg][p.id] : null;
 const BIG_TITLE = /MVP|沢村賞|サイ・ヤング|新人王/;
@@ -740,7 +739,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270101m`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270101n`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
