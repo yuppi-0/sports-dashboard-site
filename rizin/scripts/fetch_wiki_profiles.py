@@ -163,6 +163,9 @@ def analyze(title, w):
         if re.search(r"脚注|出典|関連|外部|獲得タイトル|表彰|入場曲|戦績|出演|著書|テレビ|CM|映画", h): continue
         if re.search(r"人物|エピソード|特徴|ファイトスタイル|選手像|ファイト|私生活|家族|親族|交友|関係|生い立ち|出自", h):
             person += sentences(body, title)
+        if not re.search(r"人物|エピソード|特徴|ファイトスタイル|選手像|ファイト|私生活|家族|親族|交友|関係|生い立ち|出自", h):
+            person += [x for x in sentences(body, title) if FAMILY.search(x) and ATHLETE.search(x)]      # 来歴の節にある「叔父は総合格闘家の…」のような文も拾う
+        if False: pass
         elif re.search(r"来歴|経歴|略歴|生い立ち|格闘家として|プロ|デビュー|RIZIN|K-?1|UFC|DEEP|修斗|パンクラス|HERO|DREAM|PRIDE|全日本|国内|海外|キャリア|引退|アマチュア|新生|初期|王座|タイトル|GP|トーナメント", h):
             for s in sentences(body, title):
                 m = YEAR.match(s)
