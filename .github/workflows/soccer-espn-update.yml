@@ -41,11 +41,13 @@ jobs:
           args=(); if [ -n "$SEASON" ]; then args+=(--season "$SEASON"); fi
           if [ -n "$LEAGUES" ]; then args+=(--leagues $LEAGUES); fi
           python soccer/scripts/fetch_espn.py "${args[@]}"
+      - name: 選手まとめのデータを作り直す
+        run: python soccer/scripts/build_player_hub.py
       - name: コミットしてpush
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/soccer/data/espn soccer/espn_cache
+          git add docs/soccer/data/espn docs/soccer/data/hub soccer/espn_cache
           if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
           git commit -m "サッカー(ESPN)自動更新: $(date -u +%F)"
           for i in 1 2 3 4 5; do
