@@ -336,6 +336,8 @@ def supplement_events(evs, car):
         if not rc.get("rb") or len([r for r in c["fights"] if r.get("k", "mma") == "mma"]) > rc["W"] + rc["L"] + rc["D"] + rc["N"] + 1:
             continue                          # 戦績表がMMA以外の試合も含んでいる選手は、MMAかどうか判別できないので補わない
         for r in c["fights"]:
+            if r.get("k") != "mma":
+                continue                  # 戦績表のMMAの見出しの試合だけを補う（キック・ボクシング等は補わない）
             es = ev_by_date.get(r["d"])
             if not es or not re.match(r"(超)?RIZIN|THE MATCH", r["e"]):
                 continue
