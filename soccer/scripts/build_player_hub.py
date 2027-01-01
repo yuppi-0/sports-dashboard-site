@@ -127,16 +127,44 @@ def auto_catch(group, ability, key):
     return [f"大きなくせのない{pos}", f"まんべんなくこなす{pos}", f"堅実にこなすタイプの{pos}"][i]
 
 
-def auto_intro(c, ability, pool_n, y, club):
-    text = f"{season(y)}は{club}で{c['matches']}試合に出場。"
-    best = min((a for a in ability if a[2]), key=lambda a: min(r[2] for r in a[2]), default=None)
-    if best:
-        label, _, rank = min(best[2], key=lambda r: r[2])
-        label = label.replace("/90", "(90分あたり)")
-        if rank <= pool_n / 2:
-            text += f"いちばん順位が高い数字は「{label}」で、{pool_n}人中{rank}位でした。"
-        else:
-            text += "順位が上半分に入る項目は、能力のもとになる数字にはありませんでした。"
+# コメント(プレースタイルの要約)の部品。能力: (文の途中の形, 文の終わりの形, 弱いときの言い方)
+STYLE = {
+    "ドリブル": ("ドリブルで仕掛け", "ドリブルで仕掛ける", "ドリブル突破は少なめ"), "チャンス作り": ("味方の決定機を作り", "味方の決定機を作る", "チャンスを作る役ではない"),
+    "得点": ("自分でも点を取り", "自分でも点を取る", "得点は控えめ"), "ボール運び": ("ボールを持って前へ運び", "ボールを持って前へ運ぶ", "自分で運ぶより味方に預ける"),
+    "前線の守備": ("前から相手を追い", "前から相手を追う", "前線の守備は控えめ"), "ゴール前の動き": ("ゴール前に何度も顔を出し", "ゴール前に何度も顔を出す", "ゴール前に入る回数は少なめ"),
+    "決定力": ("少ない好機も決め", "打てば高い確率で決める", "決定率は低め"), "空中戦": ("高さで競り勝ち", "高さで競り勝つ", "空中戦は苦手"),
+    "パス配球": ("パスで攻撃を前へ進め", "パスで攻撃を前へ進める", "配球役ではない"), "ボール奪取": ("相手からボールを奪い", "相手からボールを奪う", "奪う場面は少なめ"),
+    "こぼれ球": ("こぼれ球を拾い", "こぼれ球を拾う", "こぼれ球の回収は少なめ"), "崩し": ("裏や中へのパスで崩し", "裏や中へのパスで崩す", "崩しのパスは少なめ"),
+    "守備": ("対人で粘り強く守り", "対人で粘り強く守る", "守備はやや弱め"), "クロス": ("クロスで味方に合わせ", "クロスで味方に合わせる", "クロスは少なめ"),
+    "対人守備": ("1対1で抜かせず", "1対1で抜かせない", "1対1には不安がある"), "読み": ("先回りしてパスを奪い", "先回りしてパスを奪う", "パスカットは少なめ"),
+    "跳ね返し": ("危険な場面を跳ね返し", "危険な場面を跳ね返す", "クリアの回数は少なめ"), "組み立て": ("後ろから攻撃を組み立て", "後ろから攻撃を組み立てる", "配球は簡単にさばく"),
+    "セーブ": ("シュートを止め", "シュートを止める", "セーブ率は低め"), "ハイボール処理": ("高いボールに出て処理し", "高いボールに出て処理する", "高いボールはあまり出ない"),
+    "足元": ("足元でつなぎ", "足元でつなぐ", "つなぐより大きく蹴る"), "ロングキック": ("長いキックで前線へ届け", "長いキックで前線へ届ける", "長いキックの精度は低め"),
+    "飛び出し": ("エリアを飛び出して守り", "エリアを飛び出して守る", "ゴール前にとどまる"),
+}
+ROLE = {"FW": "ストライカー", "WG": "ウイング", "DM": "守備的MF", "CM": "中盤の選手", "AM": "攻撃的MF", "SB": "サイドバック", "CB": "センターバック", "GK": "GK"}
+
+
+def style_comment(group, ability):      # データから見たプレースタイルの要約
+    order = [(n, "SABCDEFG".index(g)) for n, g, _ in ability if g in tuple("SABCDEFG")]
+    if not order:
+        return "出場が少なく、プレースタイルはまだ読み取れません。"
+    order.sort(key=lambda x: x[1])
+    strong = [n for n, r in order if r <= 2]
+    weak = [n for n, r in reversed(order) if r >= 4]
+    role = ROLE[group]
+    if len(strong) >= 2:
+        text = f"{STYLE[strong[0]][0]}、{STYLE[strong[1]][1]}{role}。"
+    elif strong:
+        text = f"{STYLE[strong[0]][1]}ことが持ち味の{role}。"
+    else:
+        text = f"はっきりした武器はまだ少ない{role}。"
+    if len(strong) >= 3:
+        text += f"{STYLE[strong[2]][1]}力もある。" if len(strong) == 3 else "できることの多い万能型。"
+    if weak:
+        text += f"一方、{STYLE[weak[0]][2]}。"
+    elif len(strong) >= 2:
+        text += "目立つ弱点はない。"
     return text
 
 
@@ -245,7 +273,7 @@ def main():
                 x = max(cs, key=lambda z: z["minutes"])
                 pool = pools[y, kind(x)]
                 a = pool.ability(x)
-                abil[season(y)] = dict(a=a, n=len(pool.cards), pos=POS[kind(x)], intro=None if t else auto_intro(x, a, len(pool.cards), y, club(x["team"])),
+                abil[season(y)] = dict(a=a, n=len(pool.cards), pos=POS[kind(x)], intro=style_comment(kind(x), a),
                                        catch=None if t else auto_catch(kind(x), a, pid))
         done = [k for k in abil if k != "2026-27"]
         first = max(done) if done else next(iter(abil), None)
