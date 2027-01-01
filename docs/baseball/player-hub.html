@@ -254,6 +254,11 @@
   .story .cols{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; margin-top:12px; align-items:start; } .story .cols>div{ display:grid; gap:10px; }
   .story section{ background:var(--panel2); border-radius:10px; padding:10px 14px; } .story section h4{ margin:0 0 6px; }
   .story .line li:last-child{ border-bottom:0; }
+  .story summary{ list-style:none; display:flex; justify-content:space-between; align-items:center; cursor:pointer; } .story summary::-webkit-details-marker{ display:none; } .story summary h4{ margin:0; }
+  .story details[open] summary{ margin-bottom:6px; }
+  @media(min-width:900px){ .story summary{ cursor:default; pointer-events:none; } }
+  @media(max-width:899px){ .story summary::after{ content:"＋"; font-size:16px; color:var(--dim); } .story details[open] summary::after{ content:"−"; }
+    .story .cols>div{ display:contents; } .story .s-hist{ order:1; } .story .s-basic{ order:2; } .story .s-person{ order:3; } }
   .story .line p{ margin:0; } .story .line p+p{ margin-top:3px; }
   .story em.hl{ font-style:normal; font-weight:700; color:var(--gold); }
   .det .st td .ttl{ display:inline-block; white-space:nowrap; margin-right:8px; color:var(--bt); } .det .st td .ttl.big{ color:var(--gold); font-weight:700; }
@@ -355,8 +360,8 @@
   <div>※ 誤りの指摘・削除依頼は<a href="https://github.com/yuppi-0/sports-dashboard-site/issues" target="_blank" rel="noopener noreferrer">こちら</a></div>
 </footer>
 <button id="top" type="button" aria-label="先頭へ戻る">▲</button>
-<script src="pitch-section.js?v=20270101f"></script>
-<script src="player-hub.js?v=20270101f"></script>
-<script src="offline.js?v=20270101f"></script>
+<script src="pitch-section.js?v=20270101g"></script>
+<script src="player-hub.js?v=20270101g"></script>
+<script src="offline.js?v=20270101g"></script>
 </body>
 </html>

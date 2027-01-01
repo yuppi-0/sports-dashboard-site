@@ -37,6 +37,11 @@ h3{font-size:14px;margin:6px 0}
 .st dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 14px;margin:0;font-size:14px;line-height:1.55}.st dt{color:var(--dim);white-space:nowrap}.st dd{margin:0}
 .st ul{margin:0;padding-left:18px;font-size:14px;line-height:1.7}
 .st ol{list-style:none;margin:0;padding:0;font-size:14px;line-height:1.55}.st ol li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)}.st ol li:last-child{border-bottom:0}.st ol li>b{color:var(--dim)}.st ol p{margin:0}.st ol p+p{margin-top:3px}
+.st summary{ list-style:none; display:flex; justify-content:space-between; align-items:center; cursor:pointer; } .st summary::-webkit-details-marker{ display:none; } .st summary h4{ margin:0; }
+  .st details[open] summary{ margin-bottom:6px; }
+  @media(min-width:901px){ .st summary{ cursor:default; pointer-events:none; } }
+  @media(max-width:900px){ .st summary::after{ content:"＋"; font-size:16px; color:var(--dim); } .st details[open] summary::after{ content:"−"; }
+    .st .cols>div{ display:contents; } .st .s-hist{ order:1; } .st .s-basic{ order:2; } .st .s-person{ order:3; } }
 .st em{font-style:normal;font-weight:700;color:#f59e0b}
 @media(max-width:900px){
  .st .cols{grid-template-columns:minmax(0,1fr)}
@@ -75,12 +80,16 @@ function bars(m,cls,title){
 }
 var STORY={};
 function hl(t){return E(t).replace(/\*([^*]+)\*/g,'<em>$1</em>')}      // *で囲んだ所は色を変える
+function part(key,title,body){      // スマホは経歴だけ開き、ほかは押して開く
+  var open=key==='hist'||!matchMedia('(max-width:900px)').matches;
+  return '<section class="s-'+key+'"><details'+(open?' open':'')+'><summary><h4>'+title+'</h4></summary>'+body+'</details></section>';
+}
 function profHtml(o){
   var x=STORY[o.name];if(!x)return '';
-  var basic=x.basic.length?'<section><h4>プロフィール</h4><dl>'+x.basic.map(function(b){return '<dt>'+E(b[0])+'</dt><dd>'+E(b[1])+'</dd>'}).join('')+'</dl></section>':'';
-  var person=x.person.length?'<section><h4>人物</h4><ul>'+x.person.map(function(t){return '<li>'+E(t)+'</li>'}).join('')+'</ul></section>':'';
+  var basic=x.basic.length?part('basic','プロフィール','<dl>'+x.basic.map(function(b){return '<dt>'+E(b[0])+'</dt><dd>'+E(b[1])+'</dd>'}).join('')+'</dl>'):'';
+  var person=x.person.length?part('person','人物','<ul>'+x.person.map(function(t){return '<li>'+E(t)+'</li>'}).join('')+'</ul>'):'';
   var years=[];x.history.forEach(function(h){var l=years[years.length-1];if(l&&l[0]===h[0])l[1].push(h[1]);else years.push([h[0],[h[1]]])});
-  var hist=years.length?'<section><h4>経歴</h4><ol>'+years.map(function(y){return '<li><b>'+E(y[0])+'</b><div>'+y[1].map(function(t){return '<p>'+hl(t)+'</p>'}).join('')+'</div></li>'}).join('')+'</ol></section>':'';
+  var hist=years.length?part('hist','経歴','<ol>'+years.map(function(y){return '<li><b>'+E(y[0])+'</b><div>'+y[1].map(function(t){return '<p>'+hl(t)+'</p>'}).join('')+'</div></li>'}).join('')+'</ol>'):'';
   var src=x.page?'<a href="https://ja.wikipedia.org/wiki/'+encodeURIComponent(x.page)+'" target="_blank" rel="noopener noreferrer">Wikipedia</a>（CC BY-SA 4.0）と試合記録から自動作成':'試合記録から自動作成';
   return '<h3 class="sec">選手紹介</h3><div class="st"><p class="one">'+E(x.one)+'</p><div class="cols'+(basic||person?'':' one-col')+'">'+(basic||person?'<div>'+basic+person+'</div>':'')+'<div>'+hist+'</div></div><div class="note">出典：'+src+'</div></div>';
 }
