@@ -18,7 +18,13 @@ def extract(w):
         if level0 and level <= level0: level0 = 0
         if re.search("タイトル|表彰|受賞|個人", head) and not re.search("成績", head): level0 = level0 or level
         if level0: awards.append(head + "\n" + body[:4000])
-    return {"tables": [t[:20000] for t in tables[:6]], "awards": "\n".join(awards)[:8000]}
+    stats, lv = [], 0
+    for head, body in zip(parts[1::2], parts[2::2]):
+        level = len(head) - len(head.lstrip("="))
+        if lv and level <= lv: lv = 0
+        if re.search("成績", head) and not re.search("代表", head): lv = lv or level
+        if lv: stats.append(head + "\n" + body)
+    return {"tables": [t[:20000] for t in tables[:6]], "awards": "\n".join(awards)[:8000], "stats": "\n".join(stats)[:24000]}
 out = {}
 for i in range(0, len(titles), 20):
     base = {"action": "query", "format": "json", "formatversion": 2, "prop": "revisions", "rvprop": "content", "rvslots": "main", "redirects": 1, "titles": "|".join(titles[i:i + 20]), "maxlag": 5}
