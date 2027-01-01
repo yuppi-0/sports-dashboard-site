@@ -126,30 +126,41 @@ for lg, base in (("npb", BASE), ("mlb", R + "MLB/2026年/公式戦/pitcher_cards
     def rate(p, rl):
         x = games_of(p, rl)
         return x[1] / x[0] if x else None
+    def card_file(p):
+        f = files.get(norm(p["name"]) if lg == "npb" else norm(p["id"])) or files.get(norm(p["id"]))
+        if not f and lg == "npb":
+            short = re.sub(r"^[A-Za-z]", "", norm(p["name"]))
+            c = [v for kk, v in files.items() if len(short) >= 3 and (kk == short or re.sub(r"^[A-Za-z]", "", kk) == short)]
+            f = c[0] if len(c) == 1 else None
+        return f
+    # 球の速さ: ストレートを投げない投手もいるので、全球種の中の最高球速で順位をつける
+    cards, top = {}, {}
+    for p, s in seas:
+        if not (lg == "npb" and p["name"] in P) and (s.get("ip") or 0) < 20: continue
+        f = card_file(p)
+        if not f: continue
+        d = cards[p["id"]] = json.load(gzip.open(base + f, "rt", encoding="utf-8"))
+        v = max((r.get("max_vel") or 0 for r in d["season_pitch_detail"]["all"]), default=0)
+        if v: top[p["id"]] = v
     rates = {rl: [r for r in (rate(q, rl) for q, t in seas if role(t) == rl) if r is not None] for rl in MIN_GAMES}
     for p, s in seas:
         hand = lg == "npb" and p["name"] in P
         if not hand and (s.get("ip") or 0) < 20: continue
-        k = norm(p["name"]) if lg == "npb" else norm(p["id"])
-        f = files.get(k) or files.get(norm(p["id"]))
-        if not f and lg == "npb":
-            short = re.sub(r"^[A-Za-z]", "", k)
-            c = [v for kk, v in files.items() if len(short) >= 3 and (kk == short or re.sub(r"^[A-Za-z]", "", kk) == short)]
-            f = c[0] if len(c) == 1 else None
-        if not f: continue
-        d = json.load(gzip.open(base + f, "rt", encoding="utf-8"))
+        d = cards.get(p["id"])
+        if not d: continue
         rk = d["rankings"]
         stats = [[lab, level(rk[key]["rank"], rk[key]["total"])] for lab, key in NOTE_KEYS if rk.get(key, {}).get("rank")]
-        fb = next((r for r in d["season_pitch_detail"]["all"] if r["name"] in ("ストレート", "フォーシーム")), None)
-        v = (fb or {}).get("ranks", {}).get("avg_vel")
-        if v and v.get("rank"): stats.append(["球の速さ", level(v["rank"], v["total"])])
-        levels = dict(stats)
         marks = {lab: grade((rk[key]["rank"] - 1) / max(rk[key]["total"] - 1, 1)) for lab, key in NOTE_KEYS if rk.get(key, {}).get("rank")}
-        if v and v.get("rank"): marks["球の速さ"] = grade((v["rank"] - 1) / max(v["total"] - 1, 1))
+        speed = top.get(p["id"])
+        if speed:
+            rank = 1 + sum(x > speed for x in top.values())
+            stats.append(["球の速さ", level(rank, len(top))])
+            marks["球の速さ"] = grade((rank - 1) / max(len(top) - 1, 1))
+        levels = dict(stats)
         for lab, key in (("打たれにくさ", "hit_pct"), ("長打", "xbh_pct")):
             if rk.get(key, {}).get("rank"): levels[lab] = level(rk[key]["rank"], rk[key]["total"])
         rl = role(s)
-        stats = [[n, marks[n], NOTE[n][lv - 1]] for n, lv in stats]
+        stats = [[n, marks[n], f"最速{round(speed)}km/h" if n == "球の速さ" else NOTE[n][lv - 1]] for n, lv in stats]
         r = rate(p, rl)
         if r is not None:
             g = grade(sum(x > r for x in rates[rl]) / max(len(rates[rl]) - 1, 1))

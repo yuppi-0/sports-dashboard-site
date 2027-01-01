@@ -264,7 +264,6 @@ function gradeGrid(list) {      // 球種ごとのランク(G〜S)の表。投�
     t.appendChild(tb);
   });
   g.appendChild(t);
-  g.appendChild(el("div", "note", "※ 同じ球種の中の順位（S＝上位5%〜G）"));
   return g;
 }
 function profileBox(x) {
@@ -283,13 +282,17 @@ function profileBox(x) {
     if (x.src) { const n = el("div", "note", "出典: "); const a = el("a", null, "日本語版Wikipedia"); a.href = encodeURI(x.src); a.target = "_blank"; a.rel = "noopener noreferrer"; n.appendChild(a); n.appendChild(document.createTextNode("(CC BY-SA 4.0)をもとに要約")); t.appendChild(n); }
     box.appendChild(t);
   }
-  box.appendChild(el("div", "note", "※ 安定感：先発はQS率、救援は無失点率"));
   return box;
 }
 function withStyle(secs, p, sea) {
   const out = secs.filter(s => s[0] !== "球種構成").map(s => [s[0], s[1].slice()]), d = out.find(s => s[0] === "選手詳細");
   if (d) d[1] = [...new Set([...styleLines(p, sea), ...d[1].filter(t => t !== "目立った偏りがなく、平均的な内容" || !styleLines(p, sea).length)])];
   return out;
+}
+function rankNote(p) {      // 能力・球種ランクの見方は、選手特徴のいちばん下にまとめる
+  const box = el("div");
+  loadProfiles().then(pr => { if (pr[p.id]) ["※ 球種ランクは同じ球種の中の順位（S＝上位5%〜G）", "※ 安定感：先発はQS率、救援は無失点率"].forEach(t => box.appendChild(el("div", "note", t))); });
+  return box;
 }
 function featArea(p, sea) {
   if (!sea || sea.y !== 2026) return featBox(p, sea);
@@ -410,6 +413,7 @@ function detail(p, sea) {
   // 並び: 選手紹介(年度別成績まで。card で先頭にまとめる) → 選手特徴(球種別成績まで) → 関連動画
   d.stats = stats; d.appendChild(stats); d.appendChild(featArea(p, sea));
   if (DATA_ON && st.kind === "pitcher") d.appendChild(dataArea(p));
+  if (st.kind === "pitcher" && sea && sea.y === 2026) d.appendChild(rankNote(p));
   d.appendChild(videosBox(p));
   return d;
 }
@@ -524,7 +528,7 @@ const styleLines = (p, sea) => p.ai && p.ai.ov && sea && sea.y === 2026 ? String
 // ---- 読み物の形の紹介(data/hub/story_npb.json にある選手だけ): ひとこと → すごいところ → 人となり → 歩み ----
 const STORY = {};
 async function loadStories() {      // リーグごと。投手・野手の両方で使う
-  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270101q`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
+  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270101r`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
 }
 const storyOf = (p) => STORY[st.lg] ? STORY[st.lg][p.id] : null;
 const BIG_TITLE = /MVP|沢村賞|サイ・ヤング|新人王/;
@@ -533,7 +537,7 @@ function seasonMarks(p, x) {      // 経歴に足す、成績の節目(1年目�
   if (first <= (npb ? 2005 : 2021)) return [];      // 記録の始まりより前からいる選手は「自身初」「自身最多」と言えない
   const draft = ((x.basic || []).map(b => b[1]).join(" ").match(/(\d{4})年[^→]*ドラフト/) || [])[1];
   const rookie = npb && draft ? ss.find(s => s.y === Number(draft) + 1) : null, head = npb ? "" : "メジャーで", out = [];
-  const has = (y, re) => x.history.some(h => Number(h[0]) === y && re.test(h[1]));      // 同じ年に同じ話があれば足さない
+  const has = (y, re) => [...x.history, ...(x.more || [])].some(h => Number(h[0]) === y && re.test(h[1]) && /\d/.test(h[1].replace(/\d+(度目|年連続)|通算[\d,]+/g, "")));      // 同じ年に同じ話があれば足さない
   const add = (y, re, text) => { if (!has(y, re) && !out.some(o => o[0] === String(y) && re.test(o[1]))) out.push([String(y), text]); };
   //          項目, 単位, 1年目の下限, 初の節目, 節目の呼び方, 自身最多の下限, 重なりを見る語
   const list = pit ? [["w", "勝", 5, 10, "2桁勝利", 10, /\d+勝|2桁勝|最多勝/], ["s", "セーブ", 10, 20, "20セーブ", 20, /セーブ/], ["hld", "ホールド", 20, 20, "20ホールド", 25, /ホールド|中継ぎ/]]
@@ -542,7 +546,7 @@ function seasonMarks(p, x) {      // 経歴に足す、成績の節目(1年目�
     const v = (s) => s[k] || 0;
     if (rookie && v(rookie) >= min1) add(rookie.y, re, `プロ1年目から*${v(rookie)}${unit}*をマークした。`);
     const f = ss.find(s => v(s) >= mark);
-    if (f && f !== rookie && ss.some(s => s.y < f.y)) add(f.y, re, `${head}自身初の${name}となる*${v(f)}${unit}*をマークした。`);
+    if (f && f !== rookie && ss.some(s => s.y < f.y)) add(f.y, re, /^2桁/.test(name) ? `${head}自身初の${name}となる*${v(f)}${unit}*をマークした。` : `${head}自身初となる*${v(f)}${unit}*をマークした。`);
     const best = ss.reduce((a, s) => v(s) > v(a) ? s : a, ss[0]);
     if (ss.length > 1 && v(best) >= minBest && best !== f && best !== rookie) add(best.y, re, `${head}自身最多の*${v(best)}${unit}*をマークした。`);
   });
@@ -551,7 +555,7 @@ function seasonMarks(p, x) {      // 経歴に足す、成績の節目(1年目�
     const games = (y) => !npb ? 162 : y === 2020 ? 120 : y <= 2006 ? 146 : y <= 2014 ? 144 : 143;
     const reached = (s) => pit ? (s.ip || 0) >= games(s.y) : (s.pa || 0) >= Math.floor(games(s.y) * 3.1), what = pit ? "規定投球回" : "規定打席";
     const f = ss.find(reached);
-    if (f && !x.history.some(h => h[1].includes(what))) out.push([String(f.y), f === rookie ? `プロ1年目で*${what}*に到達した。` : `${head}自身初の*${what}*に到達した。`]);
+    if (f && !x.history.some(h => h[1].includes(what))) out.push([String(f.y), f === rookie ? `プロ1年目で*${what}*に到達した。` : `${head}自身初となる*${what}*に到達した。`]);
   }
   // キャリアハイのシーズン: 救援は登板数、先発は投球回、野手は出場数が自身最多の年
   if (ss.length > 1) {
@@ -587,7 +591,7 @@ function storyBox(x, p) {
   if (x.basic) { const d = el("dl", "basic"); x.basic.forEach(([k, v]) => { d.appendChild(el("dt", null, k)); d.appendChild(el("dd", null, k === "生年月日" ? withAge(v) : v)); }); part(left, "basic", "プロフィール", d); }
   const hl = (node, text) => { String(text).split("*").forEach((s, i) => { if (s) node.appendChild(i % 2 ? el("em", "hl", s) : document.createTextNode(s)); }); return node; };      // *で囲んだ所は色を変える
   const u = el("ul"); x.person.forEach(v => u.appendChild(el("li", null, v))); if (x.person.length) part(left, "person", "人物", u);
-  const t = el("ol", "line"); let prev = null, box2 = null; [...x.history, ...seasonMarks(p, x)].sort((a, b) => Number(a[0]) - Number(b[0])).forEach(([y, text]) => {      // 同じ年は、年を1つにまとめる
+  const t = el("ol", "line"); let prev = null, box2 = null; [...x.history, ...(x.more || []), ...seasonMarks(p, x)].sort((a, b) => Number(a[0]) - Number(b[0])).forEach(([y, text]) => {      // 同じ年は、年を1つにまとめる
     if (y !== prev) { const li = el("li"); li.appendChild(el("b", null, y)); box2 = el("div"); li.appendChild(box2); t.appendChild(li); prev = y; }
     box2.appendChild(hl(el("p"), text)); }); if (t.childNodes.length) part(right, "hist", "経歴", t); if (!left.childNodes.length) left.remove(); if (!right.childNodes.length) right.remove(); if (!cols.childNodes.length) cols.remove();
   return box;
@@ -764,7 +768,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270101q`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270101r`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }

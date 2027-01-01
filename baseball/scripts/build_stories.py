@@ -1,13 +1,15 @@
 """選手紹介の自動分を docs/baseball/data/hub/story_{npb,mlb}.json に足す。
 手で書いた紹介(auto の印がないもの)は変えない。材料は、サイトの成績・受賞歴と、
-tools/wiki/basic.json(Wikipedia日本語版の基本情報欄)。
+tools/wiki/basic.json(Wikipedia日本語版の基本情報欄)と tools/wiki/awards.json(同じく受賞歴と通算の節目)。
+受賞と節目は、手で書いた紹介にも more として足す(本文に同じ話がある年は足さない)。
 使い方: python baseball/scripts/build_stories.py"""
 import json, re, unicodedata
 
 R = "docs/baseball/data/hub/"
 load = lambda f: json.load(open(f, encoding="utf-8"))
 WIKI = load("tools/wiki/basic.json")
-POS = {"捕": "捕手", "一": "一塁手", "二": "二塁手", "三": "三塁手", "遊": "遊撃手", "左": "外野手", "中": "外野手", "右": "外野手", "指": "指名打者", "打": "代打の切り札候補", "走": "走塁の名手候補"}
+AWARDS = load("tools/wiki/awards.json")
+POS = {"捕": "捕手", "一": "一塁手", "二": "二塁手", "三": "三塁手", "遊": "遊撃手", "左": "外野手", "中": "外野手", "右": "外野手", "指": "指名打者", "打": "野手", "走": "野手"}
 MLB_TEAM = dict(x.split(":") for x in "ATH:アスレチックス ATL:ブレーブス AZ:Dバックス BAL:オリオールズ BOS:レッドソックス CHC:カブス CIN:レッズ CLE:ガーディアンズ COL:ロッキーズ CWS:ホワイトソックス DET:タイガース HOU:アストロズ KC:ロイヤルズ LAA:エンゼルス LAD:ドジャース MIA:マーリンズ MIL:ブルワーズ MIN:ツインズ NYM:メッツ NYY:ヤンキース PHI:フィリーズ PIT:パイレーツ SD:パドレス SEA:マリナーズ SF:ジャイアンツ STL:カージナルス TB:レイズ TEX:レンジャーズ TOR:ブルージェイズ WSH:ナショナルズ".split())
 BIG = re.compile("MVP|沢村賞|サイ・ヤング|新人王|首位打者|本塁打王")
 norm = lambda s: re.sub(r"[^a-z]", "", unicodedata.normalize("NFKD", s or "").lower())
@@ -33,6 +35,80 @@ def wiki_ok(lg, p, w):
         return bool(m) or not p.get("bd")
     return norm(box.get("英語表記")) == norm(p["name"])
 
+TITLES = ("最高勝率", "最多安打", "最高出塁率", "最優秀中継ぎ", "最多勝", "最多セーブ", "最多奪三振", "最優秀防御率", "首位打者", "本塁打王", "打点王", "盗塁王")
+
+def could_have_won(s, name):
+    """受賞歴のない2020年以前の年に、その賞を取れた可能性がある成績か(Wikipediaのページがない選手向け。多めに見積もる)"""
+    v = lambda k: s.get(k) or 0
+    rule = {"最多勝": v("w") >= 11, "最多セーブ": v("s") >= 20, "最多奪三振": v("so") >= 130, "最優秀防御率": v("ip") >= 120,
+            "首位打者": v("pa") >= 370, "本塁打王": v("hr") >= 30, "打点王": v("rbi") >= 85, "盗塁王": v("sb") >= 24}
+    if name in rule: return rule[name]
+    return v("w") >= 10 or v("s") >= 20 or v("hld") >= 30 or v("hr") >= 20 or v("h") >= 130      # MVP・沢村賞など
+
+def streak(won, y):
+    n = 1
+    while y - n in won: n += 1
+    return n
+
+def all_awards(lg, i, p):
+    """受賞の一覧 [(年, NPB/MLB, 賞)] と、全部そろっているか(Wikipediaの受賞欄がある選手)"""
+    home = lg.upper()
+    got = {(y, home, n) for y, n in p.get("aw") or []}
+    w = AWARDS.get(lg, {}).get(i)
+    if w: got |= {tuple(x) for x in w["aw"]}
+    return sorted(got), bool(w and w["aw"])
+
+# 手で書いた経歴の中で、同じ話とみなす言葉
+SAME = {"最多勝": r"最多勝|[三四]冠", "最優秀防御率": r"最優秀防御率|投手[二三四]冠", "最多奪三振": r"最多奪三振|投手[二三四]冠", "最高勝率": r"最高勝率|投手[三四]冠", "首位打者": r"首位打者|三冠王",
+        "本塁打王": r"本塁打王|最多本塁打|三冠王", "打点王": r"打点王|最多打点|三冠王", "MVP": r"(?<!月間)(?<!大会)(?<!シリーズ)(?<!ゲームの)MVP|(?<!シリーズ)最優秀選手(?!賞)", "新人王": r"新人王|最優秀新人", "沢村賞": r"沢村", "サイ・ヤング賞": r"サイ・ヤング賞を?(?!投票)",
+        "ゴールデングラブ賞": r"ゴールデン・?グラブ", "ゴールドグラブ賞": r"ゴールドグラブ|ゴールド・グラブ", "最優秀中継ぎ": r"最優秀中継ぎ"}
+
+def told(history, y, pattern):
+    return any(int(h[0]) == y and re.search(pattern, h[1].replace("*", "")) for h in history)
+
+def award_lines(lg, p, aw, full, history):
+    home = lg.upper(); years = {}
+    for y, league, name in aw: years.setdefault((league, name), set()).add(y)
+    first = min(s["y"] for s in p["seasons"])
+    out, groups = [], {}
+    for y, league, name in aw:
+        won = years[(league, name)]; nth, run = sorted(won).index(y) + 1, streak(won, y)
+        if told(history, y, SAME.get(name, re.escape(name))): continue
+        pre = "" if league == home else f"{league}で"
+        if name == "新人王": out.append([str(y), f"{pre}*新人王*に選ばれた。"]); continue
+        # ベストナインとグラブの賞は、毎年並べると長くなるので、初回と最新(3回以上のとき)だけ
+        if name in ("ベストナイン", "ゴールデングラブ賞", "ゴールドグラブ賞", "シルバースラッガー賞") and not (nth == 1 or (nth == len(won) and nth >= 3)): continue
+        sure = full or (first > 2005 if lg == "npb" else first >= 2022) and not any(could_have_won(s, name) for s in p["seasons"] if s["y"] <= 2020)
+        if sure: head = "自身初となる" if nth == 1 else (f"{run}年連続{nth}度目となる" if run >= 2 else f"{nth}度目となる")
+        else: head = f"{run}年連続となる" if run >= 2 else ""
+        kind = "タイトル" if name in TITLES else ("MVP" if name == "MVP" else "賞")
+        groups.setdefault((y, pre, head, kind), []).append(f"*{name}*" if BIG.search(name) else name)
+    for (y, pre, head, kind), names in groups.items():
+        x = "と".join(names)
+        if kind == "タイトル": text = f"{pre}{head}{x}のタイトルを獲得した。"
+        elif kind == "MVP": text = f"{pre}{head}*MVP*に選ばれた。"
+        else: text = f"{pre}{head}{x}を受賞した。"
+        out.append([str(y), text])
+    marks = sorted({tuple(m) for m in (AWARDS.get(lg, {}).get(p["id"]) or {}).get("marks", [])})
+    both = lg == "mlb" and any(a[1] == "NPB" for a in aw + [list(m) for m in marks])      # 日本でも記録がある選手は、どちらの通算かを書く
+    for y, league, what in marks:
+        if told(history, y, re.escape(what.replace("通算", ""))): continue
+        pre = ("メジャー" if both and what.startswith("通算") else "") if league == home else f"{league}で"
+        out.append([str(y), f"{pre}*{what}*に到達した。" if what.startswith("通算") else f"{pre}*{what}*を達成した。"])
+    return sorted(out, key=lambda h: h[0])
+
+def season_line(pit, s):
+    v = lambda k: s.get(k) or 0
+    g = v("g")
+    if not g: return ""
+    if pit:
+        era = f"{s['era']:.2f}" if s.get("era") is not None else None
+        if v("w") and v("ip") / g >= 3.5 and era: return f"2026年は{v('w')}勝、防御率{era}"
+        return f"2026年は{g}試合に登板" + (f"し、防御率{era}" if era else "")
+    if v("pa") >= 100 and s.get("avg") is not None:
+        return f"2026年は打率{('%.3f' % s['avg']).lstrip('0')}" + (f"、{v('hr')}本塁打" if v("hr") else "")
+    return f"2026年は{g}試合に出場"
+
 def build(lg):
     npb = lg == "npb"
     out = {k: v for k, v in load(R + f"story_{lg}.json").items() if not v.get("auto")}
@@ -42,7 +118,6 @@ def build(lg):
             if p["seasons"][-1]["y"] != 2026: continue
             q = players.setdefault(p["id"], {})
             q[kind] = p
-    catch = load(R + f"profile_{lg}_pitcher.json")
     n_wiki = 0
     for i, both in players.items():
         if i in out: continue
@@ -59,18 +134,24 @@ def build(lg):
         if not dy and domestic: dy = str(pro[0][1] - 1)      # NPBは、最初に在籍した年の前の年がドラフトの年
         rank = re.sub(r"^.*?(?=育成|高校生|大学生|希望|ドラフト|MLBドラフト|アマ|国際|自由|\d+位|\d+巡)", "", re.sub(r"(19|20)\d\d年(度)?", "", draft), count=1).strip()
         rank = re.sub(r"[（(].*", "", rank.split("\n")[0]).strip()
-        # 一言
-        aw = sorted(p.get("aw") or [], key=lambda a: (-a[0], 0 if BIG.search(a[1]) else 1))
-        big = next((a for a in aw if BIG.search(a[1])), aw[0] if aw else None)
+        # 一言: 直近2年のタイトル → 大きな賞 → そのほかの受賞 → 2026年の成績
+        aw, _ = all_awards(lg, i, p)
+        home = [a for a in aw if a[1] == lg.upper()]
+        main = [a for a in home if a[2] not in ("ベストナイン", "ゴールデングラブ賞", "ゴールドグラブ賞", "シルバースラッガー賞")]
+        order = lambda L: sorted(L, key=lambda a: (-a[0], 0 if BIG.search(a[2]) else 1))
+        pick = (order([a for a in main if a[0] >= 2025]) or order([a for a in main if BIG.search(a[2])]) or order(main) or order(home) or [None])[0]
         t = s.get("t") or ""; t = MLB_TEAM.get(t, t)
         hand = box.get("利き腕", "")[:1]
         role = (f"{hand}腕" if hand in ("左", "右") else "投手") if pit else POS.get((s.get("pos") or "")[:1], "野手")
-        if big: one = f"{big[0]}年に{big[1]}を獲得した、{t}の{role}"
-        elif pit and i in catch and catch[i].get("catch"): one = f"{t}の{role}。{catch[i]['catch']}"
+        if pick:
+            y, _, name = pick
+            run = streak({a[0] for a in home if a[2] == name}, y)
+            when = (f"{run}年連続で" if y >= 2025 else f"{y - run + 1}年から{run}年連続で") if run >= 2 else f"{y}年に"
+            verb = "に選ばれた" if name in ("MVP", "新人王") else ("を受賞した" if name not in TITLES else "を獲得した")
+            one = f"{y}年の新人王、{t}の{role}" if name == "新人王" else f"{when}{name}{verb}、{t}の{role}"
         else:
-            g = s.get("g") or 0
-            extra = f"、{s['hr']}本塁打" if not pit and (s.get("hr") or 0) >= 10 else ""
-            one = f"{t}の{role}。2026年は{g}試合に{'登板' if pit else '出場'}{extra}" if g else f"{t}の{role}"
+            line = season_line(pit, s)
+            one = f"{t}の{role}。{line}" if line else f"{t}の{role}"
         basic = []
         if ok:
             if not npb: basic.append(["名前", w["title"]])
@@ -101,12 +182,18 @@ def build(lg):
         years = [x for x in p["seasons"]]
         for a, b in zip(years, years[1:]):
             if a.get("t") and b.get("t") and a["t"] != b["t"]: hist.append([str(b["y"]), f"{MLB_TEAM.get(b['t'], b['t'])}に移籍した。"])
-        byyear = {}
-        for y, name in p.get("aw") or []: byyear.setdefault(y, []).append(name)
-        for y, names in byyear.items():
-            hist.append([str(y), "・".join(f"*{x}*" if BIG.search(x) else x for x in names) + "を獲得した。"])
         hist.sort(key=lambda h: h[0])
         out[i] = {"one": one, "basic": basic, "history": hist, "person": [], "page": w["title"] if ok else None, "auto": 1}
+    # 受賞と通算の節目は、手で書いた分にも足す
+    for i, x in out.items():
+        both = players.get(i)
+        if not both: continue
+        kind = next(iter(both))
+        seasons = [s for k in both for s in both[k]["seasons"]]
+        merged = sorted({tuple(a) for k in both for a in both[k].get("aw") or []})
+        p = {"id": i, "seasons": seasons, "aw": merged}
+        aw, full = all_awards(lg, i, p)
+        x["more"] = award_lines(lg, p, aw, full, x["history"])
     json.dump(out, open(R + f"story_{lg}.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     a = [v for v in out.values() if v.get("auto")]
     print(lg, "合計", len(out), "自動", len(a), "Wikipedia一致", n_wiki, "プロフィールあり", sum(bool(v["basic"]) for v in a), "経歴あり", sum(bool(v["history"]) for v in a))
