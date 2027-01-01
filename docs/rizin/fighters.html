@@ -90,7 +90,7 @@ function profHtml(o){
   var person=x.person.length?part('person','人物','<ul>'+x.person.map(function(t){return '<li>'+E(t)+'</li>'}).join('')+'</ul>'):'';
   var years=[];x.history.forEach(function(h){var l=years[years.length-1];if(l&&l[0]===h[0])l[1].push(h[1]);else years.push([h[0],[h[1]]])});
   var hist=years.length?part('hist','経歴','<ol>'+years.map(function(y){return '<li><b>'+E(y[0])+'</b><div>'+y[1].map(function(t){return '<p>'+hl(t)+'</p>'}).join('')+'</div></li>'}).join('')+'</ol>'):'';
-  var src=x.page?'<a href="https://ja.wikipedia.org/wiki/'+encodeURIComponent(x.page)+'" target="_blank" rel="noopener noreferrer">Wikipedia</a>（CC BY-SA 4.0）と試合記録から自動作成':'試合記録から自動作成';
+  var src=x.page?'<a href="https://ja.wikipedia.org/wiki/'+encodeURIComponent(x.page)+'" target="_blank" rel="noopener noreferrer">Wikipedia</a>を参照':'試合記録';
   // 紹介(ひとこと → 経歴 → プロフィール・人物)を一番上にまとめ、その下に成績と試合
   return {head:'<h3 class="sec">選手紹介</h3><div class="st"><p class="one">'+E(x.one)+'</p></div>',body:'<div class="st"><div class="cols'+(basic||person?'':' one-col')+'">'+(basic||person?'<div>'+basic+person+'</div>':'')+'<div>'+hist+'</div></div><div class="note">出典：'+src+'</div></div>'};
 }
