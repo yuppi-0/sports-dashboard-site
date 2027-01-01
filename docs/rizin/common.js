@@ -1,6 +1,6 @@
 // RIZIN共通: データ読み込み・選手ごとの集計
 var RZ = (function () {
-  var VER = '20270102e';
+  var VER = '20270102r';
   function flagEmoji(c) {
     if (!c || !/^[A-Za-z]{2}$/.test(c)) return '';
     var map = {JPN: '🇯🇵'}; return map[c] || '';
@@ -37,20 +37,18 @@ var RZ = (function () {
       });
       var list = Object.keys(fm).map(function (k) { var o = fm[k]; o.n = o.W + o.L + o.D + o.N; o.fights.sort(function (x, y) { return x.f.e.date < y.f.e.date ? 1 : -1; }); return o; });
       list.forEach(function (o) {
-        o.rizin = {W: o.W, L: o.L, D: o.D, N: o.N}; o.rwin = o.win; o.rloss = o.loss; o.rfights = o.fights; o.rn = o.W + o.L + o.D + o.N; o.lastAll = o.last;
+        o.rizin = {W: o.W, L: o.L, D: o.D, N: o.N}; o.rfights = o.fights; var rt = tally(o.rfights, mmaScope); o.rwin = rt.win; o.rloss = rt.loss; o.rn = o.W + o.L + o.D + o.N; o.lastAll = o.last;
         var cr = car[o.name]; if (!cr) return;
         cr.fights.forEach(function (x) { if (x.d > o.lastAll) o.lastAll = x.d; });
         var r = cr.rec; o.career = cr; o.W = r.W; o.L = r.L; o.D = r.D; o.N = r.N; o.n = r.W + r.L + r.D + r.N;
-        o.win = {KO: r.w[0], 一本: r.w[1], 判定: r.w[2], その他: r.w[3]}; o.loss = {KO: r.l[0], 一本: r.l[1], 判定: r.l[2], その他: r.l[3]};
-        if (!r.rb) {   // MMAの合計欄が無い選手（主にキックボクシングの選手）は、試合の記録から数える
-          o.win = {KO: 0, 一本: 0, 判定: 0, その他: 0}; o.loss = {KO: 0, 一本: 0, 判定: 0, その他: 0};
-          cr.fights.forEach(function (x) { var k = mclass(x.m); if (!k) return; if (x.r === 'W') o.win[k]++; else if (x.r === 'L') o.loss[k]++; });
-        }
         o.fights = cr.fights.slice().sort(function (x, y) { return x.d < y.d ? 1 : -1; }).map(function (x) {
           var lk = byDN[x.d + '|' + o.name], isR = !!lk;
           var pf = {e: {date: x.d, title: x.e + (x.n ? '【' + x.n.replace(/<!--.*?-->/g, '') + '】' : '')}, m: x.m, rd: null, tm: '', mma: lk ? lk.mma : true, rule: lk ? lk.rule : '', rk: x.k || '', v: lk ? lk.v : (vo[x.d + '|' + o.name + '|' + x.o] || null), a: {n: o.name}, b: {n: cn(x.o)}, q: isR ? null : x.o + ' vs ' + o.name + ' ' + x.e, rz: isR || /^(超?RIZIN|THE MATCH)/.test(x.e)};
           return {f: pf, me: {r: x.r}, op: {n: cn(x.o)}};
         });
+        var tt = tally(o.fights, r.rb ? mmaScope : null); o.win = tt.win; o.loss = tt.loss;    // 帯(勝ち方・負け方)も、表と同じ試合の記録から数える
+        var sw = 0, sl = 0, k2; for (k2 in tt.win) sw += tt.win[k2]; for (k2 in tt.loss) sl += tt.loss[k2];
+        o.rowsDiff = (sw !== o.W) || (sl !== o.L);   // 上の勝敗数(Wikipediaの合計欄)と、記録から数えた数が違うか
       });
       list.forEach(function (o) {   // AIが書いた紹介文。名試合は日付と相手でデータの試合に結びつけ、結果・決まり手はデータから表示する
         var p = prof[o.name]; if (!p) return;
@@ -111,6 +109,12 @@ var RZ = (function () {
     if (f.rd && !/^\s*(\d+分)?\d+R/.test(m)) return f.rd + 'R' + (f.tm ? ' ' + f.tm : '') + ' ' + m;
     return m;
   }
+  function mmaScope(x) { return x.f.mma !== false && (!x.f.rk || x.f.rk === 'mma'); }     // MMAの試合だけを数える範囲
+  function tally(rows, scope) {   // 試合の記録から、勝ち方・負け方(KO/一本/判定/その他)を数える。表の絞り込みと同じ数え方
+    var w = {KO: 0, 一本: 0, 判定: 0, その他: 0}, l = {KO: 0, 一本: 0, 判定: 0, その他: 0};
+    rows.forEach(function (x) { if (scope && !scope(x)) return; var k = mclass(x.f.m || ''); if (!k) return; if (w[k] == null) k = 'その他'; if (x.me.r === 'W') w[k]++; else if (x.me.r === 'L') l[k]++; });
+    return {win: w, loss: l};
+  }
   function mclass(m) {
     if (/判定|ドロー|引き分け/.test(m)) return /ドロー|引き分け/.test(m) ? null : '判定';
     if (/ノーコンテスト|無効/.test(m)) return null;
@@ -119,7 +123,7 @@ var RZ = (function () {
     return 'その他';
   }
   function recStr(o) { return o.W + '勝' + o.L + '敗' + (o.D ? o.D + '分' : '') + (o.N ? o.N + 'NC' : ''); }
-  return {mclass: mclass, videoHtml: videoHtml, org: org, jpDate: jpDate, resultText: resultText, load: load, esc: esc, flag: flag, videoLink: videoLink, recStr: recStr};
+  return {mclass: mclass, mmaScope: mmaScope, tally: tally, videoHtml: videoHtml, org: org, jpDate: jpDate, resultText: resultText, load: load, esc: esc, flag: flag, videoLink: videoLink, recStr: recStr};
 })();
 // 動画をその場で再生（埋め込みが禁止されている動画は「YouTubeで開く」から見られる）
 (function () {

@@ -42,7 +42,7 @@ function facts(f){
 }
 function fight(f){
   var ft=facts(f).map(function(x){return '<span>'+E(x)+'</span>'}).join('');
-  return '<div class="f"><div class="vs"><span class="'+(f.a.r==='W'?'w':'l')+'">'+sd(f.a)+'</span> vs <span class="'+(f.b.r==='W'?'w':'l')+'">'+sd(f.b)+'</span>'+(f.mma?'':'<span class="tagk">MMA以外</span>')+'</div>'+
+  return '<div class="f"><div class="vs"><span class="'+(f.a.r==='W'?'w':'l')+'">'+sd(f.a)+'</span> vs <span class="'+(f.b.r==='W'?'w':'l')+'">'+sd(f.b)+'</span>'+'</div>'+
    '<span class="vl2">'+RZ.videoHtml(f)+'</span>'+
    '<div class="mm">'+E(f.no)+' '+(f.kg?f.kg+'kg ':'')+'｜'+E(RZ.resultText(f))+(ft?'<div class="fct">'+ft+'</div>':'')+(f.hn?'<div class="hn"><i>🤖 見どころ</i>'+E(f.hn)+'</div>':'')+'</div></div>'}
 function render(){
