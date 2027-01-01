@@ -1,0 +1,21 @@
+name: wiki-years-mlb
+on:
+  push:
+    branches: ['claude/wiki-fetch-titles-years-mlb-*']
+    paths: ['tools/wiki/years_mlb.py', '.github/workflows/wiki-years-mlb.yml']
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python tools/wiki/years_mlb.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add tools/wiki/years_mlb.json
+          git commit -m "wiki yearly stats (mlb)" && git push
