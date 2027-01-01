@@ -78,8 +78,9 @@ def clean(v):
 
 
 def infobox(w):
-    m = re.search(r"\{\{\s*Infobox", w, re.I)
+    m = re.search(r"\{\{\s*(?:Infobox|(?:MMA|Kickboxing|Boxing|Muay Thai)\s*statsbox\d*)", w, re.I)
     if not m: return {}
+    old_style = "statsbox" in m.group(0).lower()      # 古い書式(MMA statsbox3など): 項目名が違う
     i, depth, j = m.start(), 0, m.start()
     while j < len(w):
         if w.startswith("{{", j): depth += 1; j += 2
@@ -97,10 +98,13 @@ def infobox(w):
     parts.append(cur)
     box = {}
     for p in parts[1:]:
-        if "=" in p:
-            a, b = p.split("=", 1)
+        if re.search("[=＝]", p):
+            a, b = re.split("[=＝]", p, 1)
             b = clean(b) if "生年月日" not in a and "birth_date" not in a else clean(b)
             if b: box[a.strip().lower().replace(" ", "")] = b
+    if old_style:
+        rn = {"birth": "birth_date", "place": "birth_place", "cm": "height", "kg": "weight", "weight": "weight_class", "realname": "birth_name"}
+        box = {rn.get(k, k): v for k, v in box.items()}
     return box
 
 
