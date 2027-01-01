@@ -107,7 +107,7 @@ def season_line(pit, rows):
     g = v(x, "g")
     if not g: return ""
     if pit:
-        era = f"{x['era']:.2f}" if x.get("era") is not None else None
+        era = f"{x['era']:.2f}" if x.get("era") is not None and v(x, "ip") >= 10 else None      # 投球回が少ない年の防御率は書かない
         if v(x, "w") and v(x, "ip") / g >= 3.5 and era: return f"{y}年は{v(x, 'w')}勝、防御率{era}"
         return f"{y}年は{g}試合に登板" + (f"し、防御率{era}" if era else "")
     if v(x, "pa") >= 100 and x.get("avg") is not None:
@@ -144,6 +144,7 @@ def build(lg):
         rank = re.sub(r"[（(].*", "", rank.split("\n")[0]).strip()
         # 一言: 直近2年のタイトル → 大きな賞 → そのほかの受賞 → 2026年の成績
         aw, _ = all_awards(lg, i, p)
+        if npb and dy and domestic: aw = [a for a in aw if a[0] > int(dy)]
         home = [a for a in aw if a[1] == lg.upper()]
         main = [a for a in home if a[2] not in ("ベストナイン", "ゴールデングラブ賞", "ゴールドグラブ賞", "シルバースラッガー賞")]
         order = lambda L: sorted(L, key=lambda a: (-a[0], 0 if BIG.search(a[2]) else 1))
@@ -195,7 +196,12 @@ def build(lg):
             if club and (not clubs or clubs[-1][0] != n): clubs.append((n, y))
             elif not club and npb and any(t in n for t in MLB_TEAM.values()) and (not clubs or clubs[-1][0] != n): clubs.append((n, y))
         if ok:
-            for n, y in clubs[1:]: hist.append([str(y), f"{n}に移籍した。"])
+            joined = {re.sub(r".*?で(.+)に入団した。", r"\1", t) for _, t in hist if "入団" in t} | {re.sub(r"に入団した。", "", t) for _, t in hist if "入団" in t}
+            moves = {}
+            for n, y in clubs[1:]:
+                if n not in joined: moves.setdefault(y, []).append(n)
+            for y, names in moves.items():
+                hist.append([str(y), f"{'、'.join(names[:-1])}を経て、{names[-1]}に移籍した。" if len(names) > 1 else f"{names[0]}に移籍した。"])
         hist.sort(key=lambda h: h[0])
         out[i] = {"one": one, "basic": basic, "history": hist, "person": [], "page": w["title"] if ok else None, "auto": 1}
     # 受賞と通算の節目は、手で書いた分にも足す
@@ -207,6 +213,8 @@ def build(lg):
         merged = sorted({tuple(a) for k in both for a in both[k].get("aw") or []})
         p = {"id": i, "seasons": seasons, "aw": merged}
         aw, full = all_awards(lg, i, p)
+        dy = next((int(h[0]) for h in x["history"] if "ドラフト" in h[1] and "入団" in h[1]), None)
+        if lg == "npb" and dy: aw = [a for a in aw if a[0] > dy]
         x["more"] = award_lines(lg, p, aw, full, x["history"])
     json.dump(out, open(R + f"story_{lg}.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     a = [v for v in out.values() if v.get("auto")]
