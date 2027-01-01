@@ -110,7 +110,7 @@ function render(p) {
   if (!p.hand) w.appendChild(el("p", "note", "この選手の紹介は、数字から自動で作っています。"));
   const cols = el("div", "cols");
   const dl = el("dl", "basic");
-  [["愛称", p.nick], ["生年月日", p.birth && (a && p.birth.includes("月") ? `${p.birth}(${a}歳)` : p.birth)], ["出身", p.from || p.nat], ["ポジション(先発)", p.positions.length ? p.positions.map(([n]) => n).join("、") : p.pos], ["身長", p.height], ["体重", p.weight], ["利き足", p.foot], [p.old ? "最後の所属" : "所属", `${p.team}(${p.lgJa || LGJA[p.league] || ""})`], ["背番号", p.number], ["育成", (p.youth || []).join(" → ")], ["英語表記", p.en === p.ja ? "" : p.en]].forEach(([k, v]) => { if (v) dl.append(el("dt", "", k), el("dd", "", v)); });
+  [["愛称", p.nick], ["生年月日", p.birth && (a && p.birth.includes("月") ? `${p.birth}(${a}歳)` : p.birth)], ["国籍", p.nat], ["出身", p.from], ["ポジション(先発)", p.positions.length ? p.positions.map(([n]) => n).join("、") : p.pos], ["身長", p.height], ["体重", p.weight], ["利き足", p.foot], [p.old ? "最後の所属" : "所属", `${p.team}(${p.lgJa || LGJA[p.league] || ""})`], ["背番号", p.number], ["育成", (p.youth || []).join(" → ")], ["英語表記", p.en === p.ja ? "" : p.en]].forEach(([k, v]) => { if (v) dl.append(el("dt", "", k), el("dd", "", v)); });
   cols.appendChild(box("basicbox" + (p.person.length ? "" : " wide"), "プロフィール", dl));
   const ulist = (items) => { const ul = el("ul"); items.forEach(x => ul.appendChild(el("li", "", x))); return ul; };
   if (p.person.length) cols.appendChild(box("", "人物", ulist(p.person)));

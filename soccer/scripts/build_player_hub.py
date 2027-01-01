@@ -148,6 +148,16 @@ def similar(a, b):      # 同じ話かどうか(5文字以上の共通部分が�
     return any(a[i:i + 5] in b for i in range(max(len(a) - 4, 0)) if not re.search("[、。「」（）\\d]", a[i:i + 5]))
 
 
+def short_person(items):      # 人物は一目で読める長さに: 最初の1文だけ、70字まで、5件まで
+    out = []
+    for x in items:
+        s = re.sub(r"（[^（）]*）|\([^()]*\)", "", x.split("。")[0]).strip()
+        s = re.sub(r"^(?:19|20)\d\d年(?:\d{1,2}月(?:\d{1,2}日)?)?(?:、|には、?|に(?!は))", "", s)
+        if 10 <= len(s) <= 69 and not re.search("表記|発音|読み方", s) and s.count("「") == s.count("」") and not re.match("(この|その|これ|それ|また|なお|しかし|だが|同|つまり|そして)", s) and s + "。" not in out:
+            out.append(s + "。")
+    return out[:5]
+
+
 def auto_catch(group, ability, key):
     pos = POS[group]
     good = [PRAISE.get(n, n) for n, g, _ in sorted(ability, key=lambda a: "SABCDEFG—".index(a[1])) if g in ("S", "A", "B")][:2]
@@ -361,13 +371,14 @@ def main():
             years_ = {y for y, _ in history}
             mark = lambda s: re.sub("(史上最年少|史上最多|史上最速|史上初|得点王|アシスト王|年間最優秀選手|大会MVP|年間MVP|バロンドール)", r"【\1】", s, count=2)
             history = sorted(history + [[y, mark(s)] for y, s in a["history"] if y not in years_], key=lambda x: x[0])[:10] if history else [[y, mark(s)] for y, s in a["history"]]
-            person = (person + [x for x in a["person"] if not any(similar(p, x) for p in person)])[:8]
+            if not t:      # 手書きの選手は、自分で短くまとめたものだけを出す
+                person = short_person(a["person"])
             extra_info = dict(style=a["style"], titles=a["titles"], clubs=a["clubs"], clubsAsof=a["asof"], nick=a["nick"], weight=a["weight"],
                               number=a["number"], youth=a["youth"], wiki=a["title"])
         row = dict(**extra_info, positions=pos_list, videos=videos.get(pid, []), catch=catch, intro=intro, history=history, person=person, seasons=seasons, abil=abil, first=first, birth=(t and t["birth"]) or bp.get("birth") or (f"{born}年" if born else ""),
                    height=t["height"] if t else (f"{height[0]:.0f}cm" if height else (a or {}).get("height", "")), foot=t["foot"] if t else (a or {}).get("foot", ""),
                    nat=t["nat"] if t else ("日本" if w.get("jp") else ""),
-                   **{"from": "・".join(x for x in ((t["nat"] if t and t["nat"] != "日本" and not bp.get("from", "").startswith(t["nat"]) else ""), bp.get("from", "")) if x)}, lgJa=(t or {}).get("lgJa"))
+                   **{"from": bp.get("from", "")}, lgJa=(t or {}).get("lgJa"))
         shards[zlib.crc32(pid.encode()) % SHARDS][pid] = row
         rating = next((float(s[5]) for s in reversed(seasons) if s[0] == "2025-26" and s[5]), None)
         goals = None if gk or not cur else sum(p["goals"] for _, _, p in cur)
