@@ -37,6 +37,22 @@ def list_channel(cid):
     return out
 
 
+def add_stats(vids):
+    """見つかった動画の再生数を取得して、各エントリに vc として足す（ピックアップ試合の選定に使う）"""
+    ids = sorted({v["id"] for v in vids.values()})
+    cnt = {}
+    for i in range(0, len(ids), 50):
+        d = api("videos", part="statistics", id=",".join(ids[i:i + 50]))
+        for it in d.get("items", []):
+            vc = it.get("statistics", {}).get("viewCount")
+            if vc is not None:
+                cnt[it["id"]] = int(vc)
+    for v in vids.values():
+        if v["id"] in cnt:
+            v["vc"] = cnt[v["id"]]
+    print("再生数を取得:", len(cnt), "/", len(ids), "本")
+
+
 def norm(s):
     return re.sub(r"[\s・･.\-'’“”\"]", "", unicodedata.normalize("NFKC", s or "")).lower()
 
@@ -86,5 +102,6 @@ if __name__ == "__main__":
                     best = (score, vid, title)
             if best:
                 vids["%s|%s|%s" % (e["date"], f["a"]["n"], f["b"]["n"])] = {"id": best[1], "t": best[2]}
+    add_stats(vids)
     json.dump(vids, open(os.path.join(a.out, "videos.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print("試合", n, "動画が見つかった", len(vids))

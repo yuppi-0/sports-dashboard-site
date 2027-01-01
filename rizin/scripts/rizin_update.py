@@ -231,10 +231,22 @@ def parse_career(w):
                "w": [g("kowins"), g("subwins"), g("decwins"), g("otherwins") + g("dqwins")],
                "l": [g("koloss"), g("subloss"), g("decloss"), g("otherloss") + g("dqloss")]}
     rows = []
+    kind = "mma"        # 戦績表のどの見出しの下にある試合か（mma / kick / box / ex / amateur）
     for line in w.split("\n"):
         line = line.strip()
+        hm = re.match(r"^=+\s*(.+?)\s*=+$", line)
+        if hm:
+            h = hm.group(1)
+            if re.search("アマ", h): kind = "amateur"
+            elif re.search("キックボクシング|ムエタイ|K-?1|空手", h): kind = "kick"
+            elif re.search("ボクシング", h): kind = "box"
+            elif re.search("プロレス|エキシビ|ミックスマッチ", h): kind = "ex"
+            elif re.search("総合|MMA", h): kind = "mma"
+            continue
         if not line.startswith("{{Fight-cont|") or not line.endswith("}}"):
             continue
+        if kind == "amateur":
+            continue                      # アマチュアの試合はプロの戦績に含めない
         f = split_top(line[len("{{Fight-cont|"):-2])
         if len(f) < 5:
             continue
@@ -246,7 +258,7 @@ def parse_career(w):
         if "【" in ev:
             ev, note = ev.split("【", 1); note = note.rstrip("】 ")
         lk = re.search(r"\[\[([^\]|#]+)", f[1])
-        rows.append({"r": mk, "o": re.sub(r"^:?[a-z]{2,3}:", "", re.sub(r"\s+", " ", clean(f[1]))), "ow": lk.group(1).strip() if lk else "", "m": clean(f[2]), "e": ev.strip(), "n": note,
+        rows.append({"k": kind, "r": mk, "o": re.sub(r"^:?[a-z]{2,3}:", "", re.sub(r"\s+", " ", clean(f[1]))), "ow": lk.group(1).strip() if lk else "", "m": clean(f[2]), "e": ev.strip(), "n": note,
                      "d": "%s-%02d-%02d" % (dm.group(1), int(dm.group(2)), int(dm.group(3)))})
     if not rec and rows:
         rec = {"W": sum(r["r"] == "W" for r in rows), "L": sum(r["r"] == "L" for r in rows), "D": sum(r["r"] == "D" for r in rows), "N": sum(r["r"] == "N" for r in rows), "w": [0, 0, 0, 0], "l": [0, 0, 0, 0]}
@@ -321,7 +333,7 @@ def supplement_events(evs, car):
     added = []
     for n, c in car.items():
         rc = c["rec"]
-        if not rc.get("rb") or len(c["fights"]) > rc["W"] + rc["L"] + rc["D"] + rc["N"] + 1:
+        if not rc.get("rb") or len([r for r in c["fights"] if r.get("k", "mma") == "mma"]) > rc["W"] + rc["L"] + rc["D"] + rc["N"] + 1:
             continue                          # 戦績表がMMA以外の試合も含んでいる選手は、MMAかどうか判別できないので補わない
         for r in c["fights"]:
             es = ev_by_date.get(r["d"])
