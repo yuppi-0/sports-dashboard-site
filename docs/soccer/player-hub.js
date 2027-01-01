@@ -24,6 +24,9 @@ const say = (name, g) => g === "—" ? "回数が少ない" : (SAY[name] || [])[
 const WIDE = matchMedia("(min-width:900px)");
 let DATA, cur = null, who = "", curList = [], show = 100;
 const shards = {};
+const yearData = {};      // シーズンを選んだときの一覧 {id: [クラブ, リーグ, ポジション, 評価点, 得点, アシスト]}
+const SEASONS = [2026, 2025, 2024, 2023, 2022, 2021];
+const seasonName = (y) => `${y}-${String(y + 1).slice(2)}`;
 const SHARDS = 64;
 const SHORT = { FW: "FW", WG: "ウイング", MF: "中盤", SB: "SB", CB: "CB", GK: "GK" };
 const POSJA = { FW: "センターFW", WG: "ウイング", MF: "中盤の選手", SB: "サイドバック", CB: "センターバック", GK: "GK" };
@@ -62,9 +65,9 @@ function seasonTable(p) {
   const o = el("div"); o.append(w, el("p", "note", "5大リーグのみ。2025-26までは900分以上出たシーズンを掲載。"));
   return o;
 }
-function metricTable(p) {
+function metricTable(ability) {
   const t = el("table", "gt"), tb = el("tbody");
-  p.ability.forEach(([name, , ms]) => ms.forEach(([label, v, r], i) => {
+  ability.forEach(([name, , ms]) => ms.forEach(([label, v, r], i) => {
     const tr = el("tr"); tr.append(el("td", "gn1", i ? "" : name), el("td", "", label), el("td", "num", v), el("td", "num rk", r + "位")); tb.appendChild(tr);
   }));
   t.appendChild(tb); return t;
@@ -93,13 +96,25 @@ function render(p) {
   w.appendChild(cols);
 
   w.append(el("h3", "", "選手特徴"), el("p", "tx", p.intro));
-  if (!p.ability) { if (p.hand) w.appendChild(el("p", "note", "5大リーグで900分以上出たシーズンがないため、能力ランクはまだありません。")); return; }
+  const keys = Object.keys(p.abil).sort().reverse(), area = el("div"), tx = w.lastChild;
+  const picked = $("#year").value && seasonName(+$("#year").value);
+  if (!keys.length) { if (p.hand) w.appendChild(el("p", "note", "5大リーグでの出場時間がまだ少なく、能力ランクはありません。")); return; }
+  const chips = el("div", "chips");
+  keys.forEach(k => { const b = el("button", "", k); b.type = "button"; b.dataset.k = k; b.onclick = () => abilities(p, k, area, tx, chips); chips.appendChild(b); });
+  w.append(chips, area);
+  abilities(p, keys.includes(picked) ? picked : p.first, area, tx, chips);
+}
+function abilities(p, key, area, tx, chips) {      // 選んだシーズンの能力
+  const x = p.abil[key];
+  chips.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === key));
+  // 手で書いた紹介は2025-26を中心に書いているので、ほかのシーズンでは出さない
+  tx.textContent = p.hand ? p.intro : x.intro; tx.hidden = p.hand && key !== p.first;
+  area.textContent = "";
   const ab = el("div", "abil");
-  p.ability.forEach(([name, g]) => { const c = el("div", "ab"); c.append(el("span", "an", name), el("span", "g g" + g, g), el("span", "am", say(name, g))); ab.appendChild(c); });
-  w.append(ab, el("p", "note", `${p.abYear}の5大リーグで900分以上出た${p.posJa}${p.pool}人の中の順位(S=上位5%、C=上位半分)。成功率は、挑戦回数が少ないと計算に入れません。`));
-  const dt = box("wide", "ランクのもとになった数字", metricTable(p)); dt.style.cssText = "margin-top:10px;max-width:780px";
-  dt.appendChild(el("p", "note", "/90は90分あたりの回数。")); w.appendChild(dt);
-  if (WIDE.matches) dt.querySelector("summary").textContent = "ランクのもとになった数字";
+  x.a.forEach(([name, g]) => { const c = el("div", "ab"); c.append(el("span", "an", name), el("span", "g g" + g, g), el("span", "am", say(name, g))); ab.appendChild(c); });
+  area.append(ab, el("p", "note", `${key}の5大リーグで${key === "2026-27" ? "270" : "900"}分以上出た${x.pos}${x.n}人の中の順位(S=上位5%、C=上位半分)。成功率は、挑戦回数が少ないと計算に入れません。${key === "2026-27" ? "今季は序盤の数試合分のため、参考程度です。" : ""}`));
+  const dt = box("wide", "ランクのもとになった数字", metricTable(x.a)); dt.style.cssText = "margin-top:10px;max-width:780px";
+  dt.appendChild(el("p", "note", "/90は90分あたりの回数。")); area.appendChild(dt);
 }
 async function detail(p) {
   const d = $("#detail");
@@ -108,22 +123,27 @@ async function detail(p) {
   try {
     shards[n] = shards[n] || fetch(`data/hub/d/${n}.json`, { cache: "no-cache" }).then(r => { if (!r.ok) throw 0; return r.json(); });
     const x = (await shards[n])[p.id];
-    if (cur === p) render({ ...p, ...x, posJa: x.posJa || POSJA[p.group] });
+    if (cur === p) render({ ...p, ...x, posJa: (x.abil[x.first] || {}).pos || POSJA[p.group] });
   } catch (e) { delete shards[n]; d.textContent = ""; d.appendChild(el("div", "empty", "読み込めませんでした。もう一度選んでください。")); }
 }
 function filtered() {
   const q = $("#q").value.trim().toLowerCase(), pos = $("#pos").value, lg = $("#lg").value, tm = $("#team").value, yr = $("#year").value;
-  const get = SORTS.find(s => s[0] === $("#sort").value)[2], young = $("#sort").value === "age";
-  return DATA.players.filter(p => (!q || `${p.ja} ${p.en} ${p.team}`.toLowerCase().includes(q)) && (!who || p.jp) && (!pos || p.group === pos) && (!lg || p.league === lg) && (!tm || p.team === tm) && (!yr || (yr === "now") === !p.old))
-    .map(p => [p, get(p)]).sort((a, b) => a[1] == null ? (b[1] == null ? 0 : 1) : b[1] == null ? -1 : young ? b[1] - a[1] : b[1] - a[1]);
+  const get = SORTS.find(s => s[0] === $("#sort").value)[2], m = yr && yearData[yr];
+  const rows = !yr ? DATA.players : !m ? [] : DATA.players.filter(p => m[p.id]).map(p => {
+    const [tm_, league, group, rating, goals, assists] = m[p.id];      // そのシーズンのクラブと数字に差し替える
+    return { ...p, team: tm_, league, group, rating, goals, assists, old: false };
+  });
+  return rows.filter(p => (!q || `${p.ja} ${p.en} ${p.team}`.toLowerCase().includes(q)) && (!who || p.jp) && (!pos || p.group === pos) && (!lg || p.league === lg) && (!tm || p.team === tm))
+    .map(p => [p, get(p)]).sort((a, b) => a[1] == null ? (b[1] == null ? 0 : 1) : b[1] == null ? -1 : b[1] - a[1]);
 }
 function list(keep) {
   if (keep !== true) { show = 100; $("#list").scrollTop = 0; }
-  const [, , , fmt, label] = SORTS.find(s => s[0] === $("#sort").value);
+  let [sortKey, , , fmt, label] = SORTS.find(s => s[0] === $("#sort").value);
+  if ($("#year").value && sortKey !== "age") label = { rating: "評価点", goals: "得点", assists: "アシスト" }[sortKey];
   curList = filtered();
   const L = $("#list"), top = L.scrollTop; L.textContent = "";
   curList.slice(0, show).forEach(([p, v], i) => {
-    const b = el("button", "item" + (cur === p ? " on" : "")); b.type = "button"; b.dataset.id = p.id; b.style.setProperty("--tc", color(p.team));
+    const b = el("button", "item" + (cur && cur.id === p.id ? " on" : "")); b.type = "button"; b.dataset.id = p.id; b.style.setProperty("--tc", color(p.team));
     const who_ = el("span", "iwho"), im = el("span", "im"), ik = el("span", "ik");
     im.append(team(p.team), document.createTextNode(" ・ " + SHORT[p.group] + (p.old ? ` ・ ${p.last}-${(p.last + 1) % 100}まで` : ""))); who_.append(el("span", "in", p.ja), im);
     ik.append(el("b", "", v == null ? "—" : fmt(v)), el("span", "", label));
@@ -139,7 +159,7 @@ function list(keep) {
 function route() {
   const p = DATA.players.find(x => x.id === decodeURIComponent(location.hash.slice(1)));
   document.body.classList.toggle("open", !!p);
-  cur = p || (curList[0] || [])[0] || DATA.players[0];
+  cur = p || DATA.players.find(x => x.id === ((curList[0] || [])[0] || {}).id) || DATA.players[0];
   detail(cur); $("#pane").scrollTop = 0;
   document.querySelectorAll(".item").forEach(b => b.classList.toggle("on", b.dataset.id === cur.id));
 }
@@ -154,7 +174,20 @@ fetch("data/hub/players.json", { cache: "no-cache" }).then(r => { if (!r.ok) thr
   opt("#lg", "", [["Premier", "プレミア"], ["LaLiga", "ラ・リーガ"], ["Bundesliga", "ブンデス"], ["SerieA", "セリエA"], ["Ligue1", "リーグ・アン"], ["other", "5大リーグ以外"]]);
   opt("#team", "", [...new Set(DATA.players.filter(p => !p.old).map(p => p.team))].sort((a, b) => a.localeCompare(b, "ja")).map(t => [t, t]));
   opt("#sort", "並び: ", SORTS.map(s => [s[0], s[1]]));
-  ["#q", "#pos", "#lg", "#team", "#year", "#sort"].forEach(s => $(s).addEventListener("input", list));
+  ["#q", "#pos", "#lg", "#team", "#sort"].forEach(s => $(s).addEventListener("input", list));
+  opt("#year", "シーズン: ", SEASONS.map(y => [y, seasonName(y)]));
+  $("#year").addEventListener("change", async () => {
+    const y = $("#year").value, names = { rating: "評価点", goals: "得点", assists: "アシスト" };
+    [...$("#sort").options].forEach(o => { const s = SORTS.find(x => x[0] === o.value); o.textContent = "並び: " + (y && names[o.value] || s[1]); });
+    if (y && !yearData[y]) {
+      try { const r = await fetch(`data/hub/y/${y}.json`, { cache: "no-cache" }); if (!r.ok) throw 0; yearData[y] = await r.json(); }
+      catch (e) { $("#count").textContent = "読み込めませんでした。もう一度選んでください。"; $("#year").value = ""; return; }
+    }
+    // クラブの候補を、そのシーズンのものに入れ替える
+    const keep = $("#team").value, teams = [...new Set(y ? Object.values(yearData[y]).map(v => v[0]) : DATA.players.filter(p => !p.old).map(p => p.team))].sort((a, b) => a.localeCompare(b, "ja"));
+    $("#team").length = 1; opt("#team", "", teams.map(t => [t, t])); $("#team").value = teams.includes(keep) ? keep : "";
+    list(); detail(cur);
+  });
   $("#who").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; who = b.dataset.v;
     $("#who").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); list(); });
   $("#ftog").onclick = () => $("#ftog").setAttribute("aria-expanded", document.body.classList.toggle("fopen"));

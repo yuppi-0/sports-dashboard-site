@@ -6,7 +6,8 @@
 - soccer/hub/texts.json    手で書いた紹介・経歴(ある選手だけ)と、クラブ名の日本語
 - soccer/hub/metrics.json  ポジションごとの能力と、そのもとになる指標
 - soccer/hub/names_ja.json カタカナ名(英語版Wikipediaの日本語版リンク)
-- 能力ランク: 900分以上出た最も新しいシーズン(2025-26〜2021-22)の、5大リーグの同じポジション内の順位
+- 能力ランク: シーズンごとに、5大リーグの同じポジション内の順位(900分以上。進行中の2026-27は270分以上)
+- hub/y/<開幕年>.json: シーズンを選んだときの一覧用
 - 年度別成績: 2021-22〜2025-26はカードデータ、2026-27はESPNの集計
 使い方: python soccer/scripts/build_player_hub.py
 """
@@ -21,6 +22,7 @@ HUB = ROOT / "soccer" / "hub"
 load = lambda f: json.load(open(f, encoding="utf-8"))
 AX = load(HUB / "metrics.json")["ability"]
 LGS = ("Premier", "LaLiga", "Bundesliga", "SerieA", "Ligue1")
+MIN = lambda y: 270 if y == 2026 else 900      # 進行中のシーズンは下限を下げる(ダッシュボードの下限と同じ)
 POS = {"FW": "センターFW", "WG": "ウイング", "MF": "中盤の選手", "DM": "守備的MF", "CM": "中央MF", "AM": "攻撃的MF", "SB": "サイドバック", "CB": "センターバック", "GK": "GK"}
 SHARDS = 64
 NICK = dict(x.split(":") for x in ("Marquinhos:マルキーニョス Rodri:ロドリ Rodrygo:ロドリゴ Casemiro:カゼミーロ Fabinho:ファビーニョ Jorginho:ジョルジーニョ Richarlison:リシャルリソン "
@@ -80,7 +82,7 @@ def grade(q):      # q: 0(一番上)〜1。区切りは野球の選手まとめ�
 
 
 class Pool:
-    """同じシーズン・同じポジションで900分以上の選手"""
+    """同じシーズン・同じポジションで、出場時間の下限を満たす選手"""
     def __init__(self, cards, group):
         self.cards, self.group = cards, group
         self.vals = {k: sorted(v for v in (val(c, k) for c in cards) if v is not None) for _, ms in AX[group] for k, _, _ in ms}
@@ -146,11 +148,10 @@ def main():
         cards = [load(f) for f in glob.glob(str(D / "games" / str(y) / "*" / "*.json")) if not f.endswith("index.json")]
         for c in cards:
             P["w" + c["id"].split("_")[0]][y].append(c)
-        if y < 2026:
-            for g in AX:
-                pool = [c for c in cards if kind(c) == g and c["minutes"] >= 900]
-                if pool:
-                    pools[y, g] = Pool(pool, g)
+        for g in AX:
+            pool = [c for c in cards if kind(c) == g and c["minutes"] >= MIN(y)]
+            if pool:
+                pools[y, g] = Pool(pool, g)
     names = defaultdict(list)
     for pid, ys in P.items():
         names[norm(ys[max(ys)][0]["name"])].append(pid)
@@ -195,6 +196,7 @@ def main():
         else:
             print("手書きの相手が見つからない:", t["en"])
     index, shards = [], [dict() for _ in range(SHARDS)]
+    years = {y: {} for y in range(2021, 2027)}
     for pid in sorted(set(P) | set(extra)):
         ys, t, cur = P.get(pid, {}), by_hand.get(pid), now.get(pid, [])
         latest = max(ys) if ys else None
@@ -231,28 +233,41 @@ def main():
                 seasons.append([season(y), club(x["team"]), x["matches"], a, b, f"{x['rating_avg']:.2f}" if x.get("rating_avg") else None])
         for _, team_, p in cur:
             seasons.append(["2026-27", club(team_), p["matches"], p["saves"] if gk else p["goals"], p["conceded"] if gk else p["assists"], None])
-        # 能力
-        ability = pool_n = ab_year = pos_ja = None
-        for y in range(2025, 2020, -1):
-            cs = [x for x in ys.get(y, []) if x["minutes"] >= 900 and (y, kind(x)) in pools]
+        # 能力(シーズンごと)。最初に表示するのは、終わったシーズンのうち最新。なければ今季
+        abil = {}
+        for y in range(2021, 2027):
+            cs = [x for x in ys.get(y, []) if x["minutes"] >= MIN(y) and (y, kind(x)) in pools]
             if cs:
                 x = max(cs, key=lambda z: z["minutes"])
-                pool, ab_year, group, pos_ja = pools[y, kind(x)], y, x["group"], POS[kind(x)]
-                ability, pool_n = pool.ability(x), len(pool.cards)
-                break
+                pool = pools[y, kind(x)]
+                a = pool.ability(x)
+                abil[season(y)] = dict(a=a, n=len(pool.cards), pos=POS[kind(x)], intro=None if t else auto_intro(x, a, len(pool.cards), y, club(x["team"])),
+                                       catch=None if t else auto_catch(kind(x), a, pid))
+        done = [k for k in abil if k != "2026-27"]
+        first = max(done) if done else next(iter(abil), None)
+        # シーズンごとの一覧: [クラブ, リーグ, ポジション, 評価点, 得点, アシスト]
+        for y, xs in ys.items():
+            if y == 2026:
+                continue
+            x = max(xs, key=lambda z: z["minutes"])
+            gk_ = x["group"] == "GK"
+            years[y][pid] = [club(x["team"]), x["league"], x["group"], x.get("rating_avg"),
+                             None if gk_ else sum(z["goals"] for z in xs), None if gk_ else sum(z["assists"] for z in xs)]
+        if cur:
+            r26 = max(ys.get(2026, []), key=lambda z: z["minutes"], default=None)
+            years[2026][pid] = [team, lg, group, r26 and r26.get("rating_avg"), None if gk else sum(p["goals"] for _, _, p in cur),
+                                None if gk else sum(p["assists"] for _, _, p in cur)]
         # 紹介文と歩み
         if t:
             catch, intro, history, person = t["catch"], t["intro"], t["history"], t["person"]
         else:
             person, history = [], []      # 経歴は手で書いた選手だけ(自動だと年度別成績のくり返しになる)
-            if ability:
-                catch = auto_catch(kind(x), ability, pid)
-                intro = auto_intro(x, ability, pool_n, ab_year, club(x["team"]))
+            if first:
+                catch, intro = abil[first]["catch"], abil[first]["intro"]
             else:
                 catch = f"{team}の{POS[group]}"
-                intro = "5大リーグで900分以上出たシーズンがないため、特徴はまだ判断できません。"
-        row = dict(catch=catch, intro=intro, history=history, person=person, seasons=seasons, ability=ability, pool=pool_n,
-                   abYear=ab_year and season(ab_year), posJa=pos_ja, birth=t["birth"] if t else (f"{born}年" if born else ""),
+                intro = "5大リーグでの出場時間がまだ少なく、特徴は判断できません。"
+        row = dict(catch=catch, intro=intro, history=history, person=person, seasons=seasons, abil=abil, first=first, birth=t["birth"] if t else (f"{born}年" if born else ""),
                    height=t["height"] if t else (f"{height[0]:.0f}cm" if height else ""), foot=t["foot"] if t else "",
                    nat=t["nat"] if t else ("日本" if w.get("jp") else ""), lgJa=(t or {}).get("lgJa"))
         shards[zlib.crc32(pid.encode()) % SHARDS][pid] = row
@@ -267,7 +282,10 @@ def main():
     (dest / "players.json").write_text(dump({"asof": updated, "players": index}), encoding="utf-8")
     for i, s in enumerate(shards):
         (dest / "d" / f"{i}.json").write_text(dump(s), encoding="utf-8")
-    print(len(index), "人 / 能力あり", sum(bool(r["ability"]) for s in shards for r in s.values()), "/ 手書き", sum(r[12] for r in index),
+    (dest / "y").mkdir(exist_ok=True)
+    for y, m in years.items():
+        (dest / "y" / f"{y}.json").write_text(dump(m), encoding="utf-8")
+    print(len(index), "人 / 能力あり", sum(bool(r["abil"]) for s in shards for r in s.values()), "/ 手書き", sum(r[12] for r in index),
           "/ 今季だけ", len(extra), "/ 日本人", sum(r[6] for r in index))
 
 
