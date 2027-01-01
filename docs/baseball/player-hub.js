@@ -539,7 +539,7 @@ const STORY = {};
 // 年度別成績は、日本語版Wikipediaの年度別成績の表の値だけを出す(data/hub/wy_{リーグ}_{投手|野手}.json。tools/wiki/parse_years.py で作る)
 const WY = {};
 async function loadWiki() {
-  const key = `${st.lg}_${st.kind}`; if (WY[key]) return; try { const r = await fetch(`data/hub/wy_${key}.json?v=20270102o`); WY[key] = r.ok ? await r.json() : {}; } catch (e) { WY[key] = {}; }
+  const key = `${st.lg}_${st.kind}`; if (WY[key]) return; try { const r = await fetch(`data/hub/wy_${key}.json?v=20270102p`); WY[key] = r.ok ? await r.json() : {}; } catch (e) { WY[key] = {}; }
 }
 const wikiRows = (p) => ((WY[`${st.lg}_${st.kind}`] || {})[p.id] || {}).rows || [];
 const wikiCols = () => COLS[st.kind].filter(c => c[0] !== "war");      // WARはWikipediaの表にないので出さない
@@ -558,7 +558,7 @@ function wikiTotal(rows) {      // 通算は、表の各年の数字から計算
   return out;
 }
 async function loadStories() {      // リーグごと。投手・野手の両方で使う
-  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270102o`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
+  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270102p`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
 }
 const storyOf = (p) => STORY[st.lg] ? STORY[st.lg][p.id] : null;
 const BIG_TITLE = /MVP|沢村賞|サイ・ヤング|新人王/;
@@ -861,11 +861,27 @@ function fillMin() {
 }
 function pressed() { document.querySelectorAll("#lg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === st.lg)); document.querySelectorAll("#kind button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === st.kind)); }
 
+// 一覧の数字・並び替え・絞り込みも、年度別成績の表(Wikipedia。2026年の未掲載分は手元の値)にそろえる。生年月日もWikipediaの値を使う
+function unifyWiki(list) {
+  const wy = WY[`${st.lg}_${st.kind}`] || {}, story = STORY[st.lg] || {};
+  list.forEach(p => {
+    const w = wy[p.id], b = (((story[p.id] || {}).basic || []).find(x => x[0] === "生年月日") || [])[1], m = String(b || "").match(/^(\d{4})年(\d+)月(\d+)日/);
+    const born = (w && w.born) || (m && `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`);
+    if (born) p.bd = born;
+    const rows = w ? w.rows : [], table = rows.filter(r => !r.own);
+    if (!table.length) return;      // 表がない選手は、手元の値のまま
+    const last = table[table.length - 1].y, own = new Map(p.seasons.map(s => [s.y, s]));
+    const merged = rows.map(r => { const o = own.get(r.y), x = { ...(o || {}), ...r }; x.t = o && o.t ? o.t : String(r.t || "").split("・")[0]; return x; });
+    p.seasons.forEach(s => { if (s.y > last && !merged.some(x => x.y === s.y)) merged.push(s); });
+    p.seasons = merged.sort((a, b2) => a.y - b2.y);
+  });
+  return list;
+}
 async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270102o`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270102p`); if (!r.ok) throw new Error(r.status); const raw = (await r.json()).players; await Promise.all([loadStories(), loadWiki()]); cache[key] = unifyWiki(raw); }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
