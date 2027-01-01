@@ -23,14 +23,16 @@ ALIAS = {"Erling Haaland": ["haaland"], "Mohamed Salah": ["salah"], "Bukayo Saka
 
 
 # プレーの動画だけを残す: 題名にプレーを表す言葉があり、企画・取材・移籍などの言葉がないもの
-PLAY = re.compile(r"\b(goals?|golazos?|goles?|gol|assists?|asistencias?|highlights?|resumen|saves?|paradas?|parate|tackles?|dribbl\w*|nutmegs?|free[- ]?kicks?|penalt(?:y|ies)|hat[- ]?tricks?|brace|"
+PLAY = re.compile(r"\b(goals?|golazos?|goles?|gol|assists?|asistencias?|highlights?|resumen|saves?|paradas?|parate|tackles?|dribbl\w*|nutmegs?|free[- ]?kicks?|hat[- ]?tricks?|brace|"
                   r"winner|equali[sz]er|volley|header|screamer|scores?|scored|scoring|strikes?|finish(?:es)?|worldie|stunner|rocket|bicycle kick|overhead|solo|chip|curler|every touch|all touches|best moments|"
-                  r"performance|masterclass|vs\.?|v)\b|ゴール|アシスト|ハイライト|セーブ|ドリブル|得点|弾|決勝点|同点|先制|ハットトリック|プレー集|全タッチ|活躍", re.I)
+                  r"masterclass)\b|ゴール|アシスト|ハイライト|セーブ|ドリブル|得点|弾|決勝点|同点|先制|ハットトリック|プレー集|全タッチ|活躍", re.I)
 NOT_PLAY = re.compile(r"interview|press conference|presser|training|train\b|session|quiz|challenge|guess|questions?|answers?|asks?\b|q&a|reacts?\b|reaction|unboxing|vlog|behind the scenes|tunnel cam|unlocked|"
                       r"my journey|day (?:in|with)|un d[ií]a|welcome|signs?\b|signing|transfer|announce\w*|arriv\w+|presentation|medical|farewell|ciao|goodbye|contract|renew\w*|birthday|podcast|documentary|"
                       r"kit\b|shirt|merch|fan(?:s)? meet|awards? (?:night|ceremony)|fifa|ea sports fc|fc ?2\d\b|efootball|power level|two touch|crossbar|this or that|rank(?:ing)?\b|tier list|emoji|"
+                      r"routine|ritual|celebrat\w*|walk(?:s|ing)?[- ]?out|warm(?:ing)?[- ]?up|mindset|aura|funny|meme|dance|haircut|outfit|mic'?d|when you|pov\b|finish the sentence|"
+                      r"awards?\b|player of the|potm\b|ballon|trophy|interacts?|meets\b|message|chess|young fans|"
                       r"preview|build[- ]?up|pre[- ]?match|post[- ]?match|reflects?|speaks?\b|talks?\b|says|explains|celebrat\w+ (?:with|across)|trailer|"
-                      r"インタビュー|会見|クイズ|ゲーム|企画|質問|練習|移籍|加入|就任|誕生日|密着|舞台裏|コメント|語る|トーク|プレビュー|今夜対決|直前|見どころ|DAZN TIMES|やべっち|FOOTBALL BUDDY", re.I)
+                      r"インタビュー|会見|クイズ|ゲーム|企画|質問|練習|移籍|加入|就任|誕生日|密着|舞台裏|コメント|語る|トーク|プレビュー|ルーティン|セレブレーション|ゴールパフォ|受賞|今夜対決|直前|見どころ|DAZN TIMES|やべっち|FOOTBALL BUDDY", re.I)
 
 
 def is_play(title):
