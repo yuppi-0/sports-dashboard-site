@@ -98,6 +98,13 @@ def award_lines(lg, p, aw, full, history):
         out.append([str(y), f"{pre}*{what}*に到達した。" if what.startswith("通算") else f"{pre}*{what}*を達成した。"])
     return sorted(out, key=lambda h: h[0])
 
+MD = r"\d{1,2}月\d{1,2}日"
+def no_dates(t):      # 「9月24日」のような細かい日付は書かない
+    t = re.sub(rf"{MD}から((\d{{1,2}}月)?\d{{1,2}}日)(にかけて|まで)の?", "", t)
+    t = re.sub(rf"(\d{{4}}年){MD}から(?=\d+週)", r"\1に", t)
+    t = re.sub(rf"(\d{{4}}年){MD}", r"\1", t)      # 年があるときは、年と続きの言葉を残す
+    return re.sub(rf"{MD}(には|に|の|から)?、?", "", t)
+
 def season_line(pit, rows):
     """画面の年度別成績の表(Wikipedia。2026年の未掲載分は手元の値)の2026年の行から、ひとことの成績の部分を作る"""
     x = next((r for r in rows if r["y"] == 2026), None)
@@ -216,6 +223,9 @@ def build(lg):
         dy = next((int(h[0]) for h in x["history"] if "ドラフト" in h[1] and "入団" in h[1]), None)
         if lg == "npb" and dy: aw = [a for a in aw if a[0] > dy]
         x["more"] = award_lines(lg, p, aw, full, x["history"])
+    for x in out.values():
+        x["history"] = [[h[0], no_dates(h[1])] for h in x["history"]]
+        x["person"] = [no_dates(v) for v in x["person"]]
     json.dump(out, open(R + f"story_{lg}.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     a = [v for v in out.values() if v.get("auto")]
     print(lg, "合計", len(out), "自動", len(a), "Wikipedia一致", n_wiki, "プロフィールあり", sum(bool(v["basic"]) for v in a), "経歴あり", sum(bool(v["history"]) for v in a))
