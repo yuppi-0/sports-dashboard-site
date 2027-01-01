@@ -18,6 +18,9 @@ def sections(text):
 def main():
     W = json.load(open("tools/wiki/basic.json", encoding="utf-8"))
     want = {lg: {i: w["title"] for i, w in W[lg].items() if (w.get("kind") or "").startswith("Infobox baseball")} for lg in ("npb", "mlb")}
+    for lg in ("npb", "mlb"):      # 手で書いた紹介は basic.json にないので、紹介が参照するページを足す
+        for i, v in json.load(open(f"docs/baseball/data/hub/story_{lg}.json", encoding="utf-8")).items():
+            if v.get("page"): want[lg].setdefault(i, v["page"])
     got = pages("ja.wikipedia.org", sorted({t for m in want.values() for t in m.values()}), prop="revisions", rvprop="content", rvslots="main")
     out = {}
     for lg, m in want.items():
