@@ -237,7 +237,7 @@ document.addEventListener('click',function(e){      // 勝ち方・負け方の�
 });
 document.addEventListener('click',function(e){var b=e.target.closest('.fx-chips button');if(b&&cur&&D&&D.byName[cur]){FILT=b.dataset.o;fightsRender(D.byName[cur])}});
 addEventListener('popstate',function(){document.body.classList.remove('det')});
-var storyReady=fetch('data/stories.json?v=20270101').then(function(r){return r.ok?r.json():{}}).then(function(j){STORY=j}).catch(function(){});
+var storyReady=fetch('data/stories.json?v=20270102a').then(function(r){return r.ok?r.json():{}}).then(function(j){STORY=j}).catch(function(){});
 RZ.load().then(function(d){return storyReady.then(function(){return d})}).then(function(d){D=d;orgChips();renderList();
   var p=location.hash.slice(1);if(p)show(decodeURIComponent(p));
 },function(){document.getElementById('list').innerHTML='<div class="msg">データを読み込めませんでした（まだ最初の取り込みが終わっていない可能性があります）</div>'});
