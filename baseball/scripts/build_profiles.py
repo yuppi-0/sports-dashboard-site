@@ -126,6 +126,19 @@ BAT_ABILITY = (("ミート", lambda d: d.get("whiff_pct_season"), True, ["空振
                ("盗塁", lambda d: None if not d.get("pa") else (d.get("sb") or 0) / d["pa"], False, ["盗塁はほぼしない", "盗塁は少ない", "盗塁は時々", "盗塁ができる", "盗塁で勝負できる"]))
 MIN_PA, BASE_PA = 10, 100
 
+# MLBは、出塁力と盗塁の代わりに走塁と守備力(カードの seasons に入っている指標)
+def run_value(d): return ((((d.get("seasons") or {}).get("2026") or {}).get("defense") or {}).get("baserunning") or {}).get("rbaser")
+def field_value(d):      # (種類, 値)。野手は守備で防いだ点、捕手は捕球(フレーミング)と後逸防止の点
+    s = (d.get("seasons") or {}).get("2026") or {}; x = s.get("defense") or {}
+    if s.get("pos") == "捕":
+        v = [(x.get(k) or {}).get(f) for k, f in (("catcher_framing", "framing_runs"), ("catcher_blocking", "runs"))]
+        v = [a for a in v if a is not None]
+        return ("捕", sum(v)) if v else None
+    v = [o.get("fielding_runs_prevented") for o in x.get("oaa") or [] if o.get("fielding_runs_prevented") is not None]
+    return ("野", sum(v)) if v else None
+RUN_NOTES = ["走塁で損をしがち", "走塁はやや苦手", "走塁は平均的", "走塁がうまい", "走塁で点を稼ぐ"]
+FIELD_NOTES = ["守備は苦手", "守備はやや苦手", "守備は平均的", "守備がうまい", "球界屈指の守備"]
+
 def build_batters(lg):
     base = R + ("プロ野球/2026年/1軍/レギュラーシーズン" if lg == "npb" else "MLB/2026年/公式戦") + "/batter_cards_numeric/"
     norm = lambda n: re.sub(r"^h_|[\s_.．]", "", unicodedata.normalize("NFKC", n))
@@ -144,12 +157,21 @@ def build_batters(lg):
     for i, d in cards.items():
         if (d.get("pa") or 0) < MIN_PA: continue
         stats = []
-        for lab, value, low_good, notes in BAT_ABILITY:
+        for lab, value, low_good, notes in (BAT_ABILITY if lg == "npb" else BAT_ABILITY[:3]):
             v = value(d)
             if v is None: continue
             g = "G" if lab == "盗塁" and v == 0 else grade(position(v, [value(x) for x in pop if value(x) is not None], low_good))
             stats.append([lab, g, notes[LEVEL[g] - 1]])
         if not stats: continue
+        if lg == "mlb":
+            v = run_value(d)
+            if v is None: stats.append(["走塁", "-", "データなし"])
+            else:
+                g = grade(position(v, [x for x in map(run_value, pop) if x is not None])); stats.append(["走塁", g, RUN_NOTES[LEVEL[g] - 1]])
+            f = field_value(d)
+            if f is None: stats.append(["守備力", "-", "データなし"])
+            else:
+                g = grade(position(f[1], [y[1] for y in map(field_value, pop) if y and y[0] == f[0]])); stats.append(["守備力", g, FIELD_NOTES[LEVEL[g] - 1]])
         out[i] = {"stats": stats, "grades": [], "trivia": [], "auto": 1}
         if (d.get("pa") or 0) < BASE_PA: out[i]["small"] = 1
     json.dump(out, open(R + f"hub/profile_{lg}_batter.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))

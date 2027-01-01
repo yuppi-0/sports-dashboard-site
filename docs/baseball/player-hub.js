@@ -270,7 +270,7 @@ function profileBox(x) {
     const g = el("div", "abil");
   x.stats.forEach(([name, v, note]) => {
     const c = el("div", "ab1"); c.appendChild(el("span", "an", name));
-    c.appendChild(el("b", "g g" + v, String(v)));
+    c.appendChild(el("b", "g g" + (v === "-" ? "n" : v), v === "-" ? "－" : String(v)));
     c.appendChild(el("span", "am", note || "")); g.appendChild(c);
   });
   box.appendChild(el("h4", "ph", "能力")); box.appendChild(g);
@@ -291,7 +291,7 @@ function withStyle(secs, p, sea) {
 function rankNote(p) {      // 能力・球種ランクの見方は、選手特徴のいちばん下にまとめる
   const box = el("div"), pit = st.kind === "pitcher";
   loadProfiles().then(pr => { const x = pr[p.id]; if (!x) return;
-    const notes = pit ? ["※ 球種ランクは同じ球種の中の順位（S＝上位5%〜G）", "※ 安定感：先発はQS率、救援は無失点率"] : ["※ 能力は打席100以上の打者の中の順位（S＝上位5%〜G）"];
+    const notes = pit ? ["※ 球種ランクは同じ球種の中の順位（S＝上位5%〜G）", "※ 安定感：先発はQS率、救援は無失点率"] : ["※ 能力は打席100以上の打者の中の順位（S＝上位5%〜G）", ...(st.lg === "mlb" ? ["※ 走塁は走塁で稼いだ点、守備力は守備で防いだ点（捕手は捕球の指標）"] : [])];
     if (x.small) notes.unshift(pit ? "※ 投球回が20未満のため、能力は参考値" : "※ 打席が100未満のため、能力は参考値");
     notes.forEach(t => box.appendChild(el("div", "note", t))); });
   return box;
@@ -535,7 +535,7 @@ const styleLines = (p, sea) => p.ai && p.ai.ov && sea && sea.y === 2026 ? String
 // ---- 読み物の形の紹介(data/hub/story_npb.json にある選手だけ): ひとこと → すごいところ → 人となり → 歩み ----
 const STORY = {};
 async function loadStories() {      // リーグごと。投手・野手の両方で使う
-  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270102g`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
+  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270102h`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
 }
 const storyOf = (p) => STORY[st.lg] ? STORY[st.lg][p.id] : null;
 const BIG_TITLE = /MVP|沢村賞|サイ・ヤング|新人王/;
@@ -838,7 +838,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270102g`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270102h`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
