@@ -1,0 +1,20 @@
+name: soccer-articles-probe
+on:
+  push:
+    branches: [claude/soccer-hub-articles-148913159]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q requests mwparserfromhell
+      - run: cd soccer/hub_tmp && python fetch.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add soccer/hub_tmp/articles.json.gz
+          git commit -m "記事の抜き出し(一時)"
+          git push
