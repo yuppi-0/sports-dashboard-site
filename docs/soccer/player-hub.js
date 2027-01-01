@@ -160,7 +160,7 @@ function list(keep) {
     im.append(team(p.team), document.createTextNode(" ・ " + SHORT[p.group] + (p.old ? ` ・ ${p.last}-${(p.last + 1) % 100}まで` : ""))); who_.append(el("span", "in", p.ja), im);
     ik.append(el("b", "", v == null ? "—" : fmt(v)), el("span", "", label));
     b.append(el("span", "ino", i + 1), who_, ik);
-    b.onclick = () => { location.hash === "#" + p.id ? route() : location.hash = p.id; };
+    b.onclick = () => { location.hash === "#" + p.id ? route() : location.replace("#" + p.id); };      // 戻るボタンの履歴を増やさない
     L.appendChild(b);
   });
   if (curList.length > show) { const m = el("button", "btn more", "もっと見る"); m.type = "button"; m.onclick = () => { show += 200; list(true); }; L.appendChild(m); }
