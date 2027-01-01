@@ -5,6 +5,9 @@ import json, os, re, time, urllib.parse, urllib.request
 H, CACHE = "docs/baseball/data/hub/", "baseball/video_shape.json"
 OFF = re.compile(r"Dragons_Inside|どらほー|潜入|ウラ話|裏話|改造中|特訓|ブルペン|広報|カメラ|Victory|特別企画|舞台裏|vlog|behind|#shorts", re.I)
 HIGH = re.compile(r"ハイライト|Highlights?", re.I)
+# パ・リーグ球団のチャンネルは、パ・リーグTVと内容が近いので除く(その選手の動画がほかにない場合は残す)
+PAC_TEAM = re.compile("^(福岡ソフトバンクホークス|北海道日本ハムファイターズ|オリックス・バファローズ|東北楽天ゴールデンイーグルス|埼玉西武ライオンズ|千葉ロッテマリーンズ)公式")
+def drop_pac(vs): return [v for v in vs if not PAC_TEAM.search(v.get("c", ""))] or vs
 files = [f"videos_{lg}_{k}" for lg in ("npb", "mlb") for k in ("pitcher", "batter")]
 data = {f: json.load(open(H + f + ".json", encoding="utf-8")) for f in files}
 shape = json.load(open(CACHE)) if os.path.exists(CACHE) else {}
@@ -31,6 +34,6 @@ for f, d in data.items():
     n0 = sum(map(len, d.values())); out = {}
     for k, vs in d.items():
         vs = [v for v in vs if keep_title(v) and shape.get(v["v"]) != 1]
-        if vs: out[k] = vs
+        if vs: out[k] = drop_pac(vs)
     json.dump(out, open(H + f + ".json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(f, n0, "->", sum(map(len, out.values())))
