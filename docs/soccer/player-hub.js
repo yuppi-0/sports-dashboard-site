@@ -85,7 +85,7 @@ function render(p) {
   if (!p.hand) w.appendChild(el("p", "note", "この選手の紹介は、数字から自動で作っています。"));
   const cols = el("div", "cols");
   const dl = el("dl", "basic");
-  [["生年月日", p.birth && (a && p.birth.includes("月") ? `${p.birth}(${a}歳)` : p.birth)], ["国", p.nat], ["身長", p.height], ["利き足", p.foot], [p.old ? "最後の所属" : "所属", `${p.team}(${p.lgJa || LGJA[p.league] || ""})`], ["英語表記", p.en === p.ja ? "" : p.en]].forEach(([k, v]) => { if (v) dl.append(el("dt", "", k), el("dd", "", v)); });
+  [["生年月日", p.birth && (a && p.birth.includes("月") ? `${p.birth}(${a}歳)` : p.birth)], ["出身", p.from || p.nat], ["ポジション", p.posJa], ["身長", p.height], ["利き足", p.foot], [p.old ? "最後の所属" : "所属", `${p.team}(${p.lgJa || LGJA[p.league] || ""})`], ["英語表記", p.en === p.ja ? "" : p.en]].forEach(([k, v]) => { if (v) dl.append(el("dt", "", k), el("dd", "", v)); });
   cols.appendChild(box("basicbox" + (p.person.length ? "" : " wide"), "プロフィール", dl));
   if (p.person.length) { const ul = el("ul"); p.person.forEach(x => ul.appendChild(el("li", "", x))); cols.appendChild(box("", "人物", ul)); }
   const line = el("ul", "line"), years = [];
@@ -97,6 +97,8 @@ function render(p) {
 
   w.append(el("h3", "", "選手特徴"), el("p", "tx", p.intro));
   const keys = Object.keys(p.abil).sort().reverse(), area = el("div"), tx = w.lastChild;
+  const vids = el("div"); if (p.videos && p.videos.length) { vids.append(el("h3", "", "関連動画"), videosBox(p)); }
+  queueMicrotask(() => w.appendChild(vids));      // 能力の欄のあとに置く
   const picked = $("#year").value && seasonName(+$("#year").value);
   if (!keys.length) { if (p.hand) w.appendChild(el("p", "note", "5大リーグでの出場時間がまだ少なく、能力ランクはありません。")); return; }
   const chips = el("div", "chips");
@@ -115,6 +117,16 @@ function abilities(p, key, area, tx, chips) {      // 選んだシーズンの�
   area.append(ab, el("p", "note", `${key}の5大リーグで${key === "2026-27" ? "270" : "900"}分以上出た${x.pos}${x.n}人の中の順位(S=上位5%、C=上位半分)。成功率は、挑戦回数が少ないと計算に入れません。${key === "2026-27" ? "今季は序盤の数試合分のため、参考程度です。" : ""}`));
   const dt = box("wide", "ランクのもとになった数字", metricTable(x.a)); dt.style.cssText = "margin-top:10px;max-width:780px";
   dt.appendChild(el("p", "note", "/90は90分あたりの回数。")); area.appendChild(dt);
+}
+function videosBox(p) {      // 公式チャンネルの動画。クリックで別タブのYouTubeを開く(ページ内には埋め込まない)
+  const row = el("div", "vids");
+  p.videos.forEach(([id, title, ch, date]) => {
+    if (!/^[A-Za-z0-9_-]{11}$/.test(id)) return;
+    const a = el("a", "vid"); a.href = `https://www.youtube.com/watch?v=${id}`; a.target = "_blank"; a.rel = "noopener noreferrer";
+    const img = el("img"); img.src = `https://i.ytimg.com/vi/${id}/mqdefault.jpg`; img.alt = ""; img.loading = "lazy"; img.referrerPolicy = "no-referrer";
+    a.append(img, el("span", "tt", title), el("span", "ch", `${ch} ・ ${date}`)); row.appendChild(a);
+  });
+  return row;
 }
 async function detail(p) {
   const d = $("#detail");
