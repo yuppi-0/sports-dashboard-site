@@ -57,6 +57,7 @@ h3{font-size:14px;margin:6px 0}
 .rs2 b{display:block;font-weight:700}.rs2 small{display:block;color:var(--dim);font-size:11px;margin-top:1px}table.ft td.ev .og{display:inline-block;margin:0 6px 2px 0}table.ft td.ev{min-width:190px}
 .orgs{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;flex:1;padding:2px 0}.orgs::-webkit-scrollbar{display:none}.orgs button{flex:none;background:#0b1426;border:1px solid var(--line);color:var(--dim);border-radius:999px;padding:7px 12px;font:700 12px inherit;cursor:pointer;white-space:nowrap}.orgs button small{font-size:10px;opacity:.8;margin-left:2px}.orgs button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}.orgnote{font-size:11px;color:var(--dim);padding:0 12px 8px;line-height:1.5}
 .mb-bar i[data-mk],.mb-lg span[data-mk]{cursor:pointer}.mb-bar i.on{outline:2px solid #fff;outline-offset:-2px}.mb-lg span.on{color:#fff;font-weight:700}.mb-lg span[data-mk]{padding:2px 4px;border-radius:6px}.mb-lg span.on{background:#1b2a47}.mf{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#12233f;border:1px solid #2b4a7a;border-radius:10px;padding:8px 10px;margin:6px 0 10px;font-size:12px;line-height:1.5}.mf b{color:#fff}.mf button{flex:none;background:none;border:1px solid #2b4a7a;color:#9cc2ff;border-radius:8px;padding:5px 10px;font:700 12px inherit;cursor:pointer}#fx{scroll-margin-top:70px}
+.pk-w p{margin:5px 0 0;font-size:13px;line-height:1.75;color:#d3dcf0}
 </style></head><body>
 <div class="wrap"><div class="left"><div class="tools"><input id="q" type="search" placeholder="選手名で検索" autocomplete="off"><select id="so" aria-label="並び順"><option value="n">試合数</option><option value="w">勝ち数</option><option value="r">勝率</option><option value="l">最近の試合順</option></select></div><div class="tools sub"><div class="orgs" id="orgs"></div></div><div class="orgnote" id="orgnote"></div><div class="list" id="list"><div class="msg">読み込み中…</div></div></div>
 <div class="right" id="det"><div class="msg">左の一覧から選手をえらんでください</div></div></div>
@@ -138,19 +139,32 @@ function pickFights(o){
     if(f.v){s+=1;var vc=f.v.vc||0;if(vc>0)s+=Math.max(0,Math.min(4,(Math.log10(vc)-4.5)*2))}   // 再生数は選定の点数にだけ使う（理由には書かない）
     if(x.me.r==='W')s+=1;
     if(og==='RIZIN')s+=1;
-    return {x:x,s:s,tg:tg};
+    return {x:x,s:s,tg:tg,sum:summaryText(x,n)};
   });
   var byScore=function(a,b){return b.s-a.s||(a.x.f.e.date<b.x.f.e.date?1:-1)};
   var wins=sc.filter(function(c){return c.x.me.r==='W'&&c.s>=4}).sort(byScore);       // 勝った試合から選ぶ
   var top=(wins.length?wins:sc.filter(function(c){return c.s>=4}).sort(byScore)).slice(0,3);   // 勝ち試合が無い選手だけ、ほかの試合から選ぶ
   return top;
 }
+function summaryText(x,n){      // 試合の概要を文にする（データから言えることだけ）
+  var f=x.f,r=x.me.r,op=x.op.n,rp=resultParts(f),k=RZ.mclass(rp[0]||''),mm=/^(.*?)【(.+)】\s*$/.exec(f.e.title||''),ev=mm?mm[1].trim():f.e.title;
+  var how=k==='判定'?'判定':k==='KO'?(/TKO/.test(rp[0])?'TKO':'KO'):k==='一本'?(String(rp[0]).replace(/[（(].*$/,'')+'で一本'):(rp[0]||'');
+  var res={W:how+'勝ち',L:how+'負け',D:'引き分け',N:'ノーコンテスト'}[r]||'';
+  var segs=String(n||'').split('/').map(function(t){return t.trim()}).filter(Boolean);
+  var title=segs.filter(function(t){return /王座決定戦/.test(t)})[0],gp=segs.filter(function(t){return /グランプリ|トーナメント/.test(t)})[0];
+  var head=segs.length?'「'+segs[0]+'」':'「'+ev+'」';
+  var line=head+'で'+op+'に'+res;
+  if(r==='W'&&title)return line+'し、'+title.replace(/王座決定戦.*$/,'')+'王者となった。';
+  if(r==='W'&&gp&&/決勝/.test(gp)&&!/準/.test(gp))return line+'し、優勝した。';
+  if(r==='W'&&gp&&/回戦|準決勝|準々決勝|開幕戦/.test(gp))return line+'し、勝ち進んだ。';
+  return line+'。';
+}
 function pickHtml(o){
   var ps=pickFights(o);if(!ps.length)return '';
   return ps.map(function(c){var x=c.x,f=x.f,mm=/^(.*?)【(.+)】\s*$/.exec(f.e.title||''),name=mm?mm[1].trim():f.e.title,kind=mm?mm[2]:'',rp=resultParts(f);
     return '<div class="pk"><div class="pk-b"><span class="badge '+x.me.r+'">'+({W:'勝',L:'負',D:'分',N:'NC'}[x.me.r])+'</span><span class="pk-o">vs <b>'+E(x.op.n)+'</b></span></div><div class="pk-v">'+RZ.videoHtml(f)+'</div>'+
       '<div class="pk-m"><dl class="pk-dl"><dt>日付</dt><dd>'+E(RZ.jpDate(f.e.date))+'</dd><dt>大会</dt><dd>'+E(name)+'</dd>'+(kind?'<dt>区分</dt><dd>'+E(kind)+'</dd>':'')+'<dt>結果</dt><dd><b>'+E(rp[0])+'</b>'+(rp[1]?'（'+E(rp[1])+'）':'')+'</dd></dl>'+
-      (c.tg.length?'<div class="pk-w"><em>概要</em><ul>'+c.tg.map(function(t){return '<li>'+E(t)+'</li>'}).join('')+'</ul></div>':'')+'</div></div>'}).join('')+'<div class="note">その選手の勝った試合から、大会の格・相手の実績・再戦・決着・動画の人気などをもとに、自動で選んでいます。概要は、その試合の事実を短くまとめたものです。</div>';
+      '<div class="pk-w"><em>概要</em><p>'+E(c.sum)+'</p></div>'+'</div></div>'}).join('')+'<div class="note">その選手の勝った試合から、大会の格・相手の実績・再戦・決着・動画の人気などをもとに、自動で選んでいます。概要は、その試合の事実を短くまとめたものです。</div>';
 }
 function profHtml(o){
   var x=STORY[o.name];if(!x){var pk0=pickHtml(o);return {head:'',body:pk0?'<div class="st">'+part('pick','ピックアップ試合',pk0)+'</div>':''}}
