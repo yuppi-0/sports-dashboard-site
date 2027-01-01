@@ -21,7 +21,7 @@ HUB = ROOT / "soccer" / "hub"
 load = lambda f: json.load(open(f, encoding="utf-8"))
 AX = load(HUB / "metrics.json")["ability"]
 LGS = ("Premier", "LaLiga", "Bundesliga", "SerieA", "Ligue1")
-POS = {"FW": "センターFW", "WG": "ウイング", "MF": "中盤の選手", "SB": "サイドバック", "CB": "センターバック", "GK": "GK"}
+POS = {"FW": "センターFW", "WG": "ウイング", "MF": "中盤の選手", "DM": "守備的MF", "CM": "中央MF", "AM": "攻撃的MF", "SB": "サイドバック", "CB": "センターバック", "GK": "GK"}
 SHARDS = 64
 NICK = dict(x.split(":") for x in ("Marquinhos:マルキーニョス Rodri:ロドリ Rodrygo:ロドリゴ Casemiro:カゼミーロ Fabinho:ファビーニョ Jorginho:ジョルジーニョ Richarlison:リシャルリソン "
     "Antony:アントニー Alisson:アリソン Ederson:エデルソン Neymar:ネイマール Gavi:ガビ Isco:イスコ Koke:コケ Joselu:ホセル Savinho:サヴィーニョ Savio:サヴィオ Endrick:エンドリッキ "
@@ -30,9 +30,9 @@ season = lambda y: f"{y}-{(y + 1) % 100:02d}"
 dump = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":"))
 # 自動の紹介で使う、能力ごとの言い方(強みを名詞で)
 PRAISE = {"ドリブル": "抜く力", "チャンス作り": "決定機づくり", "得点": "得点力", "ボール運び": "前へ運ぶ力", "前線の守備": "前からの守備",
-          "シュート数": "シュートの多さ", "決定力": "決める確かさ", "空中戦": "空中戦の強さ", "パス配球": "配球", "ボール奪取": "奪う力",
+          "決定力": "決める確かさ", "空中戦": "空中戦の強さ", "パス配球": "配球", "ボール奪取": "奪う力",
           "守備": "守りの堅さ", "クロス": "クロス", "対人守備": "1対1の強さ", "読み": "読みの良さ", "跳ね返し": "跳ね返す力", "組み立て": "組み立て",
-          "セーブ": "セーブ", "失点の少なさ": "失点の少なさ", "足元": "足元の技術", "ロングキック": "長いキック", "飛び出し": "飛び出し"}
+          "ゴール前の動き": "ゴール前の動き", "こぼれ球": "こぼれ球を拾う力", "崩し": "崩しのパス", "ハイボール処理": "高い球の処理", "セーブ": "セーブ", "足元": "足元の技術", "ロングキック": "長いキック", "飛び出し": "飛び出し"}
 
 
 def norm(s):
@@ -40,6 +40,9 @@ def norm(s):
 
 
 def val(p, key):
+    if key in ("claims_p90", "punches_p90"):      # カードに90分あたりがないので作る
+        x = val(p, key[:-4])
+        return None if x is None or not p.get("minutes") else x * 90 / p["minutes"]
     x = p["stats"].get(key)
     if x and x[0]:
         return x[0][0]
@@ -47,6 +50,10 @@ def val(p, key):
         if m["key"] == key and m.get("all"):
             return m["all"]["v"]
     return None
+
+
+def kind(c):      # 能力の区分。中盤は役割(守備的・中央・攻撃的)で分ける
+    return (c.get("role") if c.get("role") in ("DM", "CM", "AM") else "CM") if c["group"] == "MF" else c["group"]
 
 
 def grade(q):      # q: 0(一番上)〜1。区切りは野球の選手まとめと同じ
@@ -121,7 +128,7 @@ def main():
             P["w" + c["id"].split("_")[0]][y].append(c)
         if y < 2026:
             for g in AX:
-                pool = [c for c in cards if c["group"] == g and c["minutes"] >= 900]
+                pool = [c for c in cards if kind(c) == g and c["minutes"] >= 900]
                 if pool:
                     pools[y, g] = Pool(pool, g)
     names = defaultdict(list)
@@ -205,12 +212,12 @@ def main():
         for _, team_, p in cur:
             seasons.append(["2026-27", club(team_), p["matches"], p["saves"] if gk else p["goals"], p["conceded"] if gk else p["assists"], None])
         # 能力
-        ability = pool_n = ab_year = None
+        ability = pool_n = ab_year = pos_ja = None
         for y in range(2025, 2020, -1):
-            cs = [x for x in ys.get(y, []) if x["minutes"] >= 900 and (y, x["group"]) in pools]
+            cs = [x for x in ys.get(y, []) if x["minutes"] >= 900 and (y, kind(x)) in pools]
             if cs:
                 x = max(cs, key=lambda z: z["minutes"])
-                pool, ab_year, group = pools[y, x["group"]], y, x["group"]
+                pool, ab_year, group, pos_ja = pools[y, kind(x)], y, x["group"], POS[kind(x)]
                 ability, pool_n = pool.ability(x), len(pool.cards)
                 break
         # 紹介文と歩み
@@ -219,13 +226,13 @@ def main():
         else:
             person, history = [], []      # 経歴は手で書いた選手だけ(自動だと年度別成績のくり返しになる)
             if ability:
-                catch = auto_catch(group, ability, pid)
+                catch = auto_catch(kind(x), ability, pid)
                 intro = auto_intro(x, ability, pool_n, ab_year, club(x["team"]))
             else:
                 catch = f"{team}の{POS[group]}"
                 intro = "5大リーグで900分以上出たシーズンがないため、特徴はまだ判断できません。"
         row = dict(catch=catch, intro=intro, history=history, person=person, seasons=seasons, ability=ability, pool=pool_n,
-                   abYear=ab_year and season(ab_year), birth=t["birth"] if t else (f"{born}年" if born else ""),
+                   abYear=ab_year and season(ab_year), posJa=pos_ja, birth=t["birth"] if t else (f"{born}年" if born else ""),
                    height=t["height"] if t else (f"{height[0]:.0f}cm" if height else ""), foot=t["foot"] if t else "",
                    nat=t["nat"] if t else ("日本" if w.get("jp") else ""), lgJa=(t or {}).get("lgJa"))
         shards[zlib.crc32(pid.encode()) % SHARDS][pid] = row
