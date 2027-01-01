@@ -1,5 +1,5 @@
 "use strict";
-const VER = "20270101x", $ = (s) => document.querySelector(s);
+const VER = "20270101y", $ = (s) => document.querySelector(s);
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const WD = "日月火水木金土", cache = {};
 const st = { lg: "npb", mode: "day", day: "", month: "" };
@@ -37,20 +37,21 @@ function person(p, rank) {      // 1人1行: 名前と成績 | 説明 | 動画
   const t = thumb(p.video); if (t) li.appendChild(t);
   return li;
 }
-function game(g) {      // 1試合1行: 結果 | 概要の箇条書き | 活躍選手
-  const li = el("li", "gr"), res = el("div", "res");
-  const side = (name, score, win) => { const x = el("div", "tm" + (win ? " win" : "")); x.appendChild(dot(name)); x.appendChild(el("span", null, name)); x.appendChild(el("b", null, score)); return x; };
-  if (g.d) res.appendChild(el("div", "date", label(g.d)));
-  res.appendChild(side(g.h, g.hs, g.hs > g.as)); res.appendChild(side(g.a, g.as, g.as > g.hs));
-  if (g.tags.length) { const tags = el("div", "tags"); g.tags.forEach(t => tags.appendChild(el("span", null, t))); res.appendChild(tags); }
-  li.appendChild(res);
+function game(g) {      // 1試合1枚: 対戦とスコア → 内容 → 活躍選手
+  const li = el("li", "gr"), hw = g.hs > g.as, aw = g.as > g.hs;
+  if (g.d) li.appendChild(el("div", "date", label(g.d)));
+  const board = el("div", "score"), pts = el("div", "pts");
+  const side = (name, win) => { const x = el("div", "tm" + (win ? " win" : "")); x.appendChild(dot(name)); x.appendChild(el("span", null, name)); return x; };
+  pts.appendChild(el("b", hw ? "win" : null, g.hs)); pts.appendChild(el("i", null, "-")); pts.appendChild(el("b", aw ? "win" : null, g.as));
+  board.appendChild(side(g.h, hw)); board.appendChild(pts); board.appendChild(side(g.a, aw)); li.appendChild(board);
+  if (g.tags.length) { const tags = el("div", "tags"); g.tags.forEach(t => tags.appendChild(el("span", null, t))); li.appendChild(tags); }
   const u = el("ul", "sm"); g.sum.forEach(t => u.appendChild(el("li", null, t))); li.appendChild(u);
   const ps = el("div", "ps"); g.p.forEach(p => ps.appendChild(who(p))); li.appendChild(ps);
   return li;
 }
 function section(out, title, items, make) {
   if (!items.length) return;
-  out.appendChild(el("h3", null, title)); const l = el("ul", "list"); items.forEach((x, i) => l.appendChild(make(x, i))); if (l.querySelector(":scope > .pr")) l.classList.add("cards"); out.appendChild(l);      // 選手の欄はカードを並べる
+  out.appendChild(el("h3", null, title)); const l = el("ul", "list"); items.forEach((x, i) => l.appendChild(make(x, i))); l.classList.add("cards"); out.appendChild(l);      // 選手も試合も、カードを並べる
 }
 function videos(out, list) {
   if (!list.length) return;
