@@ -111,6 +111,49 @@ def steadiness(lg):
                         x[0] += 1; x[2] += outs; x[1] += (outs >= 18 and p.get("er", 0) <= 3) if start else (p.get("r", 0) == 0)
     return log
 MIN_GAMES = {"先発": 8, "救援": 15}
+MIN_IP, BASE_IP = 3, 20      # 能力を出す下限と、順位の母集団にする下限。その間の投手は「参考値」(small)
+TOP_KEY = {"bb_pct": "bb_pct_season", "k_pct": "k_pct_season", "swstr_pct": "swstr_pct_season", "gb_pct": "gb_pct"}
+def position(value, pop, low_good=False):      # 母集団の中の位置 0(一番上)〜1(一番下)
+    better = sum((x < value) if low_good else (x > value) for x in pop)
+    return min(better / max(len(pop) - 1, 1), 1)
+
+# ---- 野手の能力: 打席100以上の打者の中の順位から ----
+# 注意: カードの contact_pct_season はゾーン内スイング率なので使わない。ミートは、スイングのうち空振りした割合(whiff)の少なさ
+BAT_ABILITY = (("ミート", lambda d: d.get("whiff_pct_season"), True, ["空振りが多い", "空振りはやや多い", "当てる力は平均的", "バットに当てる", "めったに空振りしない"]),
+               ("長打力", lambda d: None if d.get("slg") is None or d.get("avg") is None else d["slg"] - d["avg"], False, ["長打は少ない", "長打はやや少ない", "長打は平均的", "長打が出る", "球界屈指の長打力"]),
+               ("選球眼", lambda d: d.get("chase_pct_season"), True, ["ボール球をよく振る", "ボール球をやや振る", "選び方は平均的", "ボール球を見極める", "ボール球に手を出さない"]),
+               ("出塁力", lambda d: d.get("obp"), False, ["出塁は少ない", "出塁はやや少ない", "出塁は平均的", "よく塁に出る", "とにかく塁に出る"]),
+               ("盗塁", lambda d: None if not d.get("pa") else (d.get("sb") or 0) / d["pa"], False, ["盗塁はほぼしない", "盗塁は少ない", "盗塁は時々", "盗塁ができる", "盗塁で勝負できる"]))
+MIN_PA, BASE_PA = 10, 100
+
+def build_batters(lg):
+    base = R + ("プロ野球/2026年/1軍/レギュラーシーズン" if lg == "npb" else "MLB/2026年/公式戦") + "/batter_cards_numeric/"
+    norm = lambda n: re.sub(r"^h_|[\s_.．]", "", unicodedata.normalize("NFKC", n))
+    files = {norm(f[:-8]): f for f in os.listdir(base) if f.endswith(".gz")}
+    players = [p for p in json.load(open(R + f"hub/{lg}_batter.json", encoding="utf-8"))["players"] if p["seasons"][-1]["y"] == 2026]
+    cards = {}
+    for p in players:
+        f = files.get(norm(p["name"]) if lg == "npb" else norm(p["id"])) or files.get(norm(p["id"]))
+        if not f and lg == "npb":
+            short = re.sub(r"^[A-Za-z]", "", norm(p["name"]))
+            c = [v for kk, v in files.items() if len(short) >= 3 and (kk == short or re.sub(r"^[A-Za-z]", "", kk) == short)]
+            f = c[0] if len(c) == 1 else None
+        if f: cards[p["id"]] = json.load(gzip.open(base + f, "rt", encoding="utf-8"))
+    pop = [d for d in cards.values() if (d.get("pa") or 0) >= BASE_PA]
+    out = {}
+    for i, d in cards.items():
+        if (d.get("pa") or 0) < MIN_PA: continue
+        stats = []
+        for lab, value, low_good, notes in BAT_ABILITY:
+            v = value(d)
+            if v is None: continue
+            g = "G" if lab == "盗塁" and v == 0 else grade(position(v, [value(x) for x in pop if value(x) is not None], low_good))
+            stats.append([lab, g, notes[LEVEL[g] - 1]])
+        if not stats: continue
+        out[i] = {"stats": stats, "grades": [], "trivia": [], "auto": 1}
+        if (d.get("pa") or 0) < BASE_PA: out[i]["small"] = 1
+    json.dump(out, open(R + f"hub/profile_{lg}_batter.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    print(lg, "野手の能力", len(out), "/", len(players), "参考値", sum("small" in x for x in out.values()), "母集団", len(pop))
 
 for lg, base in (("npb", BASE), ("mlb", R + "MLB/2026年/公式戦/pitcher_cards_numeric/")):
     hub = json.load(open(R + f"hub/{lg}_pitcher.json", encoding="utf-8"))["players"]
@@ -134,30 +177,38 @@ for lg, base in (("npb", BASE), ("mlb", R + "MLB/2026年/公式戦/pitcher_cards
             f = c[0] if len(c) == 1 else None
         return f
     # 球の速さ: ストレートを投げない投手もいるので、一番速い球種の平均球速で順位をつける(5%以上かつ30球以上の球種)。表示は全球種の最速と、その平均
-    cards, top, fastest = {}, {}, {}
+    cards, top, fastest, pops = {}, {}, {}, {k: [] for k in TOP_KEY}
     for p, s in seas:
-        if not (lg == "npb" and p["name"] in P) and (s.get("ip") or 0) < 20: continue
+        if not (lg == "npb" and p["name"] in P) and (s.get("ip") or 0) < MIN_IP: continue
         f = card_file(p)
         if not f: continue
         d = cards[p["id"]] = json.load(gzip.open(base + f, "rt", encoding="utf-8"))
-        v = max((r.get("max_vel") or 0 for r in d["season_pitch_detail"]["all"]), default=0)
         rows = d["season_pitch_detail"]["all"]
-        a = max((r.get("avg_vel") or 0 for r in rows if r["pct"] >= 5 and r["count"] >= 30), default=0)
+        v = max((r.get("max_vel") or 0 for r in rows), default=0)
+        a = max((r.get("avg_vel") or 0 for r in rows if r["pct"] >= 5 and r["count"] >= min(30, max(1, sum(x["count"] for x in rows) // 10))), default=0)
         if v and a: top[p["id"]] = a; fastest[p["id"]] = v
+        if (s.get("ip") or 0) >= BASE_IP:
+            for k, key in TOP_KEY.items():
+                if d.get(key) is not None: pops[k].append(d[key])
+    speed_pop = [top[p["id"]] for p, s in seas if p["id"] in top and (s.get("ip") or 0) >= BASE_IP]
     rates = {rl: [r for r in (rate(q, rl) for q, t in seas if role(t) == rl) if r is not None] for rl in MIN_GAMES}
     for p, s in seas:
         hand = lg == "npb" and p["name"] in P
-        if not hand and (s.get("ip") or 0) < 20: continue
+        if not hand and (s.get("ip") or 0) < MIN_IP: continue
+        small = not hand and (s.get("ip") or 0) < BASE_IP
         d = cards.get(p["id"])
         if not d: continue
         rk = d["rankings"]
-        stats = [[lab, level(rk[key]["rank"], rk[key]["total"])] for lab, key in NOTE_KEYS if rk.get(key, {}).get("rank")]
-        marks = {lab: grade((rk[key]["rank"] - 1) / max(rk[key]["total"] - 1, 1)) for lab, key in NOTE_KEYS if rk.get(key, {}).get("rank")}
+        stats, marks = [], {}
+        for lab, key in NOTE_KEYS:
+            if not small and rk.get(key, {}).get("rank"): q = (rk[key]["rank"] - 1) / max(rk[key]["total"] - 1, 1)
+            elif d.get(TOP_KEY[key]) is not None: q = position(d[TOP_KEY[key]], pops[key], key == "bb_pct")
+            else: continue
+            marks[lab] = grade(q); stats.append([lab, LEVEL[grade(q)]])
         speed = top.get(p["id"])
         if speed:
-            rank = 1 + sum(x > speed for x in top.values())
-            stats.append(["球の速さ", level(rank, len(top))])
-            marks["球の速さ"] = grade((rank - 1) / max(len(top) - 1, 1))
+            g = grade(position(speed, speed_pop))
+            stats.append(["球の速さ", LEVEL[g]]); marks["球の速さ"] = g
         levels = dict(stats)
         for lab, key in (("打たれにくさ", "hit_pct"), ("長打", "xbh_pct")):
             if rk.get(key, {}).get("rank"): levels[lab] = level(rk[key]["rank"], rk[key]["total"])
@@ -175,6 +226,8 @@ for lg, base in (("npb", BASE), ("mlb", R + "MLB/2026年/公式戦/pitcher_cards
         stats = sorted((z for z in stats if z[0] in ORDER), key=lambda z: ORDER.index(z[0]))
         x = {"catch": catch, "stats": stats, "grades": pitch_grades(d), "weapon": weapon, "weak": weak, "watch": watch, "trivia": trivia, "src": (W + page) if page and trivia else None}
         if not hand: x["auto"] = 1
+        if small: x["small"] = 1
         out[p["id"]] = x
     json.dump(out, open(R + f"hub/profile_{lg}_pitcher.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    build_batters(lg)
     print(lg, "紹介", len(out), "手書き", sum("auto" not in x for x in out.values()), "対象(投球回20以上)", sum((s.get("ip") or 0) >= 20 for _, s in seas))

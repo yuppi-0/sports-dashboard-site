@@ -237,8 +237,7 @@ function featSections(secs) {      // [[見出し, [文, ...] または [[球種
 }
 const profiles = {};
 async function loadProfiles() {      // ひと目でわかる紹介(投手)。カードを開いた時に読み込む
-  if (st.kind !== "pitcher") return {};
-  const f = `profile_${st.lg}_pitcher`;
+  const f = `profile_${st.lg}_${st.kind}`;
   if (!profiles[f]) { try { const r = await fetch(`data/hub/${f}.json?v=` + VERQ); profiles[f] = r.ok ? await r.json() : {}; } catch (e) { profiles[f] = {}; } }
   return profiles[f];
 }
@@ -290,8 +289,11 @@ function withStyle(secs, p, sea) {
   return out;
 }
 function rankNote(p) {      // 能力・球種ランクの見方は、選手特徴のいちばん下にまとめる
-  const box = el("div");
-  loadProfiles().then(pr => { if (pr[p.id]) ["※ 球種ランクは同じ球種の中の順位（S＝上位5%〜G）", "※ 安定感：先発はQS率、救援は無失点率"].forEach(t => box.appendChild(el("div", "note", t))); });
+  const box = el("div"), pit = st.kind === "pitcher";
+  loadProfiles().then(pr => { const x = pr[p.id]; if (!x) return;
+    const notes = pit ? ["※ 球種ランクは同じ球種の中の順位（S＝上位5%〜G）", "※ 安定感：先発はQS率、救援は無失点率"] : ["※ 能力は打席100以上の打者の中の順位（S＝上位5%〜G）"];
+    if (x.small) notes.unshift(pit ? "※ 投球回が20未満のため、能力は参考値" : "※ 打席が100未満のため、能力は参考値");
+    notes.forEach(t => box.appendChild(el("div", "note", t))); });
   return box;
 }
 function featArea(p, sea) {
@@ -300,8 +302,13 @@ function featArea(p, sea) {
   area.appendChild(el("div", "none", "読み込み中…"));
   Promise.all([loadFeat(), loadProfiles()]).then(([d, pr]) => {
     const s = d[p.id] || d[p.alt], x = pr[p.id]; area.textContent = "";
-    if (!x) { area.appendChild(s ? featSections(withStyle(s, p, sea)) : featBox(p, sea)); return; }
+    if (!x) { const f = s ? featSections(withStyle(s, p, sea)) : featBox(p, sea); area.appendChild(f);
+      if (!f.childNodes.length) { f.appendChild(el("h3", "b", "選手特徴")); f.appendChild(el("div", "none", "出場が少ないため、能力は判定していません。")); } return; }
     area.appendChild(profileBox(storyOf(p) ? { ...x, story: 1 } : x));
+    if (st.kind === "batter" && s) {      // 野手は能力の下に、球種への対応などの文も出す(「選手詳細」は能力と重なるので出さない)
+      const rest = withStyle(s, p, sea).filter(v => v[0] !== "選手詳細");
+      if (rest.length) { const more = featSections(rest); more.querySelector("h3").remove(); area.appendChild(more); }
+    }
   });
   return area;
 }
@@ -413,7 +420,7 @@ function detail(p, sea) {
   // 並び: 選手紹介(年度別成績まで。card で先頭にまとめる) → 選手特徴(球種別成績まで) → 関連動画
   d.stats = stats; d.appendChild(stats); d.appendChild(featArea(p, sea));
   if (DATA_ON && st.kind === "pitcher") d.appendChild(dataArea(p));
-  if (st.kind === "pitcher" && sea && sea.y === 2026) d.appendChild(rankNote(p));
+  if (sea && sea.y === 2026) d.appendChild(rankNote(p));
   d.appendChild(videosBox(p));
   return d;
 }
@@ -528,7 +535,7 @@ const styleLines = (p, sea) => p.ai && p.ai.ov && sea && sea.y === 2026 ? String
 // ---- 読み物の形の紹介(data/hub/story_npb.json にある選手だけ): ひとこと → すごいところ → 人となり → 歩み ----
 const STORY = {};
 async function loadStories() {      // リーグごと。投手・野手の両方で使う
-  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270102f`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
+  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270102g`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
 }
 const storyOf = (p) => STORY[st.lg] ? STORY[st.lg][p.id] : null;
 const BIG_TITLE = /MVP|沢村賞|サイ・ヤング|新人王/;
@@ -831,7 +838,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270102f`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270102g`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
