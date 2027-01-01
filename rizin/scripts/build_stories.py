@@ -7,7 +7,7 @@ load = lambda f: json.load(open(D + f, encoding="utf-8")) if os.path.exists(D + 
 F = load("fighters.json")["fighters"]; EV = load("events.json")["events"]
 AI = load("profiles.json")
 WIKI = json.load(open("tools/wiki/basic.json", encoding="utf-8")).get("rizin", {}) if os.path.exists("tools/wiki/basic.json") else {}
-multi = lambda n: bool(re.search(r"[＆&、]|\s&\s", n))
+multi = lambda n: bool(re.search(r"[＆&、]|\s&\s", n)) or bool(re.match(r"^:?[a-z]{2,3}:", n))
 
 # 大会結果から、選手ごとの RIZIN の試合
 riz = collections.defaultdict(list); flags = {}
@@ -71,19 +71,43 @@ def history(name, fights):
         if len(out) == 7: break
     return [[d[:4], t] for d, t in sorted(out)]
 
+def is_riz(x):
+    return bool(x.get("rizin")) or x["e"].startswith(("RIZIN", "超RIZIN", "THE MATCH"))
+
+def ym(d):
+    return f"{d[:4]}年{int(d[5:7])}月"
+
 def one_line(name, fights, rec):
+    """「ひとこと」: 戦績カードと重なる数字は書かず、その選手の事実を1つ入れる。fightsは古い順"""
     W, L = rec["W"], rec["L"]
     wins = [x for x in fights if x["r"] == "W"]
+    rz = [x for x in fights if is_riz(x)]
     titles = [title_of(x) for x in wins]
     t = next((l for k, l in titles if k == "rizin"), None)
     if t: return f"{t.replace('タイトルマッチ', '王座戦')}で勝った経験を持つ選手"
+    res = lambda x: {"D": "引き分けた", "N": "ノーコンテストとなった"}.get(x["r"]) or re.sub(r"^\dRに", "", finish(x["m"], x["r"] == "W"))
+    def pred(x):      # 「相手に〜」の言い切り。引き分け・ノーコンテストは助詞を変える
+        if x["r"] == "D": return f"{x['o']}と引き分けた"
+        if x["r"] == "N": return f"{x['o']}との試合はノーコンテストだった"
+        return f"{x['o']}に{res(x)}"
+    if W + L <= 3 or not wins:
+        if not rz:
+            x = fights[-1]; return f"{ym(x['d'])}の{x['e']}で{x['o']}と対戦し、{res(x)}。"
+        if len(rz) == 1:
+            x = rz[0]; return f"{ym(x['d'])}のRIZINで{x['o']}と対戦し、{res(x)}。"
+        x = rz[-1]; return f"RIZINで{len(rz)}試合を戦った。直近は{ym(x['d'])}の{x['o']}戦で、{res(x)}。"
     ko = sum(bool(re.search("KO", x["m"])) for x in wins); sub = sum(finish(x["m"], True).endswith("一本勝ちした") for x in wins); dec = sum("判定" in x["m"] for x in wins)
-    if len(wins) >= 4:
-        if ko / len(wins) >= .5: return f"勝ちの半分以上がKO。通算{W}勝{L}敗の打撃派"
-        if sub / len(wins) >= .4: return f"一本勝ちが多い、通算{W}勝{L}敗の寝技派"
-        if dec / len(wins) >= .6: return f"判定までもつれる試合をものにする、通算{W}勝{L}敗"
-        return f"KOも判定もある、通算{W}勝{L}敗"
-    return f"通算{W}勝{L}敗。これからの戦いに注目の選手" if W + L <= 6 else f"通算{W}勝{L}敗"
+    n = len(wins)
+    if ko / n >= .5: kind = "KOで勝つことが多い打撃派"
+    elif sub / n >= .4: kind = "一本勝ちが多い寝技派"
+    elif dec / n >= .6: kind = "判定まで戦い切って勝つ試合が多い"
+    else: kind = "KO・一本・判定のどれでも勝てる"
+    notable = [x for x in wins if x["o"] in champs or star.get(x["o"], 0) >= 8]
+    if notable:
+        x = notable[-1]; return f"{kind}。{x['o']}に勝った経験がある。"
+    if rz:
+        x = rz[-1]; return f"{kind}。直近のRIZINは{ym(x['d'])}、{pred(x)}。"
+    return f"{kind}。"
 
 def pick(box, *keys):
     for k in keys:
