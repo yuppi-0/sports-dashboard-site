@@ -157,9 +157,13 @@ def build(lg):
                 for x in v:
                     if isinstance(x, dict) and x.get("player_en"): ja[norm(first_last(x["player_en"]))] = x["player"]
 
+    names = {} if npb else json.load(open(R + "hub/names_mlb.json", encoding="utf-8"))
     def show(name):
         if npb: return name
         fl = first_last(name)
+        for kind in ("batter", "pitcher"):
+            i = ids[kind].get(norm(fl))
+            if i and i in names: return names[i]
         return ja.get(norm(fl)) or " ".join(w.capitalize() for w in fl.split())
     def pid(name, kind):
         return ids[kind].get(norm(name if npb else first_last(name)))
