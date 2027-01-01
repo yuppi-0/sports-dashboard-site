@@ -170,7 +170,7 @@ def build(lg):
             one = f"{t}の{role}。{line}" if line else f"{t}の{role}"
         basic = []
         if ok:
-            if not npb: basic.append(["名前", w["title"]])
+            if not npb: basic.append(["名前", re.sub(r"\s*[(（].*?[)）]$", "", w["title"])])
             if box.get("生年月日"):
                 m = re.search(r"\d{4}年\d+月\d+日", box["生年月日"])
                 if m: basic.append(["生年月日", m[0]])
@@ -226,6 +226,10 @@ def build(lg):
     for x in out.values():
         x["history"] = [[h[0], no_dates(h[1])] for h in x["history"]]
         x["person"] = [no_dates(v) for v in x["person"]]
+    if lg == "mlb":      # 英語表記は、Wikipediaの基本情報の欄(大文字・Jr.などが正しい)があればそれを使う
+        for i, x in out.items():
+            en = (WIKI.get(lg, {}).get(i) or {}).get("box", {}).get("英語表記", "").split("\n")[0].strip()
+            if re.fullmatch(r"[A-Za-zÀ-ÿ .'\-]+", en): x["en"] = en
     json.dump(out, open(R + f"story_{lg}.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     a = [v for v in out.values() if v.get("auto")]
     print(lg, "合計", len(out), "自動", len(a), "Wikipedia一致", n_wiki, "プロフィールあり", sum(bool(v["basic"]) for v in a), "経歴あり", sum(bool(v["history"]) for v in a))
