@@ -25,7 +25,7 @@ load = lambda f: json.load(open(f, encoding="utf-8"))
 AX = load(HUB / "metrics.json")["ability"]
 LGS = ("Premier", "LaLiga", "Bundesliga", "SerieA", "Ligue1")
 MIN = lambda y: 270 if y == 2026 else 900      # 進行中のシーズンは下限を下げる(ダッシュボードの下限と同じ)
-POS = {"FW": "センターFW", "WG": "ウイング", "MF": "中盤の選手", "DM": "守備的MF", "CM": "中央MF", "AM": "攻撃的MF", "SB": "サイドバック", "CB": "センターバック", "GK": "GK"}
+POS = {"FW": "センターFW", "WG": "ウイング", "MF": "中盤の選手", "DM": "守備的MF", "CM": "中央MF", "AM": "攻撃的MF", "SB": "サイドバック・ウイングバック", "CB": "センターバック", "GK": "GK"}
 SHARDS = 64
 NICK = dict(x.split(":") for x in ("Marquinhos:マルキーニョス Rodri:ロドリ Rodrygo:ロドリゴ Casemiro:カゼミーロ Fabinho:ファビーニョ Jorginho:ジョルジーニョ Richarlison:リシャルリソン "
     "Antony:アントニー Alisson:アリソン Ederson:エデルソン Neymar:ネイマール Gavi:ガビ Isco:イスコ Koke:コケ Joselu:ホセル Savinho:サヴィーニョ Savio:サヴィオ Endrick:エンドリッキ "
@@ -75,7 +75,34 @@ def val(p, key):
     return None
 
 
+# 試合記録の位置 → 一般的なポジション名。WhoScored(カード)と ESPN(今季だけの選手)
+WS_POS = {"GK": "ゴールキーパー", "DC": "センターバック", "DL": "左サイドバック", "DR": "右サイドバック", "DML": "左ウイングバック", "DMR": "右ウイングバック",
+          "DMC": "守備的MF", "MC": "セントラルMF", "ML": "左サイドハーフ", "MR": "右サイドハーフ", "AMC": "トップ下",
+          "AML": "左ウイング", "AMR": "右ウイング", "FWL": "左ウイング", "FWR": "右ウイング", "FW": "センターフォワード"}
+ESPN_POS = {"G": "ゴールキーパー", "GK": "ゴールキーパー", "CD": "センターバック", "CD-L": "センターバック", "CD-R": "センターバック", "SW": "センターバック",
+            "LB": "左サイドバック", "RB": "右サイドバック", "LWB": "左ウイングバック", "RWB": "右ウイングバック", "DM": "守備的MF",
+            "CM": "セントラルMF", "CM-L": "セントラルMF", "CM-R": "セントラルMF", "LM": "左サイドハーフ", "RM": "右サイドハーフ", "AM": "トップ下",
+            "AM-L": "左ウイング", "AM-R": "右ウイング", "LW": "左ウイング", "RW": "右ウイング", "LF": "左ウイング", "RF": "右ウイング",
+            "F": "センターフォワード", "CF": "センターフォワード", "CF-L": "センターフォワード", "CF-R": "センターフォワード", "RCF": "センターフォワード", "SS": "セカンドトップ"}
+GROUP_NAME = {"GK": "ゴールキーパー", "CB": "センターバック", "SB": "サイドバック", "MF": "セントラルMF", "WG": "ウイング", "FW": "センターフォワード"}
+
+
+def positions(cards):
+    """先発した位置を、出場時間の長い順に [名前, 試合数] で返す(途中出場は位置の記録がない)"""
+    mins, games = Counter(), Counter()
+    for c in cards:
+        for g in c.get("game_log") or []:
+            name = WS_POS.get(g.get("pos"))
+            if name:
+                mins[name] += g.get("minutes") or 0
+                games[name] += 1
+    return [[n, games[n]] for n, _ in mins.most_common()]
+
+
 def kind(c):      # 能力の区分。中盤は役割(守備的・中央・攻撃的)で分ける
+    pos = positions([c])
+    if pos and pos[0][0].endswith("ウイングバック"):      # ウイングバックは、サイドバックと比べる
+        return "SB"
     return (c.get("role") if c.get("role") in ("DM", "CM", "AM") else "CM") if c["group"] == "MF" else c["group"]
 
 
@@ -227,6 +254,12 @@ def main():
             by_hand[max(cands, key=lambda i: (max(P[i], default=2026), sum(c["minutes"] for cs in P[i].values() for c in cs) if i in P else 0))] = t
         else:
             print("手書きの相手が見つからない:", t["en"])
+    espn_pos = defaultdict(list)      # ESPNの選手id → 先発した位置
+    for f in glob.glob(str(ROOT / "soccer" / "espn_cache" / "2026" / "*.json")):
+        for m in load(f)["matches"].values():
+            for r in m["rows"]:
+                if r.get("st") and r["pos"] in ESPN_POS:
+                    espn_pos[r["id"]].append((ESPN_POS[r["pos"]], r["min"]))
     index, shards = [], [dict() for _ in range(SHARDS)]
     years = {y: {} for y in range(2021, 2027)}
     for pid in sorted(set(P) | set(extra)):
@@ -253,6 +286,17 @@ def main():
             born = int(t["birth"][:4])
         last_year = 2026 if cur else latest
         height = c and (c["stats"].get("height") or [None])[0]
+        # ポジション: WhoScoredの記録がある選手はそれを使い、ない選手はESPNの記録を使う
+        pos_list = positions([x for cs in ys.values() for x in cs])
+        if sum(g for _, g in pos_list) < 10:      # 記録が少ない選手は、今季のESPNのほうが多ければそちらを使う
+            mins, games = Counter(), Counter()
+            for _, _, p in cur:
+                for n, mn in espn_pos.get(p["id"], []):
+                    mins[n] += mn
+                    games[n] += 1
+            if sum(games.values()) > sum(g for _, g in pos_list):
+                pos_list = [[n, games[n]] for n, _ in mins.most_common()]
+        main_pos = pos_list[0][0] if pos_list else GROUP_NAME[group]
         # 年度別成績
         gk, seasons = group == "GK", []
         for y in sorted(ys):
@@ -283,12 +327,13 @@ def main():
                 continue
             x = max(xs, key=lambda z: z["minutes"])
             gk_ = x["group"] == "GK"
+            py = positions(xs)
             years[y][pid] = [club(x["team"]), x["league"], x["group"], x.get("rating_avg"),
-                             None if gk_ else sum(z["goals"] for z in xs), None if gk_ else sum(z["assists"] for z in xs)]
+                             None if gk_ else sum(z["goals"] for z in xs), None if gk_ else sum(z["assists"] for z in xs), py[0][0] if py else main_pos]
         if cur:
             r26 = max(ys.get(2026, []), key=lambda z: z["minutes"], default=None)
             years[2026][pid] = [team, lg, group, r26 and r26.get("rating_avg"), None if gk else sum(p["goals"] for _, _, p in cur),
-                                None if gk else sum(p["assists"] for _, _, p in cur)]
+                                None if gk else sum(p["assists"] for _, _, p in cur), (positions(ys.get(2026, [])) or [[main_pos]])[0][0]]
         # 紹介文と歩み
         if t:
             catch, intro, history, person = t["catch"], t["intro"], t["history"], t["person"]
@@ -297,10 +342,10 @@ def main():
             if first:
                 catch, intro = abil[first]["catch"], abil[first]["intro"]
             else:
-                catch = f"{team}の{POS[group]}"
+                catch = f"{team}の{main_pos}"
                 intro = "5大リーグでの出場時間がまだ少なく、特徴は判断できません。"
         bp = places.get(en, {})
-        row = dict(videos=videos.get(pid, []), catch=catch, intro=intro, history=history, person=person, seasons=seasons, abil=abil, first=first, birth=(t and t["birth"]) or bp.get("birth") or (f"{born}年" if born else ""),
+        row = dict(positions=pos_list, videos=videos.get(pid, []), catch=catch, intro=intro, history=history, person=person, seasons=seasons, abil=abil, first=first, birth=(t and t["birth"]) or bp.get("birth") or (f"{born}年" if born else ""),
                    height=t["height"] if t else (f"{height[0]:.0f}cm" if height else ""), foot=t["foot"] if t else "",
                    nat=t["nat"] if t else ("日本" if w.get("jp") else ""),
                    **{"from": "・".join(x for x in ((t["nat"] if t and t["nat"] != "日本" and not bp.get("from", "").startswith(t["nat"]) else ""), bp.get("from", "")) if x)}, lgJa=(t or {}).get("lgJa"))
@@ -309,8 +354,8 @@ def main():
         goals = None if gk or not cur else sum(p["goals"] for _, _, p in cur)
         assists = None if gk or not cur else sum(p["assists"] for _, _, p in cur)
         jp = 1 if (t and t["jp"]) or w.get("jp") else 0
-        # [id, 名前, 英語名, クラブ, リーグ, ポジション, 日本人, 昨季の評価点, 今季の得点, 今季のアシスト, 生まれ年, 最後に出たシーズン, 手書き]
-        index.append([pid, ja, en, team, lg, group, jp, rating, goals, assists, born, last_year, 1 if t else 0])
+        # [id, 名前, 英語名, クラブ, リーグ, 大分類, 日本人, 昨季の評価点, 今季の得点, 今季のアシスト, 生まれ年, 最後に出たシーズン, 手書き, いちばん多いポジション]
+        index.append([pid, ja, en, team, lg, group, jp, rating, goals, assists, born, last_year, 1 if t else 0, main_pos])
     dest = D / "hub"
     (dest / "d").mkdir(parents=True, exist_ok=True)
     (dest / "players.json").write_text(dump({"asof": updated, "players": index}), encoding="utf-8")
