@@ -272,6 +272,7 @@
   @media(min-width:900px){ .story summary{ cursor:default; pointer-events:none; } }
   @media(max-width:899px){ .story summary::after{ content:"＋"; font-size:16px; color:var(--dim); } .story details[open] summary::after{ content:"−"; }
     .story .cols>div{ display:contents; } .story .s-hist{ order:1; } .story .s-basic{ order:2; } .story .s-person{ order:3; } }
+  @media(min-width:900px){ .story .cols{ align-items:stretch; } .story .cols>div{ display:contents; } .story .s-hist{ order:1; grid-column:1/-1; } .story .cols:not(:has(.s-person)) .s-basic{ grid-column:1/-1; } }      /* PCは、プロフィールと人物を横に並べて下をそろえ、その下に経歴 */
   .story .line p{ margin:0; } .story .line p+p{ margin-top:3px; }
   .story em.hl{ font-style:normal; font-weight:700; color:var(--gold); }
   .det .st td .ttl{ display:inline-block; white-space:nowrap; margin-right:8px; color:var(--bt); } .det .st td .ttl.big{ color:var(--gold); font-weight:700; }
@@ -373,8 +374,8 @@
   <div>※ 誤りの指摘・削除依頼は<a href="https://github.com/yuppi-0/sports-dashboard-site/issues" target="_blank" rel="noopener noreferrer">こちら</a></div>
 </footer>
 <button id="top" type="button" aria-label="先頭へ戻る">▲</button>
-<script src="pitch-section.js?v=20270101r"></script>
-<script src="player-hub.js?v=20270101r"></script>
-<script src="offline.js?v=20270101r"></script>
+<script src="pitch-section.js?v=20270101s"></script>
+<script src="player-hub.js?v=20270101s"></script>
+<script src="offline.js?v=20270101s"></script>
 </body>
 </html>
