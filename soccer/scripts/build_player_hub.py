@@ -8,6 +8,7 @@
 - soccer/hub/names_ja.json カタカナ名(英語版Wikipediaの日本語版リンク)
 - soccer/hub/birthplace.json 出身と生年月日(日本語版Wikipediaの冒頭文から)
 - soccer/hub/videos.json   関連動画(collect_videos.py で作る)
+- soccer/hub/wiki.json     経歴・人物・タイトル・所属クラブ(parse_articles.py で作る)
 - 能力ランク: シーズンごとに、5大リーグの同じポジション内の順位(900分以上。進行中の2026-27は270分以上)
 - hub/y/<開幕年>.json: シーズンを選んだときの一覧用
 - 年度別成績: 2021-22〜2025-26はカードデータ、2026-27はESPNの集計
@@ -143,6 +144,10 @@ class Pool:
         return out
 
 
+def similar(a, b):      # 同じ話かどうか(5文字以上の共通部分がある)
+    return any(a[i:i + 5] in b for i in range(max(len(a) - 4, 0)) if not re.search("[、。「」（）\\d]", a[i:i + 5]))
+
+
 def auto_catch(group, ability, key):
     pos = POS[group]
     good = [PRAISE.get(n, n) for n, g, _ in sorted(ability, key=lambda a: "SABCDEFG—".index(a[1])) if g in ("S", "A", "B")][:2]
@@ -201,6 +206,9 @@ def main():
     ja_names = load(HUB / "names_ja.json") if (HUB / "names_ja.json").exists() else {}
     videos = load(HUB / "videos.json") if (HUB / "videos.json").exists() else {}
     places = load(HUB / "birthplace.json") if (HUB / "birthplace.json").exists() else {}
+    wiki = load(HUB / "wiki.json") if (HUB / "wiki.json").exists() else {}
+    # 記事名が名前と違う選手
+    TITLE = {"田中碧": "田中碧 (サッカー選手)", "ティボ・クルトワ": "ティボ・クルトゥワ", "ブルーノ・フェルナンデス": "ブルーノ・フェルナンデス (1994年生のサッカー選手)"}
     club = lambda t: clubs.get(t, t)
     P, pools = defaultdict(lambda: defaultdict(list)), {}
     for y in range(2021, 2027):
@@ -345,8 +353,19 @@ def main():
                 catch = f"{team}の{main_pos}"
                 intro = "5大リーグでの出場時間がまだ少なく、特徴は判断できません。"
         bp = places.get(en, {})
-        row = dict(positions=pos_list, videos=videos.get(pid, []), catch=catch, intro=intro, history=history, person=person, seasons=seasons, abil=abil, first=first, birth=(t and t["birth"]) or bp.get("birth") or (f"{born}年" if born else ""),
-                   height=t["height"] if t else (f"{height[0]:.0f}cm" if height else ""), foot=t["foot"] if t else "",
+        a = wiki.get(w.get("ja") or "") or (t and wiki.get(TITLE.get(t["ja"], t["ja"])))
+        if a and born and a["born"] and abs(a["born"] - born) > 1:      # 同じ名前の別の人の記事は使わない
+            a = None
+        extra_info = {}
+        if a:
+            years_ = {y for y, _ in history}
+            mark = lambda s: re.sub("(史上最年少|史上最多|史上最速|史上初|得点王|アシスト王|年間最優秀選手|大会MVP|年間MVP|バロンドール)", r"【\1】", s, count=2)
+            history = sorted(history + [[y, mark(s)] for y, s in a["history"] if y not in years_], key=lambda x: x[0])[:10] if history else [[y, mark(s)] for y, s in a["history"]]
+            person = (person + [x for x in a["person"] if not any(similar(p, x) for p in person)])[:8]
+            extra_info = dict(style=a["style"], titles=a["titles"], clubs=a["clubs"], clubsAsof=a["asof"], nick=a["nick"], weight=a["weight"],
+                              number=a["number"], youth=a["youth"], wiki=a["title"])
+        row = dict(**extra_info, positions=pos_list, videos=videos.get(pid, []), catch=catch, intro=intro, history=history, person=person, seasons=seasons, abil=abil, first=first, birth=(t and t["birth"]) or bp.get("birth") or (f"{born}年" if born else ""),
+                   height=t["height"] if t else (f"{height[0]:.0f}cm" if height else (a or {}).get("height", "")), foot=t["foot"] if t else (a or {}).get("foot", ""),
                    nat=t["nat"] if t else ("日本" if w.get("jp") else ""),
                    **{"from": "・".join(x for x in ((t["nat"] if t and t["nat"] != "日本" and not bp.get("from", "").startswith(t["nat"]) else ""), bp.get("from", "")) if x)}, lgJa=(t or {}).get("lgJa"))
         shards[zlib.crc32(pid.encode()) % SHARDS][pid] = row
