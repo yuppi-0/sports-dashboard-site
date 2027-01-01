@@ -16,18 +16,17 @@ jobs:
       - name: 調べる
         run: |
           python - <<'PY'
-          import re, requests, json, sys
+          import re, requests, json, sys, time
           sys.path.insert(0,"rizin/scripts")
+          import rizin_update as ru
           WH={"User-Agent":"dashboard-probe/1.0"}
           api="https://ja.wikipedia.org/w/api.php"
-          j=requests.get(api,params={"action":"query","titles":"武尊","prop":"revisions","rvprop":"content|timestamp","rvslots":"main","redirects":1,"format":"json","formatversion":2},headers=WH,timeout=30).json()
-          pg=j["query"]["pages"][0]; r=pg["revisions"][0]
-          print("title",pg["title"],"timestamp",r["timestamp"],"redirects",j["query"].get("redirects"))
-          w=r["slots"]["main"]["content"]
-          for m in re.finditer(r"\n(=+[^=\n]+=+)",w): print("H",m.group(1))
-          i=w.find("== 戦績"); print(w[i:i+1800])
-          import rizin_update as ru
-          c=ru.parse_career(w) if hasattr(ru,"parse_career") else None
-          print(str(c)[:600])
-          print(json.dumps(json.load(open("docs/rizin/data/fighters.json"))["fighters"]["武尊"]["rec"]))
+          F=json.load(open("docs/rizin/data/fighters.json"))["fighters"]
+          for t in ["佐藤将光","所英男","伊澤星花","ヒロヤ","関原翔","パトリッキー・ピットブル","大原樹理"]:
+              j=requests.get(api,params={"action":"query","titles":t,"prop":"revisions","rvprop":"content","rvslots":"main","redirects":1,"format":"json","formatversion":2},headers=WH,timeout=30).json()
+              w=j["query"]["pages"][0]["revisions"][0]["slots"]["main"]["content"]
+              rec,rows=ru.parse_career(w)
+              print("=====",t,"rec",rec and (rec["W"],rec["L"],rec["D"],rec["N"]),"rows",len(rows),"Fight-cont",len(re.findall(r"\{\{\s*Fight-cont",w,re.I)),"others",sorted(set(re.findall(r"\{\{\s*(Fight[-\w ]*|MMA[-\w ]*)\s*\|",w,re.I)))[:8])
+              m=re.search(r"\{\{MMA recordbox.*?\}\}",w,re.S|re.I); print((m.group(0) if m else "no MMA recordbox")[:300].replace("\n"," "))
+              time.sleep(2)
           PY
