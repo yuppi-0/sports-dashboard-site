@@ -204,7 +204,7 @@ function ruleOf(f){
     return f.mma===false?['－',0]:['MMA',0];
   }
   if(og==='RIZIN')return f.mma===false?['－',0]:['MMA',0];
-  if(f.rk==='mma')return ['MMA',0];if(f.rk==='kick')return ['キック',0];if(f.rk==='box')return ['ボクシング',0];if(f.rk==='ex')return ['エキシビション',0];   // 戦績表の見出しで分かる場合は確定
+  if(f.rk==='mma')return ['MMA',0];if(f.rk==='kick')return ['キック',0];if(f.rk==='box')return ['ボクシング',0];if(f.rk==='ex')return ['エキシビション',0];if(f.rk==='grap')return ['グラップリング',0];   // 戦績表の見出しで分かる場合は確定
   if(/(^|\s)[123]分\d+R|延長/.test(m))return ['キック',1];
   if(/(^|\s)(5|10|15)分/.test(m))return ['MMA',1];
   if(/^(RISE|K-1|GLORY)$/.test(og))return ['キック',1];

@@ -265,6 +265,7 @@ def parse_career(w):
             if re.search("アマ", h): kind = "amateur"
             elif re.search("キックボクシング|ムエタイ|K-?1|空手", h): kind = "kick"
             elif re.search("ボクシング", h): kind = "box"
+            elif re.search("グラップリング|柔術|組み技|サブミッション|ADCC", h): kind = "grap"
             elif re.search("プロレス|エキシビ|ミックスマッチ", h): kind = "ex"
             elif re.search("総合|MMA", h): kind = "mma"
             continue
@@ -285,13 +286,13 @@ def parse_career(w):
                      "d": "%s-%02d-%02d" % (dm.group(1), int(dm.group(2)), int(dm.group(3)))})
     if not rec and rows:
         km = re.search(r"\{\{(?:Kickboxing|Muay Thai|Boxing) ?record ?box(.*?)\n\|?\}\}", w, re.S | re.I)
-        if km and all(r["k"] in ("kick", "ex", "amateur") for r in rows):     # キックだけの選手は、キックの戦績表の合計を使う（エキシビションは含まれない）
+        if km and all(r["k"] in ("kick", "ex", "grap", "amateur") for r in rows):     # キックだけの選手は、キックの戦績表の合計を使う（エキシビションは含まれない）
             kv = {k.strip().lower(): v.strip() for k, v in re.findall(r"\|\s*([A-Za-z ]+?)\s*=\s*([^\n|]*)", km.group(1))}
             g = lambda k: int(re.match(r"\d+", kv.get(k, "") or "x").group(0)) if re.match(r"\d+", kv.get(k, "") or "x") else 0
             if g("wins") + g("losses") + g("draws") > 0:
                 rec = {"W": g("wins"), "L": g("losses"), "D": g("draws"), "N": g("no contests"), "w": [0, 0, 0, 0], "l": [0, 0, 0, 0]}
     if not rec and rows:
-        rows_p = [r for r in rows if r["k"] != "ex"]      # エキシビションは勝敗に入れない
+        rows_p = [r for r in rows if r["k"] not in ("ex", "grap")]      # エキシビション・グラップリングは勝敗に入れない
         rec = {"W": sum(r["r"] == "W" for r in rows_p), "L": sum(r["r"] == "L" for r in rows_p), "D": sum(r["r"] == "D" for r in rows_p), "N": sum(r["r"] == "N" for r in rows_p), "w": [0, 0, 0, 0], "l": [0, 0, 0, 0]}
     return rec, rows
 
