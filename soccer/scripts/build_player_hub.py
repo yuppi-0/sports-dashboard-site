@@ -25,7 +25,7 @@ load = lambda f: json.load(open(f, encoding="utf-8"))
 AX = load(HUB / "metrics.json")["ability"]
 LGS = ("Premier", "LaLiga", "Bundesliga", "SerieA", "Ligue1")
 MIN = lambda y: 270 if y == 2026 else 900      # 進行中のシーズンは下限を下げる(ダッシュボードの下限と同じ)
-POS = {"FW": "センターFW", "WG": "ウイング", "MF": "中盤の選手", "DM": "守備的MF", "CM": "中央MF", "AM": "攻撃的MF", "SB": "サイドバック・ウイングバック", "CB": "センターバック", "GK": "GK"}
+POS = {"FW": "CF", "WG": "WG", "MF": "MF", "DM": "DMF", "CM": "CMF", "AM": "OMF", "SB": "SB・WB", "CB": "CB", "GK": "GK"}
 SHARDS = 64
 NICK = dict(x.split(":") for x in ("Marquinhos:マルキーニョス Rodri:ロドリ Rodrygo:ロドリゴ Casemiro:カゼミーロ Fabinho:ファビーニョ Jorginho:ジョルジーニョ Richarlison:リシャルリソン "
     "Antony:アントニー Alisson:アリソン Ederson:エデルソン Neymar:ネイマール Gavi:ガビ Isco:イスコ Koke:コケ Joselu:ホセル Savinho:サヴィーニョ Savio:サヴィオ Endrick:エンドリッキ "
@@ -76,15 +76,15 @@ def val(p, key):
 
 
 # 試合記録の位置 → 一般的なポジション名。WhoScored(カード)と ESPN(今季だけの選手)
-WS_POS = {"GK": "ゴールキーパー", "DC": "センターバック", "DL": "左サイドバック", "DR": "右サイドバック", "DML": "左ウイングバック", "DMR": "右ウイングバック",
-          "DMC": "守備的MF", "MC": "セントラルMF", "ML": "左サイドハーフ", "MR": "右サイドハーフ", "AMC": "トップ下",
-          "AML": "左ウイング", "AMR": "右ウイング", "FWL": "左ウイング", "FWR": "右ウイング", "FW": "センターフォワード"}
-ESPN_POS = {"G": "ゴールキーパー", "GK": "ゴールキーパー", "CD": "センターバック", "CD-L": "センターバック", "CD-R": "センターバック", "SW": "センターバック",
-            "LB": "左サイドバック", "RB": "右サイドバック", "LWB": "左ウイングバック", "RWB": "右ウイングバック", "DM": "守備的MF",
-            "CM": "セントラルMF", "CM-L": "セントラルMF", "CM-R": "セントラルMF", "LM": "左サイドハーフ", "RM": "右サイドハーフ", "AM": "トップ下",
-            "AM-L": "左ウイング", "AM-R": "右ウイング", "LW": "左ウイング", "RW": "右ウイング", "LF": "左ウイング", "RF": "右ウイング",
-            "F": "センターフォワード", "CF": "センターフォワード", "CF-L": "センターフォワード", "CF-R": "センターフォワード", "RCF": "センターフォワード", "SS": "セカンドトップ"}
-GROUP_NAME = {"GK": "ゴールキーパー", "CB": "センターバック", "SB": "サイドバック", "MF": "セントラルMF", "WG": "ウイング", "FW": "センターフォワード"}
+WS_POS = {"GK": "GK", "DC": "CB", "DL": "LSB", "DR": "RSB", "DML": "LWB", "DMR": "RWB",
+          "DMC": "DMF", "MC": "CMF", "ML": "LSH", "MR": "RSH", "AMC": "OMF",
+          "AML": "LWG", "AMR": "RWG", "FWL": "LWG", "FWR": "RWG", "FW": "CF"}
+ESPN_POS = {"G": "GK", "GK": "GK", "CD": "CB", "CD-L": "CB", "CD-R": "CB", "SW": "CB",
+            "LB": "LSB", "RB": "RSB", "LWB": "LWB", "RWB": "RWB", "DM": "DMF",
+            "CM": "CMF", "CM-L": "CMF", "CM-R": "CMF", "LM": "LSH", "RM": "RSH", "AM": "OMF",
+            "AM-L": "LWG", "AM-R": "RWG", "LW": "LWG", "RW": "RWG", "LF": "LWG", "RF": "RWG",
+            "F": "CF", "CF": "CF", "CF-L": "CF", "CF-R": "CF", "RCF": "CF", "SS": "ST"}
+GROUP_NAME = {"GK": "GK", "CB": "CB", "SB": "SB", "MF": "CMF", "WG": "WG", "FW": "CF"}
 
 
 def positions(cards):
@@ -101,7 +101,7 @@ def positions(cards):
 
 def kind(c):      # 能力の区分。中盤は役割(守備的・中央・攻撃的)で分ける
     pos = positions([c])
-    if pos and pos[0][0].endswith("ウイングバック"):      # ウイングバックは、サイドバックと比べる
+    if pos and pos[0][0].endswith("WB"):      # ウイングバックは、サイドバックと比べる
         return "SB"
     return (c.get("role") if c.get("role") in ("DM", "CM", "AM") else "CM") if c["group"] == "MF" else c["group"]
 

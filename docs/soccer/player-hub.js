@@ -28,9 +28,9 @@ const yearData = {};      // シーズンを選んだときの一覧 {id: [ク�
 const SEASONS = [2026, 2025, 2024, 2023, 2022, 2021];
 const seasonName = (y) => `${y}-${String(y + 1).slice(2)}`;
 const SHARDS = 64;
-const POSITIONS = ["ゴールキーパー", "センターバック", "サイドバック", "ウイングバック", "守備的MF", "セントラルMF", "サイドハーフ", "トップ下", "ウイング", "センターフォワード"];
-const posKind = (name) => name.replace(/^[左右]/, "");      // 絞り込みでは左右をまとめる
-const POSJA = { FW: "センターFW", WG: "ウイング", MF: "中盤の選手", SB: "サイドバック", CB: "センターバック", GK: "GK" };
+const POSITIONS = ["GK", "CB", "SB", "WB", "DMF", "CMF", "SH", "OMF", "WG", "CF", "ST"];
+const posKind = (name) => name.replace(/^[RL](?=SB|WB|SH|WG)/, "");      // 絞り込みでは左右をまとめる
+const POSJA = { FW: "CF", WG: "WG", MF: "MF", SB: "SB・WB", CB: "CB", GK: "GK" };
 const LGJA = { Premier: "プレミアリーグ", LaLiga: "ラ・リーガ", Bundesliga: "ブンデスリーガ", SerieA: "セリエA", Ligue1: "リーグ・アン" };
 const SORTS = [
   ["rating", "昨季の評価点", p => p.rating, v => v.toFixed(2), "昨季の評価点"],
@@ -86,7 +86,7 @@ function render(p) {
   if (!p.hand) w.appendChild(el("p", "note", "この選手の紹介は、数字から自動で作っています。"));
   const cols = el("div", "cols");
   const dl = el("dl", "basic");
-  [["生年月日", p.birth && (a && p.birth.includes("月") ? `${p.birth}(${a}歳)` : p.birth)], ["出身", p.from || p.nat], ["ポジション(先発)", p.positions.length ? p.positions.map(([n, g]) => `${n}(${g}試合)`).join("、") : p.pos], ["身長", p.height], ["利き足", p.foot], [p.old ? "最後の所属" : "所属", `${p.team}(${p.lgJa || LGJA[p.league] || ""})`], ["英語表記", p.en === p.ja ? "" : p.en]].forEach(([k, v]) => { if (v) dl.append(el("dt", "", k), el("dd", "", v)); });
+  [["生年月日", p.birth && (a && p.birth.includes("月") ? `${p.birth}(${a}歳)` : p.birth)], ["出身", p.from || p.nat], ["ポジション(先発)", p.positions.length ? p.positions.map(([n]) => n).join("、") : p.pos], ["身長", p.height], ["利き足", p.foot], [p.old ? "最後の所属" : "所属", `${p.team}(${p.lgJa || LGJA[p.league] || ""})`], ["英語表記", p.en === p.ja ? "" : p.en]].forEach(([k, v]) => { if (v) dl.append(el("dt", "", k), el("dd", "", v)); });
   cols.appendChild(box("basicbox" + (p.person.length ? "" : " wide"), "プロフィール", dl));
   if (p.person.length) { const ul = el("ul"); p.person.forEach(x => ul.appendChild(el("li", "", x))); cols.appendChild(box("", "人物", ul)); }
   const line = el("ul", "line"), years = [];
