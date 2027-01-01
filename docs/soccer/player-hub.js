@@ -95,22 +95,21 @@ function render(p) {
   cols.appendChild(box("wide", "年度別成績", seasonTable(p), !p.history.length));
   w.appendChild(cols);
 
-  w.append(el("h3", "", "選手特徴"), el("p", "tx", p.intro));
-  const keys = Object.keys(p.abil).sort().reverse(), area = el("div"), tx = w.lastChild;
+  w.append(el("h3", "", "選手特徴"));
+  const keys = Object.keys(p.abil).sort().reverse(), area = el("div"), tx = el("p", "tx");
   const vids = el("div"); if (p.videos && p.videos.length) { vids.append(el("h3", "", "関連動画"), videosBox(p)); }
   queueMicrotask(() => w.appendChild(vids));      // 能力の欄のあとに置く
   const picked = $("#year").value && seasonName(+$("#year").value);
-  if (!keys.length) { if (p.hand) w.appendChild(el("p", "note", "5大リーグでの出場時間がまだ少なく、能力ランクはありません。")); return; }
+  if (!keys.length) { w.appendChild(el("p", "tx", p.intro)); if (p.hand) w.appendChild(el("p", "note", "5大リーグでの出場時間がまだ少なく、能力ランクはありません。")); return; }
   const chips = el("div", "chips");
   keys.forEach(k => { const b = el("button", "", k); b.type = "button"; b.dataset.k = k; b.onclick = () => abilities(p, k, area, tx, chips); chips.appendChild(b); });
-  w.append(chips, area);
+  w.append(chips, tx, area);
   abilities(p, keys.includes(picked) ? picked : p.first, area, tx, chips);
 }
 function abilities(p, key, area, tx, chips) {      // 選んだシーズンの能力
   const x = p.abil[key];
   chips.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === key));
-  // 手で書いた紹介は2025-26を中心に書いているので、ほかのシーズンでは出さない
-  tx.textContent = p.hand ? p.intro : x.intro; tx.hidden = p.hand && key !== p.first;
+  tx.textContent = x.intro;
   area.textContent = "";
   const ab = el("div", "abil");
   x.a.forEach(([name, g]) => { const c = el("div", "ab"); c.append(el("span", "an", name), el("span", "g g" + g, g), el("span", "am", say(name, g))); ab.appendChild(c); });
@@ -120,11 +119,12 @@ function abilities(p, key, area, tx, chips) {      // 選んだシーズンの�
 }
 function videosBox(p) {      // 公式チャンネルの動画。クリックで別タブのYouTubeを開く(ページ内には埋め込まない)
   const row = el("div", "vids");
-  p.videos.forEach(([id, title, ch, date]) => {
+  p.videos.forEach(([id, title, ch, date, note]) => {
     if (!/^[A-Za-z0-9_-]{11}$/.test(id)) return;
     const a = el("a", "vid"); a.href = `https://www.youtube.com/watch?v=${id}`; a.target = "_blank"; a.rel = "noopener noreferrer";
     const img = el("img"); img.src = `https://i.ytimg.com/vi/${id}/mqdefault.jpg`; img.alt = ""; img.loading = "lazy"; img.referrerPolicy = "no-referrer";
-    a.append(img, el("span", "tt", title), el("span", "ch", `${ch} ・ ${date}`)); row.appendChild(a);
+    a.append(img); if (note) a.appendChild(el("span", "nt", note));
+    a.append(el("span", "tt", title), el("span", "ch", `${ch} ・ ${date}`)); row.appendChild(a);
   });
   return row;
 }
