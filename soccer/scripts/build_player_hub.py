@@ -150,6 +150,13 @@ def main():
             pid = "e" + p["id"]
             extra[pid] = p
         now[pid].append((lg, team, p))
+    # 同じ名前の別の選手が1人にまとまった場合は、出場の多いほうだけを残し、ほかは別の選手にする
+    for pid, rows in list(now.items()):
+        keep = max(rows, key=lambda x: x[2]["matches"])[2]["id"]
+        for x in [x for x in rows if x[2]["id"] != keep]:
+            rows.remove(x)
+            extra["e" + x[2]["id"]] = x[2]
+            now["e" + x[2]["id"]].append(x)
     # 手で書いた紹介の相手
     by_hand = {}
     for t in hand:
