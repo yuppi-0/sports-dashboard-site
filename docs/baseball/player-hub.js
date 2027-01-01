@@ -528,7 +528,7 @@ const styleLines = (p, sea) => p.ai && p.ai.ov && sea && sea.y === 2026 ? String
 // ---- 読み物の形の紹介(data/hub/story_npb.json にある選手だけ): ひとこと → すごいところ → 人となり → 歩み ----
 const STORY = {};
 async function loadStories() {      // リーグごと。投手・野手の両方で使う
-  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270102a`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
+  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270102b`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
 }
 const storyOf = (p) => STORY[st.lg] ? STORY[st.lg][p.id] : null;
 const BIG_TITLE = /MVP|沢村賞|サイ・ヤング|新人王/;
@@ -591,7 +591,6 @@ function rareMarks(p, x, told) {      // めったに出ないシーズン記録
       if (v("g") >= 30 && s.era != null && s.era < 1) add(/防御率0\.\d/, `${v("g")}試合に登板し、*防御率${fmt(s.era, 2)}*を記録した。`);
       if (v("ip") >= (npb ? 143 : 162) && s.era != null && s.era < 2) add(/防御率1\.\d/, `規定投球回に到達し、*防御率${fmt(s.era, 2)}*を記録した。`);
       if (v("so") >= 200) add(/\d{3}奪三振(?!に到達)/, `シーズン*${v("so")}奪三振*を記録した。`);
-      if (v("sho") >= 3) add(/完封/, `シーズン*${v("sho")}完封*を記録した。`);
     } else {
       const avg = s.avg || 0;
       if (avg >= .3 && v("hr") >= 30 && v("sb") >= 30) add(/トリプルスリー/, `打率${fmt(avg, 3)}、${v("hr")}本塁打、${v("sb")}盗塁で*トリプルスリー*を達成した。`);
@@ -800,7 +799,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270102a`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270102b`); if (!r.ok) throw new Error(r.status); cache[key] = (await r.json()).players; }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
