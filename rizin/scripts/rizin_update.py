@@ -246,7 +246,7 @@ def parse_career(w):
         if "【" in ev:
             ev, note = ev.split("【", 1); note = note.rstrip("】 ")
         lk = re.search(r"\[\[([^\]|#]+)", f[1])
-        rows.append({"r": mk, "o": re.sub(r"\s+", " ", clean(f[1])), "ow": lk.group(1).strip() if lk else "", "m": clean(f[2]), "e": ev.strip(), "n": note,
+        rows.append({"r": mk, "o": re.sub(r"^:?[a-z]{2,3}:", "", re.sub(r"\s+", " ", clean(f[1]))), "ow": lk.group(1).strip() if lk else "", "m": clean(f[2]), "e": ev.strip(), "n": note,
                      "d": "%s-%02d-%02d" % (dm.group(1), int(dm.group(2)), int(dm.group(3)))})
     if not rec and rows:
         rec = {"W": sum(r["r"] == "W" for r in rows), "L": sum(r["r"] == "L" for r in rows), "D": sum(r["r"] == "D" for r in rows), "N": sum(r["r"] == "N" for r in rows), "w": [0, 0, 0, 0], "l": [0, 0, 0, 0]}
