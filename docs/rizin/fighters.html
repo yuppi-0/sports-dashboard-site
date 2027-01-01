@@ -84,9 +84,12 @@ function part(key,title,body){      // スマホは経歴だけ開き、ほか�
   var open=key==='hist'||!matchMedia('(max-width:900px)').matches;
   return '<section class="s-'+key+'"><details'+(open?' open':'')+'><summary><h4>'+title+'</h4></summary>'+body+'</details></section>';
 }
+function withAge(t){      // 開いた日の満年齢を足す
+  var m=String(t).match(/^(\d{4})年(\d+)月(\d+)日$/);if(!m)return t;var n=new Date(),a=n.getFullYear()-m[1]-((n.getMonth()+1<+m[2]||(n.getMonth()+1===+m[2]&&n.getDate()<+m[3]))?1:0);return t+'（'+a+'歳）';
+}
 function profHtml(o){
   var x=STORY[o.name];if(!x)return {head:'',body:''};
-  var basic=x.basic.length?part('basic','プロフィール','<dl>'+x.basic.map(function(b){return '<dt>'+E(b[0])+'</dt><dd>'+E(b[1])+'</dd>'}).join('')+'</dl>'):'';
+  var basic=x.basic.length?part('basic','プロフィール','<dl>'+x.basic.map(function(b){return '<dt>'+E(b[0])+'</dt><dd>'+E(b[0]==='生年月日'?withAge(b[1]):b[1])+'</dd>'}).join('')+'</dl>'):'';
   var person=x.person.length?part('person','人物','<ul>'+x.person.map(function(t){return '<li>'+E(t)+'</li>'}).join('')+'</ul>'):'';
   var years=[];x.history.forEach(function(h){var l=years[years.length-1];if(l&&l[0]===h[0])l[1].push(h[1]);else years.push([h[0],[h[1]]])});
   var hist=years.length?part('hist','経歴','<ol>'+years.map(function(y){return '<li><b>'+E(y[0])+'</b><div>'+y[1].map(function(t){return '<p>'+hl(t)+'</p>'}).join('')+'</div></li>'}).join('')+'</ol>'):'';
