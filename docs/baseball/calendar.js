@@ -1,5 +1,5 @@
 "use strict";
-const VER = "20270102w", $ = (s) => document.querySelector(s);
+const VER = "20270102x", $ = (s) => document.querySelector(s);
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const WD = "日月火水木金土", cache = {};
 const st = { lg: "npb", mode: "day", day: "", month: "" };
