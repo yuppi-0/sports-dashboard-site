@@ -150,7 +150,7 @@ function pickHtml(o){
   return ps.map(function(c){var x=c.x,f=x.f,mm=/^(.*?)【(.+)】\s*$/.exec(f.e.title||''),name=mm?mm[1].trim():f.e.title,kind=mm?mm[2]:'',rp=resultParts(f);
     return '<div class="pk"><div class="pk-b"><span class="badge '+x.me.r+'">'+({W:'勝',L:'負',D:'分',N:'NC'}[x.me.r])+'</span><span class="pk-o">vs <b>'+E(x.op.n)+'</b></span></div><div class="pk-v">'+RZ.videoHtml(f)+'</div>'+
       '<div class="pk-m"><dl class="pk-dl"><dt>日付</dt><dd>'+E(RZ.jpDate(f.e.date))+'</dd><dt>大会</dt><dd>'+E(name)+'</dd>'+(kind?'<dt>区分</dt><dd>'+E(kind)+'</dd>':'')+'<dt>結果</dt><dd><b>'+E(rp[0])+'</b>'+(rp[1]?'（'+E(rp[1])+'）':'')+'</dd></dl>'+
-      (c.tg.length?'<div class="pk-w"><em>選定理由</em><ul>'+c.tg.map(function(t){return '<li>'+E(t)+'</li>'}).join('')+'</ul></div>':'')+'</div></div>'}).join('')+'<div class="note">その選手の勝った試合から、大会の格・相手の実績・再戦・決着・動画の人気などをもとに、自動で選んでいます。</div>';
+      (c.tg.length?'<div class="pk-w"><em>概要</em><ul>'+c.tg.map(function(t){return '<li>'+E(t)+'</li>'}).join('')+'</ul></div>':'')+'</div></div>'}).join('')+'<div class="note">その選手の勝った試合から、大会の格・相手の実績・再戦・決着・動画の人気などをもとに、自動で選んでいます。概要は、その試合の事実を短くまとめたものです。</div>';
 }
 function profHtml(o){
   var x=STORY[o.name];if(!x){var pk0=pickHtml(o);return {head:'',body:pk0?'<div class="st">'+part('pick','ピックアップ試合',pk0)+'</div>':''}}
