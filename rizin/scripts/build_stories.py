@@ -6,6 +6,7 @@ D = "docs/rizin/data/"
 load = lambda f: json.load(open(D + f, encoding="utf-8")) if os.path.exists(D + f) else {}
 F = load("fighters.json")["fighters"]; EV = load("events.json")["events"]
 AI = load("profiles.json")
+WP = load("wikiprofiles.json")      # fetch_wiki_profiles.py が集めた、Wikipediaの基本情報・冒頭・人物・来歴
 WIKI = json.load(open("tools/wiki/basic.json", encoding="utf-8")).get("rizin", {}) if os.path.exists("tools/wiki/basic.json") else {}
 multi = lambda n: bool(re.search(r"[＆&、]|\s&\s", n)) or bool(re.match(r"^:?[a-z]{2,3}:", n))
 
@@ -134,6 +135,61 @@ def basic(w):
     if w.get("songs"): out.append(["入場曲", w["songs"][0][:50]])
     return out
 
+NOISE = re.compile(r"趣味|好き|親友|友人|マネージャー|初対面|ファン|尊敬|稼|収入|ファイトマネー|年収|と話し|と語|と述べ|と明か|と発言|と言|とコメント|『|^(?:それ|これ|その|この|あの|また、|なお、|ただし、)")
+
+def good(s):
+    if s.count("「") != s.count("」") or NOISE.search(s): return False
+    return True
+
+def nick_of(box):
+    v = box.get("nickname") or box.get("通称") or box.get("愛称") or box.get("ニックネーム") or box.get("別名") or ""
+    v = re.sub(r"https?://\S+", "", v).strip()
+    return v.split(" ")[0][:20] if v else ""
+
+def basic_wp(wp, name):
+    """Wikipediaの基本情報欄から、表示用の項目"""
+    b = wp.get("box", {}) if wp else {}
+    g = lambda *ks: next((b[k] for k in ks if b.get(k)), "")
+    out = []
+    bd = g("birth_date", "生年月日")
+    m = re.search(r"(\d{4})年\s*(\d+)月\s*(\d+)日", bd) or re.search(r"(\d{4})\D(\d{1,2})\D(\d{1,2})", bd)
+    if m: out.append(["生年月日", f"{int(m[1])}年{int(m[2])}月{int(m[3])}日"])
+    bn = re.sub(r"\s+", "", g("birth_name", "本名"))
+    if bn and re.sub(r"[\s・.]", "", name) != bn and len(bn) <= 24 and not re.search(r"[A-Za-z]{12}", bn): out.append(["本名", bn])
+    bp = g("birth_place", "出身地", "出身")
+    if bp and len(bp) < 40: out.append(["出身", re.sub(r"^日本\s*", "", bp)])
+    hh, ww, rr = g("height", "身長"), g("weight", "体重"), g("reach", "リーチ")
+    h = re.search(r"\d{3}(\.\d)?", hh or ""); wt = re.search(r"\d{2,3}(\.\d)?", ww or "")
+    size = "・".join(x for x in (h and h[0] + "cm", wt and wt[0] + "kg") if x)
+    if size: out.append(["体格", size])
+    r = re.search(r"\d{3}(\.\d)?", rr or "")
+    if r: out.append(["リーチ", r[0] + "cm"])
+    for lab, ks in (("階級", ("weight_class", "階級")), ("所属", ("team", "所属", "チーム")), ("格闘の土台", ("style", "バックボーン"))):
+        v = g(*ks)
+        if v: out.append([lab, (re.sub(r"\s*→\s*", " → ", v) if lab == "所属" else v.replace(" ", "・"))[:40]])
+    return out
+
+def person_wp(wp, name):
+    """人物: 冒頭の説明(どんな選手か) → ニックネーム → 人物の節の文。私生活の文は取り込み側で除いてある"""
+    if not wp: return []
+    out = []
+    for i, t in enumerate(wp.get("lead", [])[:2]):
+        t = re.sub(r"^[^、。]{1,30}?は、", "", t) if i == 0 else t
+        t = re.sub(r"（[^）]*）", "", t).strip()
+        if len(t) >= 8 and good(t): out.append(t if t.endswith("。") else t + "。")
+    nk = nick_of(wp.get("box", {}))
+    if nk: out.append(f"「{nk}」の呼び名がある。")
+    out += [t for t in wp.get("person", []) if good(t)][:4]
+    return list(dict.fromkeys(out))[:6]
+
+def career_wp(wp):
+    """Wikipediaの来歴から、試合結果以外の出来事(転向・移籍・王座など)"""
+    out = []
+    for y, t in (wp or {}).get("career", []):
+        if re.search(r"判定|KO|一本|ギブアップ|TKO|敗れ|勝利", t) or not good(t): continue
+        out.append([y, t])
+    return out[:4]
+
 out = {}
 for name in sorted(set(F) | set(riz)):
     if multi(name): continue
@@ -148,9 +204,16 @@ for name in sorted(set(F) | set(riz)):
     else: rec = {"W": sum(x["r"] == "W" for x in fights), "L": sum(x["r"] == "L" for x in fights)}
     w = WIKI.get(name)
     ai = AI.get(name)
-    e = {"one": ai["s"] if ai else one_line(name, fights, rec), "basic": basic(w), "history": history(name, fights), "person": [], "page": w["title"] if w and w.get("fight") else (base or {}).get("w")}
-    nick = w and w.get("fight") and pick(w.get("box", {}), "通称", "ニックネーム", "愛称", "別名", "nickname")
-    if nick: e["person"].append(f"「{re.split('[、,/]', nick)[0].strip()}」の呼び名がある。")
+    wp = WP.get(name)
+    hist = history(name, fights)
+    extra = career_wp(wp)
+    if extra:
+        have = {h[0] for h in hist}
+        hist = sorted(hist + [x for x in extra if x[0] not in have][:3], key=lambda h: h[0])
+    e = {"one": ai["s"] if ai else one_line(name, fights, rec), "basic": basic_wp(wp, name) or basic(w), "history": hist, "person": person_wp(wp, name), "page": (wp or {}).get("t") or (w["title"] if w and w.get("fight") else (base or {}).get("w"))}
+    if not e["person"]:
+        nick = w and w.get("fight") and pick(w.get("box", {}), "通称", "ニックネーム", "愛称", "別名", "nickname")
+        if nick: e["person"].append(f"「{re.split('[、,/]', nick)[0].strip()}」の呼び名がある。")
     out[name] = e
 json.dump(out, open(D + "stories.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 print("紹介", len(out), "基本情報あり", sum(bool(x["basic"]) for x in out.values()), "経歴あり", sum(bool(x["history"]) for x in out.values()))

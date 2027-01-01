@@ -149,6 +149,11 @@ def analyze(title, w):
     box = infobox(w)
     lead = lead_sentence(secs[0][1]) if secs else []
     person, career = [], []
+    lead_txt = clean(secs[0][1])[:600] if secs else ""
+    bm = re.search(r"[（(][^）)]*?(\d{4}年\s*\d+月\s*\d+日)", lead_txt)
+    if bm and not (box.get("birth_date") or box.get("生年月日")): box["birth_date"] = bm.group(1).replace(" ", "")
+    pm = re.search(r"[。、]([^。、（）「」]{2,12}?)出身", lead_txt)
+    if pm and not (box.get("birth_place") or box.get("出身地") or box.get("出身")): box["birth_place"] = pm.group(1)
     for h, body in secs[1:]:
         if re.search(r"私生活|家族|親族|交友|脚注|出典|関連|外部|獲得タイトル|表彰|入場曲|戦績|出演|著書|テレビ|CM|映画", h): continue
         if re.search(r"人物|エピソード|特徴|ファイトスタイル|選手像|ファイト", h):
