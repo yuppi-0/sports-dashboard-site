@@ -55,13 +55,29 @@ h3{font-size:14px;margin:6px 0}
 .pk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:start;border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;background:var(--panel)}.pk-b{grid-column:1;grid-row:1;display:flex;align-items:center;gap:6px;min-width:0}.pk-o{font-size:14px;min-width:0;overflow-wrap:anywhere}.pk-v{grid-column:2;grid-row:1/3}.pk-m{grid-column:1;grid-row:2;font-size:12px;color:var(--dim);line-height:1.6;min-width:0}.pk-m .fct{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.pk-m .fct span{font-size:11px;border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:#b9c6e4;background:#0b1426}
 .stat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px;margin-bottom:14px}.st-a,.st-b{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}.st-a{display:flex;align-items:center;gap:14px}.ring{--p:0;flex:none;width:92px;height:92px;border-radius:50%;background:conic-gradient(var(--win) calc(var(--p)*1%),#2a3550 0);display:grid;place-content:center;text-align:center;position:relative}.ring::before{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--panel)}.ring b,.ring span{position:relative;display:block}.ring b{font-size:20px}.ring span{font-size:10px;color:var(--dim)}.recs{display:flex;flex-wrap:wrap;gap:4px 12px}.rc{font-size:13px;color:var(--dim)}.rc b{font-size:24px;margin-right:2px;color:var(--text)}.rc.w b{color:var(--win)}.rc.l b{color:#f08a94}.rc.d b{color:var(--draw)}.sub2{font-size:11px;color:var(--dim);margin-top:4px}.form{display:flex;align-items:center;gap:4px;margin-top:8px}.form em{font-style:normal;font-size:11px;color:var(--dim);margin-right:4px}.fm{font-style:normal;font-size:11px;font-weight:800;width:22px;height:22px;line-height:22px;text-align:center;border-radius:6px;color:#06101f}.fm.W{background:var(--win)}.fm.L{background:var(--loss);color:#fff}.fm.D,.fm.N{background:var(--draw)}.mb{margin-bottom:12px}.mb:last-child{margin-bottom:0}.mb-h{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--dim);margin-bottom:5px}.mb-h b{color:var(--text)}.mb-h span{font-size:16px;color:var(--text);font-weight:800}.mb-bar{display:flex;height:22px;border-radius:7px;overflow:hidden;gap:2px}.mb-bar i{font-style:normal;font-size:11px;font-weight:800;color:#fff;display:flex;align-items:center;justify-content:center;min-width:6px}.m0{background:#f97316}.m1{background:#a855f7}.m2{background:#3b82f6}.m3{background:#64748b}.mb-lg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:11px;color:var(--dim)}.mb-lg u{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;text-decoration:none}.mb-n{font-size:12px;color:var(--dim)}@media(max-width:700px){.stat{grid-template-columns:minmax(0,1fr)}}
 .rs2 b{display:block;font-weight:700}.rs2 small{display:block;color:var(--dim);font-size:11px;margin-top:1px}table.ft td.ev .og{display:inline-block;margin:0 6px 2px 0}table.ft td.ev{min-width:190px}
+.orgs{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;flex:1;padding:2px 0}.orgs::-webkit-scrollbar{display:none}.orgs button{flex:none;background:#0b1426;border:1px solid var(--line);color:var(--dim);border-radius:999px;padding:7px 12px;font:700 12px inherit;cursor:pointer;white-space:nowrap}.orgs button small{font-size:10px;opacity:.8;margin-left:2px}.orgs button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}.orgnote{font-size:11px;color:var(--dim);padding:0 12px 8px;line-height:1.5}
 </style></head><body>
-<div class="wrap"><div class="left"><div class="tools"><input id="q" type="search" placeholder="選手名で検索" autocomplete="off"><select id="so" aria-label="並び順"><option value="n">試合数</option><option value="w">勝ち数</option><option value="r">勝率</option><option value="l">最近の試合順</option></select></div><div class="tools sub"><div class="seg" id="seg"><button data-m="all" aria-pressed="true">通算（RIZIN以外含む）</button><button data-m="rizin" aria-pressed="false">RIZINのみ</button></div></div><div class="list" id="list"><div class="msg">読み込み中…</div></div></div>
+<div class="wrap"><div class="left"><div class="tools"><input id="q" type="search" placeholder="選手名で検索" autocomplete="off"><select id="so" aria-label="並び順"><option value="n">試合数</option><option value="w">勝ち数</option><option value="r">勝率</option><option value="l">最近の試合順</option></select></div><div class="tools sub"><div class="orgs" id="orgs"></div></div><div class="orgnote" id="orgnote"></div><div class="list" id="list"><div class="msg">読み込み中…</div></div></div>
 <div class="right" id="det"><div class="msg">左の一覧から選手をえらんでください</div></div></div>
 <script src="common.js"></script>
 <script>
-var D=null,cur=null,FILT='all',E=RZ.esc,MODE='all';try{MODE=localStorage.getItem('rzMode')||'all'}catch(e){}
-function V(o){return MODE==='rizin'?{W:o.rizin.W,L:o.rizin.L,D:o.rizin.D,N:o.rizin.N,n:o.rn,win:o.rwin,loss:o.rloss,fights:o.rfights,last:o.last}:{W:o.W,L:o.L,D:o.D,N:o.N,n:o.n,win:o.win,loss:o.loss,fights:o.fights,last:o.lastAll}}
+var D=null,cur=null,FILT='all',E=RZ.esc,MODE='all';try{MODE=localStorage.getItem('rzMode')||'all';if(MODE==='rizin')MODE='RIZIN'}catch(e){}
+function V(o){
+  if(MODE==='all')return {W:o.W,L:o.L,D:o.D,N:o.N,n:o.n,win:o.win,loss:o.loss,fights:o.fights,last:o.lastAll};
+  return (o.orgs&&o.orgs[MODE])||{W:0,L:0,D:0,N:0,n:0,win:{},loss:{},fights:[],last:''};
+}
+function orgChips(){
+  var cnt={},all=0;
+  D.fighters.forEach(function(o){if(multi(o.name))return;if(o.n>0)all++;Object.keys(o.orgs||{}).forEach(function(k){if(o.orgs[k].n>0)cnt[k]=(cnt[k]||0)+1})});
+  var ks=Object.keys(cnt).filter(function(k){return cnt[k]>=3||k==='RIZIN'}).sort(function(a,b){if(a==='その他')return 1;if(b==='その他')return -1;return a==='RIZIN'?-1:b==='RIZIN'?1:cnt[b]-cnt[a]});
+  if(MODE!=='all'&&ks.indexOf(MODE)<0)MODE='all';
+  var el=document.getElementById('orgs');
+  el.innerHTML='<button data-m="all">すべて <small>'+all+'</small></button>'+ks.map(function(k){return '<button data-m="'+E(k)+'">'+E(k)+' <small>'+cnt[k]+'</small></button>'}).join('');
+}
+function orgNote(){
+  var t=MODE==='all'?'RIZIN以外を含む通算戦績です。':MODE==='RIZIN'?'RIZINの大会のうち、MMAの試合だけを集計しています。':MODE+'の大会の試合を、ルールに関係なく集計しています。';
+  document.getElementById('orgnote').textContent=t;
+}
 function multi(n){return /[＆&、]|\s&\s/.test(n)}
 function rs(v){return v.W+'勝'+v.L+'敗'+(v.D?v.D+'分':'')+(v.N?v.N+'NC':'')}
 function rate(v){var t=v.W+v.L;return t?v.W/t:-1}
@@ -75,7 +91,7 @@ function renderList(){
     return x.v.last<y.v.last?1:x.v.last>y.v.last?-1:0});
   document.getElementById('list').innerHTML=a.length?a.map(function(x){var o=x.o;
     return '<div class="row'+(cur===o.name?' sel':'')+'" data-n="'+E(o.name)+'"><span>'+RZ.flag(o.flag)+'</span><span class="nm">'+E(o.name)+'</span><span class="rec"><b>'+E(rs(x.v))+'</b><i>最終 '+E(x.v.last||'-')+'</i></span></div>'}).join(''):'<div class="msg">該当なし</div>';
-  document.querySelectorAll('#seg button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.m===MODE)});
+  document.querySelectorAll('#orgs button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.m===MODE)});orgNote();
 }
 function bars(m,cls,title){
   var t=0,k;for(k in m)t+=m[k];
@@ -146,7 +162,7 @@ function show(name){
   if(opening&&matchMedia('(max-width:900px)').matches)history.pushState({det:1},'',location.href);
   var t=v.W+v.L,wr=t?Math.round(v.W/t*100)+'%':'-';
   var pr=profHtml(o);
-  var h='<h2><button class="back" id="bk" type="button">‹ 一覧</button><span>'+RZ.flag(o.flag)+' '+E(o.name)+'</span></h2><div class="sub">'+(MODE==='rizin'?'RIZINでの戦績 '+E(rs(v))+'（RIZINのMMAのみ）':(o.career?'通算戦績 '+E(rs(v))+'（RIZIN以外を含む）｜うちRIZIN '+E(rs(o.rizin)):'RIZINでの戦績 '+E(rs(v))+'（この選手の通算戦績ページは見つかりませんでした）'))+'</div>'+
+  var h='<h2><button class="back" id="bk" type="button">‹ 一覧</button><span>'+RZ.flag(o.flag)+' '+E(o.name)+'</span></h2><div class="sub">'+(MODE!=='all'?E(MODE)+'での戦績 '+E(rs(v))+(MODE==='RIZIN'?'（MMAのみ）':'（全ルール）'):(o.career?'通算戦績 '+E(rs(v))+'（RIZIN以外を含む）｜うちRIZIN '+E(rs(o.rizin)):'RIZINでの戦績 '+E(rs(v))+'（この選手の通算戦績ページは見つかりませんでした）'))+'</div>'+
    pr.head+pr.body+'<h3 class="sec">成績</h3>'+statHtml(v)+'<h3 class="sec">試合（新しい順）</h3>'+
    '<div id="fx"></div>'+
    '<div class="note">通算戦績は、各選手のWikipedia（日本語）ページの戦績表から自動で作っています。団体・ルールの列のうち「推定」と付いたものは、大会名や試合時間の形式からの推定で、誤りがあるかもしれません。RIZINの大会ページの試合結果とは、日付と選手名で結びつけています。出典: Wikipedia日本語版（CC BY-SA 4.0）。動画はRIZIN公式YouTubeチャンネルです。Wikipediaの記載の間違いや更新の遅れは反映されます。「▶ 動画」はRIZIN公式チャンネルの動画。見つからない試合は検索リンクです。</div>';
@@ -182,7 +198,7 @@ function fightsRender(o){
   var cnt={};v.fights.forEach(function(x){var g=RZ.org(x.f.e.title);cnt[g]=(cnt[g]||0)+1});
   var orgs=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]});
   if(orgs.indexOf(FILT)<0)FILT='all';
-  var chips=orgs.length>1?'<div class="fx-chips"><button data-o="all" aria-pressed="'+(FILT==='all')+'">すべて '+v.fights.length+'</button>'+orgs.map(function(g){return '<button data-o="'+E(g)+'" aria-pressed="'+(FILT===g)+'">'+E(g)+' '+cnt[g]+'</button>'}).join('')+'</div>':'';
+  var chips=MODE==='all'&&orgs.length>1?'<div class="fx-chips"><button data-o="all" aria-pressed="'+(FILT==='all')+'">すべて '+v.fights.length+'</button>'+orgs.map(function(g){return '<button data-o="'+E(g)+'" aria-pressed="'+(FILT===g)+'">'+E(g)+' '+cnt[g]+'</button>'}).join('')+'</div>':'';
   var rows=v.fights.filter(function(x){return FILT==='all'||RZ.org(x.f.e.title)===FILT}).map(function(x){var f=x.f,rl=ruleOf(f);
     var og=RZ.org(f.e.title),rp=resultParts(f);
     return '<tr><td class="c1"><span class="badge '+x.me.r+'">'+({W:'勝',L:'負',D:'分',N:'NC'}[x.me.r])+'</span></td><td class="c2"><b><span class="name" data-n="'+E(x.op.n)+'">'+E(x.op.n)+'</span></b>'+(f.mma?'':'<span class="tagk">MMA以外</span>')+'</td><td class="rs2"><b>'+E(rp[0])+'</b>'+(rp[1]?'<small>'+E(rp[1])+'</small>':'')+'</td><td class="dt">'+E(RZ.jpDate(f.e.date))+'</td><td class="rl">'+E(rl[0])+(rl[1]?'<i>推定</i>':'')+'</td><td class="ev"><span class="og"><b class="'+(og==='RIZIN'?'rz':'')+'">'+E(og)+'</b></span>'+E(f.e.title)+'</td><td class="vd">'+RZ.videoHtml(f)+'</td></tr>'}).join('');
@@ -191,10 +207,10 @@ function fightsRender(o){
 document.addEventListener('click',function(e){var b=e.target.closest('.fx-chips button');if(b&&cur&&D&&D.byName[cur]){FILT=b.dataset.o;fightsRender(D.byName[cur])}});
 addEventListener('popstate',function(){document.body.classList.remove('det')});
 var storyReady=fetch('data/stories.json?v=20270101').then(function(r){return r.ok?r.json():{}}).then(function(j){STORY=j}).catch(function(){});
-RZ.load().then(function(d){return storyReady.then(function(){return d})}).then(function(d){D=d;renderList();
+RZ.load().then(function(d){return storyReady.then(function(){return d})}).then(function(d){D=d;orgChips();renderList();
   var p=location.hash.slice(1);if(p)show(decodeURIComponent(p));
 },function(){document.getElementById('list').innerHTML='<div class="msg">データを読み込めませんでした（まだ最初の取り込みが終わっていない可能性があります）</div>'});
-document.getElementById('seg').onclick=function(e){var b=e.target.closest('button');if(!b)return;MODE=b.dataset.m;try{localStorage.setItem('rzMode',MODE)}catch(x){}renderList();if(cur&&document.body.classList.contains('det'))show(cur)};document.getElementById('q').oninput=renderList;document.getElementById('so').onchange=renderList;
+document.getElementById('orgs').onclick=function(e){var b=e.target.closest('button');if(!b)return;MODE=b.dataset.m;try{localStorage.setItem('rzMode',MODE)}catch(x){}renderList();if(cur&&document.body.classList.contains('det'))show(cur)};document.getElementById('q').oninput=renderList;document.getElementById('so').onchange=renderList;
 document.addEventListener('click',function(e){var r=e.target.closest('[data-n]');if(r&&D&&D.byName[r.dataset.n])show(r.dataset.n)});
 window.addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.type==='select'){var go=function(){D?show(e.data.name):setTimeout(go,200)};go()}});
 </script><script src="offline.js"></script>

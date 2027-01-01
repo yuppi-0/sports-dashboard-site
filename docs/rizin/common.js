@@ -1,6 +1,6 @@
 // RIZIN共通: データ読み込み・選手ごとの集計
 var RZ = (function () {
-  var VER = '20261231c';
+  var VER = '20270102e';
   function flagEmoji(c) {
     if (!c || !/^[A-Za-z]{2}$/.test(c)) return '';
     var map = {JPN: '🇯🇵'}; return map[c] || '';
@@ -60,6 +60,18 @@ var RZ = (function () {
           if (op.n !== m.o) return null;
           return {f: f, r: me.r, op: op.n, t: m.t};
         }).filter(Boolean)};
+      });
+      list.forEach(function (o) {   // 団体ごとの成績。RIZINはMMAのみ、他団体は全ルールの試合を数える
+        var g = {};
+        function acc(k, x) {
+          var s = g[k] || (g[k] = {W: 0, L: 0, D: 0, N: 0, n: 0, win: {KO: 0, 一本: 0, 判定: 0, その他: 0}, loss: {KO: 0, 一本: 0, 判定: 0, その他: 0}, fights: [], last: ''});
+          s.fights.push(x); s.n++; s[x.me.r]++;
+          var kk = mclass(x.f.m || ''); if (kk && (x.me.r === 'W' || x.me.r === 'L')) (x.me.r === 'W' ? s.win : s.loss)[kk]++;
+          if (x.f.e.date > s.last) s.last = x.f.e.date;
+        }
+        if (o.career) o.fights.forEach(function (x) { var k = org(x.f.e.title); if (k !== 'RIZIN') acc(k, x); });
+        if (o.rn > 0) g['RIZIN'] = {W: o.rizin.W, L: o.rizin.L, D: o.rizin.D, N: o.rizin.N, n: o.rn, win: o.rwin, loss: o.rloss, fights: o.rfights, last: o.last};
+        o.orgs = g;
       });
       return {events: evs, fighters: list, byName: fm, vids: vids};
     });
