@@ -262,7 +262,7 @@ def parse_career(w):
     kind = "mma"        # 戦績表のどの見出しの下にある試合か（mma / kick / box / ex / amateur）
     for line in fight_lines(w):
         if line.startswith("@"):      # 戦績表の種類から、その下の試合の種類を決める（来歴の見出しで決まった種類を引きずらない）
-            kind = {"@mma": "mma", "@kickboxing": "kick", "@muay": "kick", "@boxing": "box"}.get(line, kind); continue
+            kind = {"@kickboxing": "kick", "@muay": "kick", "@boxing": "box"}.get(line, kind); continue
         hm = re.match(r"^=+\s*(.+?)\s*=+$", line)
         if hm:
             h = hm.group(1)
