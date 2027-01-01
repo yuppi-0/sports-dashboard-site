@@ -1,5 +1,5 @@
 "use strict";
-const VER = "20270102h", $ = (s) => document.querySelector(s);
+const VER = "20270102i", $ = (s) => document.querySelector(s);
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const WD = "日月火水木金土", cache = {};
 const st = { lg: "npb", mode: "day", day: "", month: "" };
@@ -34,7 +34,7 @@ function thumb(v) {
 }
 function person(p, rank) {      // 1人1行: 名前と成績 | 説明 | 動画
   const li = el("li", "pr"); li.appendChild(who(p, rank)); li.appendChild(el("p", null, p.txt || ""));
-  const t = thumb(p.video); if (t) li.appendChild(t);
+  const t = thumb(p.video); if (t) { if (p.video.g) { t.classList.add("game"); t.setAttribute("aria-label", "試合ハイライト: " + p.video.t); } li.appendChild(t); }      // 本人の動画がない日は、その試合のハイライト
   return li;
 }
 function game(g) {      // 1試合1枚: 対戦とスコア → 内容 → 活躍選手
@@ -45,7 +45,8 @@ function game(g) {      // 1試合1枚: 対戦とスコア → 内容 → 活躍
   pts.appendChild(el("b", hw ? "win" : null, g.hs)); pts.appendChild(el("i", null, "-")); pts.appendChild(el("b", aw ? "win" : null, g.as));
   board.appendChild(side(g.h, hw)); board.appendChild(pts); board.appendChild(side(g.a, aw)); li.appendChild(board);
   if (g.tags.length) { const tags = el("div", "tags"); g.tags.forEach(t => tags.appendChild(el("span", null, t))); li.appendChild(tags); }
-  const u = el("ul", "sm"); g.sum.forEach(t => u.appendChild(el("li", null, t))); li.appendChild(u);
+  const u = el("ul", "sm"); g.sum.forEach(t => u.appendChild(el("li", null, t)));
+  const body = el("div", "gbody"), gv = thumb(g.video); body.appendChild(u); if (gv) { gv.classList.add("game"); body.appendChild(gv); } li.appendChild(body);
   const ps = el("div", "ps"); g.p.forEach(p => ps.appendChild(who(p))); li.appendChild(ps);
   return li;
 }

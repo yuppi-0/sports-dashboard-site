@@ -48,9 +48,11 @@ button.who:hover b{text-decoration:underline}
 .pts{display:flex;align-items:baseline;gap:8px;font-size:26px;font-weight:900;font-variant-numeric:tabular-nums}.pts b{min-width:26px;text-align:center;color:var(--dim)}.pts b.win{color:var(--bright)}.pts i{font-style:normal;font-size:14px;color:var(--dim)}
 .tags{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 6px;font-size:11px;font-weight:700;color:var(--gold)}.tags span{border:1px solid rgba(245,158,11,.4);border-radius:99px;padding:1px 9px}
 .date{font-size:11px;color:var(--dim);text-align:center;margin-bottom:-6px}
-.sm{margin:0;padding:10px 0 0 18px;border-top:1px solid var(--line);font-size:13px;line-height:1.8}
+.gbody{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;border-top:1px solid var(--line);padding-top:10px}.gbody .th{grid-column:2;grid-row:1}
+.sm{margin:0;padding-left:18px;font-size:13px;line-height:1.8}
+.th.game{position:relative}.th.game::after{content:"試合";position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.75);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px}
 .ps{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:10px;margin-top:auto}.ps .who{justify-self:start}.ps .who>span{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px}
-@media(max-width:600px){.pr{column-gap:10px;padding:10px 12px}.th{grid-row:1;width:104px}.pr p{grid-column:1/-1}}
+@media(max-width:600px){.gbody{grid-template-columns:minmax(0,1fr)}.gbody .th{grid-column:1;grid-row:2;width:100%;max-width:280px;justify-self:center}.pr{column-gap:10px;padding:10px 12px}.th{grid-row:1;width:104px}.pr p{grid-column:1/-1}}
 .vids{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
 .vids a{flex:0 0 220px;color:var(--text);text-decoration:none;font-size:12px;line-height:1.45}
 .vids img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#000;display:block;margin-bottom:4px}
@@ -65,5 +67,5 @@ button.who:hover b{text-decoration:underline}
 </div>
 <div><div class="seg" id="mode"><button type="button" data-v="day">この日</button><button type="button" data-v="week">この週</button></div><div id="out">読み込み中…</div></div>
 </main>
-<script src="calendar.js?v=20270102h"></script>
+<script src="calendar.js?v=20270102i"></script>
 </body></html>
