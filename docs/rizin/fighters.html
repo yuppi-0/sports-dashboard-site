@@ -186,7 +186,7 @@ function pickHtml(o){
 }
 function profHtml(o){
   var x=STORY[o.name];if(!x){var pk0=pickHtml(o);return {head:'',body:pk0?'<div class="st">'+part('pick','ピックアップ試合',pk0)+'</div>':''}}
-  var basic=x.basic.length?part('basic','プロフィール','<dl>'+x.basic.map(function(b){return '<dt>'+E(b[0])+'</dt><dd>'+E(b[0]==='生年月日'?withAge(b[1]):b[1])+'</dd>'}).join('')+'</dl>'):'';
+  var basic=x.basic.length?part('basic','プロフィール','<dl>'+x.basic.map(function(b){return '<dt>'+E(b[0]==='体格'?'身長・体重':b[0])+'</dt><dd>'+E(b[0]==='生年月日'?withAge(b[1]):b[1])+'</dd>'}).join('')+'</dl>'):'';
   var person=x.person.length?part('person','人物','<ul>'+x.person.map(function(t){return '<li>'+E(t)+'</li>'}).join('')+'</ul>'):'';
   var years=[];x.history.forEach(function(h){var l=years[years.length-1];if(l&&l[0]===h[0])l[1].push(h[1]);else years.push([h[0],[h[1]]])});
   var pk=pickHtml(o),hist=pk?part('pick','ピックアップ試合',pk):'';
