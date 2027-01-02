@@ -135,7 +135,7 @@
   /* チーム名は札にせず、色の点と文字で示す */
   .tm{ background:none !important; color:var(--text) !important; padding:0; border-radius:0; font-size:12.5px; font-weight:600; }
   .tm::before{ content:""; display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--tc, var(--dim)); margin-right:5px; }
-  .tm::after{ content:" ・"; color:var(--dim); font-weight:400; }
+  .tm::after{ content:" ・"; color:var(--dim); font-weight:400; } .tm.solo::after{ content:none; }
   .mt td.lb .ln, .mt td.lb .ly{ display:inline; font-size:inherit; color:inherit; }
   @media(max-width:899px){ .mt td.lb .ln, .mt td.lb .ly{ display:block; } .mt td.lb .bdg{ margin-left:0; } .mt th, .mt td{ padding-left:2px !important; padding-right:2px !important; } .mt td.lb{ padding-left:0 !important; } .mt td{ font-size:11.5px; } }
   /* 動画は横1列。横にスクロールして続きを見る */
@@ -275,7 +275,9 @@
   @media(max-width:899px){ .story summary::after{ content:"＋"; font-size:16px; color:var(--dim); } .story details[open] summary::after{ content:"−"; }
     .story .cols>div{ display:contents; } .story .s-hist{ order:1; } .story .s-basic{ order:2; } .story .s-person{ order:3; } }
   @media(min-width:900px){ .story .cols{ align-items:stretch; } .story .cols>div{ display:contents; } .story .s-hist{ order:1; grid-column:1/-1; } .story .cols:not(:has(.s-person)) .s-basic{ grid-column:1/-1; } }      /* PCは、プロフィールと人物を横に並べて下をそろえ、その下に経歴 */
-  .story .line p{ margin:0; } .story .line p+p{ margin-top:3px; }
+  .story .line p{ margin:0; } .story .line p+p{ margin-top:7px; }
+  .story .line p:not(:only-child){ position:relative; padding-left:12px; }      /* 同じ年に2つ以上あるときは箇条書き */
+  .story .line p:not(:only-child)::before{ content:""; position:absolute; left:1px; top:.6em; width:5px; height:5px; border-radius:50%; background:var(--bt); }
   .story em.hl{ font-style:normal; font-weight:700; color:var(--gold); }
   .det .st td .ttl{ display:inline-block; white-space:nowrap; margin-right:8px; color:var(--bt); } .det .st td .ttl.big{ color:var(--gold); font-weight:700; }
   @media(max-width:899px){ .story .cols{ grid-template-columns:minmax(0,1fr); } }
@@ -323,7 +325,7 @@
     html.app #detail .card{ padding:0 10px 12px; }
     html.app #detail .card .top{ padding:8px 0 6px; margin:0; }
     html.app #detail .card .nm{ font-size:19px; }
-    .back{ background:var(--panel); color:var(--bt); border:1px solid rgba(148,163,184,.25); border-radius:8px; padding:5px 12px; font-size:13px; margin-bottom:6px; cursor:pointer; }
+    .back{ white-space:nowrap; flex:none; background:var(--panel); color:var(--bt); border:1px solid rgba(148,163,184,.25); border-radius:8px; padding:5px 12px; font-size:13px; margin-bottom:6px; cursor:pointer; }
     #pane footer{ padding-left:10px; padding-right:10px; }
     html.app .det .st th:first-child, html.app .det .st td:first-child{ position:sticky; left:0; z-index:2; background:var(--bg); padding-left:6px; }
     html.app .det .st tbody tr.tot td:first-child{ background:#141c2e; }
@@ -377,8 +379,8 @@
   <div>※ 誤りの指摘・削除依頼は<a href="https://github.com/yuppi-0/sports-dashboard-site/issues" target="_blank" rel="noopener noreferrer">こちら</a></div>
 </footer>
 <button id="top" type="button" aria-label="先頭へ戻る">▲</button>
-<script src="pitch-section.js?v=20270103b"></script>
-<script src="player-hub.js?v=20270103b"></script>
-<script src="offline.js?v=20270103b"></script>
+<script src="pitch-section.js?v=20270103c"></script>
+<script src="player-hub.js?v=20270103c"></script>
+<script src="offline.js?v=20270103c"></script>
 </body>
 </html>

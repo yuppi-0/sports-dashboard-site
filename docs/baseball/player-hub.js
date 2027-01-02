@@ -565,7 +565,7 @@ const STORY = {};
 // 年度別成績は、日本語版Wikipediaの年度別成績の表の値だけを出す(data/hub/wy_{リーグ}_{投手|野手}.json。tools/wiki/parse_years.py で作る)
 const WY = {};
 async function loadWiki() {
-  const key = `${st.lg}_${st.kind}`; if (WY[key]) return; try { const r = await fetch(`data/hub/wy_${key}.json?v=20270103b`); WY[key] = r.ok ? await r.json() : {}; } catch (e) { WY[key] = {}; }
+  const key = `${st.lg}_${st.kind}`; if (WY[key]) return; try { const r = await fetch(`data/hub/wy_${key}.json?v=20270103c`); WY[key] = r.ok ? await r.json() : {}; } catch (e) { WY[key] = {}; }
 }
 const wikiRows = (p) => ((WY[`${st.lg}_${st.kind}`] || {})[p.id] || {}).rows || [];
 const wikiCols = () => COLS[st.kind].filter(c => c[0] !== "war");      // WARはWikipediaの表にないので出さない
@@ -584,7 +584,7 @@ function wikiTotal(rows) {      // 通算は、表の各年の数字から計算
   return out;
 }
 async function loadStories() {      // リーグごと。投手・野手の両方で使う
-  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270103b`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
+  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270103c`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
 }
 const storyOf = (p) => STORY[st.lg] ? STORY[st.lg][p.id] : null;
 const BIG_TITLE = /MVP|沢村賞|サイ・ヤング|新人王/;
@@ -747,6 +747,7 @@ function card(p, v, ls, rank, pinned) {      // pinned: PCの右側に出す、�
   const y = st.year === "all" ? latest(p).y : Number(st.year), age = st.lg === "npb" && p.bd ? ageNow(...p.bd.split("-").map(Number)) : null;
   const sub = el("div", "sub"); if (ls.t) { sub.appendChild(teamTag(ls.t)); if (TEAM_COLOR[ls.t]) c.style.setProperty("--tc", TEAM_COLOR[ls.t]); }
   sub.appendChild(document.createTextNode([age != null ? age + "歳" : null, (st.kind === "batter" && st.lg === "npb" && ls.pos) ? posName(ls.pos) : null].filter(Boolean).join(" ・ ") + (st.year === "all" && y < 2026 ? `（${y}年）` : "")));
+  if (sub.lastChild.textContent === "" && sub.firstElementChild) sub.firstElementChild.classList.add("solo");      // 後ろに何もないときは「・」を出さない
   l.appendChild(sub);
   top.appendChild(l); c.appendChild(top); c.appendChild(el("span", "arrow", "▾")); { const hl = headline(p, ls), useAi = p.ai && p.ai.ov && ls && ls.y === 2026, ovt = useAi ? p.ai.ov : autoOv(p, ls);
     if ((ls && ls.y === 2026) || ovt) { const o = el("div", "ov" + (hl.dim ? " dim" : "")); if (ls && ls.y === 2026) o.appendChild(bullets(intro(p, ls))); else if (ovt) o.appendChild(bullets(ovt)); c.appendChild(o); } }
@@ -909,7 +910,7 @@ function pressed() { document.querySelectorAll("#lg button").forEach(b => b.setA
 // 一覧の数字・並び替え・絞り込みも、年度別成績の表(Wikipedia。2026年の未掲載分は手元の値)にそろえる。生年月日もWikipediaの値を使う
 let JA_NAMES = null;      // MLBの選手名の日本語表記(data/hub/names_mlb.json)。表記が確認できない選手は英字のまま
 async function loadNames() {
-  if (JA_NAMES) return; try { const r = await fetch("data/hub/names_mlb.json?v=20270103b"); JA_NAMES = r.ok ? await r.json() : {}; } catch (e) { JA_NAMES = {}; }
+  if (JA_NAMES) return; try { const r = await fetch("data/hub/names_mlb.json?v=20270103c"); JA_NAMES = r.ok ? await r.json() : {}; } catch (e) { JA_NAMES = {}; }
 }
 function unifyWiki(list) {
   const wy = WY[`${st.lg}_${st.kind}`] || {}, story = STORY[st.lg] || {};
@@ -931,7 +932,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270103b`); if (!r.ok) throw new Error(r.status); const raw = (await r.json()).players; await Promise.all([loadStories(), loadWiki(), loadNames()]); cache[key] = unifyWiki(raw); }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270103c`); if (!r.ok) throw new Error(r.status); const raw = (await r.json()).players; await Promise.all([loadStories(), loadWiki(), loadNames()]); cache[key] = unifyWiki(raw); }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
