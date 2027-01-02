@@ -189,7 +189,7 @@ def main():
                             if n: found[t] = (n, e["pages"][t])
                     best = sorted(found.items(), key=lambda kv: -kv[1][0])
                     if best and (len(best) == 1 or best[0][1][0] > best[1][1][0]): x = dict(best[0][1][1], title=best[0][0])
-                if x: used[lg][kind + ":" + p["id"] if used[lg].get(p["id"], x)["title"] != x["title"] else p["id"]] = x
+                if x: used[lg][kind + ":" + p["id"]] = x
                 else: x = {"text": "", "title": None}
                 by = {}
                 for r in rows(x["text"], PIT if pit else BAT):

@@ -23,7 +23,7 @@ def main():
     data = load("tools/wiki/mlb_names_ja.json") if os.path.exists("tools/wiki/mlb_names_ja.json") else {}
     out, src = {}, {"Wikipedia": 0, "Wikidata": 0, "試合記録": 0}
     for i, en in players.items():
-        for label, name in (("Wikipedia", clean((matched.get(i) or {}).get("title") or (basic.get(i) or {}).get("title"))), ("Wikidata", data.get(i)), ("試合記録", games.get(norm(en)))):
+        for label, name in (("Wikipedia", clean((matched.get("pitcher:" + i) or matched.get("batter:" + i) or matched.get(i) or {}).get("title") or (basic.get(i) or {}).get("title"))), ("Wikidata", data.get(i)), ("試合記録", games.get(norm(en)))):
             if name and JA.search(name): out[i] = name; src[label] += 1; break
     json.dump(out, open(H + "names_mlb.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print("MLB", len(players), "人のうち日本語表記", len(out), src)
