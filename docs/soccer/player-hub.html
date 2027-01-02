@@ -53,7 +53,9 @@ h3::before{content:"";flex:0 0 4px;align-self:stretch;min-height:14px;border-rad
 ul{margin:0;padding-left:18px;font-size:14.5px;line-height:1.7}
 .line{list-style:none;padding:0;font-size:14px;line-height:1.55}
 .line li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}.line li:last-child{border-bottom:0}
-.line b{white-space:nowrap;color:var(--dim);font-variant-numeric:tabular-nums}.line p{margin:0}.line p+p{margin-top:3px}
+.line b{white-space:nowrap;color:var(--dim);font-variant-numeric:tabular-nums}.line p{margin:0}.line p+p{margin-top:7px}
+.tl p+p{margin-top:2px}
+.line p:not(:only-child){position:relative;padding-left:12px}.line p:not(:only-child)::before{content:"";position:absolute;left:1px;top:.6em;width:5px;height:5px;border-radius:50%;background:var(--bt)}
 em{font-style:normal;font-weight:700;color:var(--gold)}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;font-size:13px;white-space:nowrap}
@@ -62,7 +64,7 @@ th{font-size:11.5px;color:var(--dim);font-weight:600}
 th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}
 tbody tr:nth-child(even) td{background:rgba(255,255,255,.03)}
 tr.tot td{background:rgba(148,163,184,.09);border-top:1px solid rgba(148,163,184,.45);font-weight:700}
-th.aw{text-align:left}td.aw{text-align:left;color:var(--gold);white-space:normal;min-width:150px;font-size:12px}
+.ct{width:100%;max-width:780px;margin-top:10px;background:var(--panel2);border-radius:8px}.ct th,.ct td{text-align:center!important;padding:5px 4px}.ct th:first-child,.ct td:first-child{text-align:left!important;white-space:normal;font-weight:800;color:var(--bright)}.ct th small{display:block;font-size:10px;font-weight:400}.ct b{font-size:19px;font-weight:900}
 td.tmc{color:color-mix(in srgb,var(--tc,#e2e8f0) 55%,#fff);font-weight:700}
 .note a{color:var(--bt)}
 .note{font-size:12px;color:var(--dim);margin:6px 0 0;line-height:1.6}
@@ -135,6 +137,6 @@ footer{padding:12px 20px 40px;font-size:12px;line-height:1.7;color:var(--dim);bo
   </footer>
  </div>
 </div>
-<script src="player-hub.js?v=17"></script>
+<script src="player-hub.js?v=18"></script>
 </body>
 </html>
