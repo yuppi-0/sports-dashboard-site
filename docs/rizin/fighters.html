@@ -151,15 +151,17 @@ function pickFights(o){
     if(x.me.r==='W')s+=1;
     if(og==='RIZIN')s+=3;   // このサイトはRIZINが主役なので、RIZINの試合を少し優先する
     var rev=x.me.r==='W'&&v.fights.some(function(y){return y.op.n===x.op.n&&y.me.r==='L'&&y.f.e.date<f.e.date});      // 以前負けた相手に勝った=リベンジ
+    var prevW=0;if(x.me.r==='W'){var pv=v.fights.filter(function(y){return y.op.n===x.op.n&&y.f.e.date<f.e.date}).sort(function(a,b){return a.f.e.date<b.f.e.date?1:-1});      // この試合の直前までに、同じ相手に何連勝しているか
+      for(var q=0;q<pv.length&&pv[q].me.r==='W';q++)prevW++}
     var mine=v.W/Math.max(1,v.W+v.L),up=x.me.r==='W'&&tier&&op&&(op.W/Math.max(1,op.W+op.L)>mine+0.1||op.W>v.W*1.5);      // 自分より実績が上の相手に勝った
-    return {x:x,s:s,tg:tg,sum:summaryText(x,n,rev,up&&op?op.W:0)};
+    return {x:x,s:s,tg:tg,sum:summaryText(x,n,rev,up&&op?op.W:0,prevW)};
   });
   var byScore=function(a,b){return b.s-a.s||(a.x.f.e.date<b.x.f.e.date?1:-1)};
   var wins=sc.filter(function(c){return c.x.me.r==='W'&&c.s>=4}).sort(byScore);       // 勝った試合から選ぶ
   var top=(wins.length?wins:sc.filter(function(c){return c.s>=4}).sort(byScore)).slice(0,3);   // 勝ち試合が無い選手だけ、ほかの試合から選ぶ
   return top;
 }
-function summaryText(x,n,rev,upW){      // 試合の概要を文にする（データから言えることだけ）
+function summaryText(x,n,rev,upW,prevW){      // 試合の概要を文にする（データから言えることだけ）
   var f=x.f,r=x.me.r,op=x.op.n,rp=resultParts(f),k=RZ.mclass(rp[0]||''),mm=/^(.*?)【(.+)】\s*$/.exec(f.e.title||''),ev=mm?mm[1].trim():f.e.title;
   var how=k==='判定'?'判定':k==='KO'?(/TKO/.test(rp[0])?'TKO':'KO'):k==='一本'?(String(rp[0]).replace(/[（(].*$/,'')+'で一本'):(rp[0]||'');
   var res={W:how+'勝ち',L:how+'負け',D:'引き分け',N:'ノーコンテスト'}[r]||'';
@@ -170,6 +172,7 @@ function summaryText(x,n,rev,upW){      // 試合の概要を文にする（デ�
   var line=head+'で'+op+'に'+res;
   if(r==='W'&&title)return line+'し、'+title.replace(/王座決定戦.*$/,'')+'王者となった。';
   if(r==='W'&&gp&&/決勝/.test(gp)&&!/準/.test(gp))return line+'し、優勝した。';
+  if(r==='W'&&prevW)return '前回に続き'+op+'に'+res+'し、'+(prevW+1)+'連勝した。';      // 同じ相手に2度目以降の勝ち
   if(rev)return '以前敗れた'+op+'に'+res+'し、リベンジを果たした。';
   if(upW)return '通算'+upW+'勝の実績を持つ'+op+'に'+res+'。';
   return '';      // 「どの大会で誰に勝った」だけの文は、結果欄と重なるので書かない
@@ -251,7 +254,7 @@ document.addEventListener('click',function(e){      // 勝ち方・負け方の�
 });
 document.addEventListener('click',function(e){var b=e.target.closest('.fx-chips button');if(b&&cur&&D&&D.byName[cur]){FILT=b.dataset.o;fightsRender(D.byName[cur])}});
 addEventListener('popstate',function(){document.body.classList.remove('det')});
-var storyReady=fetch('data/stories.json?v=20270102c').then(function(r){return r.ok?r.json():{}}).then(function(j){STORY=j}).catch(function(){});
+var storyReady=fetch('data/stories.json?v=20270102d').then(function(r){return r.ok?r.json():{}}).then(function(j){STORY=j}).catch(function(){});
 RZ.load().then(function(d){return storyReady.then(function(){return d})}).then(function(d){D=d;orgChips();renderList();
   var p=location.hash.slice(1);if(p)show(decodeURIComponent(p));
 },function(){document.getElementById('list').innerHTML='<div class="msg">データを読み込めませんでした（まだ最初の取り込みが終わっていない可能性があります）</div>'});

@@ -83,6 +83,14 @@ def one_line(name, fights, rec):
     W, L = rec["W"], rec["L"]
     wins = [x for x in fights if x["r"] == "W"]
     rz = [x for x in fights if is_riz(x)]
+    # 同じ相手に2回以上戦って全勝 → 「◯◯キラー」。相手が実績のある選手(通算15勝以上)のときだけ
+    vs = collections.defaultdict(list)
+    for x in fights:
+        vs[x["o"]].append(x["r"])
+    kil = [(len(r), o) for o, r in vs.items() if len(r) >= 2 and all(v == "W" for v in r) and (F.get(o, {}).get("rec", {}).get("W", 0) >= 15)]
+    if kil:
+        n, o = max(kil)
+        return f"{o}に{n}戦{n}勝。「{o}キラー」と呼べる戦績を持つ。"
     titles = [title_of(x) for x in wins]
     t = next((l for k, l in titles if k == "rizin"), None)
     if t: return f"{t.replace('タイトルマッチ', '王座戦')}で勝った経験を持つ選手"
