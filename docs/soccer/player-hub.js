@@ -84,29 +84,31 @@ function gradeTable(abil) {      // 能力ランクを、シーズンを横に�
   });
   t.append(th, tb); w.appendChild(t); return w;
 }
-function metricTable(abil, key) {      // 年度を横に並べる。能力の行はランク、指標の行は数字と順位
-  const years = Object.keys(abil).sort().reverse(), w = el("div", "scroll"), t = el("table", "yt"), hr = el("tr"), th = el("thead"), tb = el("tbody");
-  hr.appendChild(el("th", "", "能力・指標"));
-  years.forEach(y => { const x = abil[y], c = el("th", y === key ? "sel" : "", y); [x.club, x.lg, x.main, `${x.pos} ${x.n}人中`].forEach(v => c.appendChild(el("small", "", v))); hr.appendChild(c); });
-  th.appendChild(hr);
-  // 選んだ年の並びを先に、ほかの年にしかない能力(役割が変わった年)は後ろに足す
+function metricTable(x) {      // 選んだシーズンの数字。指標・値・順位の3列(横に動かさずに読める)
+  const t = el("table", "mt1"), tb = el("tbody");
+  x.a.forEach(([name, g, ms]) => {
+    const h = el("tr", "ab-row"), c = el("td"); c.colSpan = 3; c.append(el("span", "", name), el("b", "g" + g, g)); h.appendChild(c); tb.appendChild(h);
+    ms.forEach(([label, v, rank]) => { const tr = el("tr"); tr.append(el("td", "lb", label), el("td", "v", v), el("td", "r", rank + "位")); tb.appendChild(tr); });
+  });
+  t.appendChild(tb); return t;
+}
+function metricCompare(abil) {      // 数字をシーズンで比べる。指標の名前は1行使い、下に年ごとの値を並べる
+  const years = Object.keys(abil).sort(), t = el("table", "mtc"), th = el("thead"), hr = el("tr"), tb = el("tbody");
+  years.forEach(y => hr.appendChild(el("th", "", y.slice(2)))); th.appendChild(hr);
   const order = [];
-  [key, ...years].forEach(y => abil[y].a.forEach(([name, , ms]) => {
-    let o = order.find(x => x.name === name); if (!o) order.push(o = { name, labels: [] });
+  years.slice().reverse().forEach(y => abil[y].a.forEach(([name, , ms]) => {
+    let o = order.find(v => v.name === name); if (!o) order.push(o = { name, labels: [] });
     ms.forEach(m => { if (!o.labels.includes(m[0])) o.labels.push(m[0]); });
   }));
+  const full = (cls, text) => { const tr = el("tr", cls), td = el("td", "", text); td.colSpan = years.length; tr.appendChild(td); tb.appendChild(tr); };
   order.forEach(o => {
-    const find = (y) => abil[y].a.find(a => a[0] === o.name), top = el("tr", "ab-row");
-    top.appendChild(el("td", "", o.name));
-    years.forEach(y => { const a = find(y), c = el("td", y === key ? "sel" : ""); c.appendChild(el("b", a ? "g" + a[1] : "", a ? a[1] : "")); top.appendChild(c); });
-    tb.appendChild(top);
+    full("ab-row", o.name);
     o.labels.forEach(label => {
-      const tr = el("tr"); tr.appendChild(el("td", "lb", label));
-      years.forEach(y => { const a = find(y), m = a && a[2].find(x => x[0] === label), c = el("td", y === key ? "sel" : "", m ? m[1] : "—"); if (m) c.appendChild(el("small", "", m[2] + "位")); tr.appendChild(c); });
-      tb.appendChild(tr);
+      full("lb", label);
+      const tr = el("tr", "vals"); years.forEach(y => { const a = abil[y].a.find(v => v[0] === o.name), m = a && a[2].find(v => v[0] === label); tr.appendChild(el("td", "", m ? m[1] : "－")); }); tb.appendChild(tr);
     });
   });
-  t.append(th, tb); w.appendChild(t); return w;
+  t.append(th, tb); return t;
 }
 function render(p) {
   const d = $("#detail"); d.textContent = "";
@@ -140,7 +142,7 @@ function render(p) {
   }
 
   w.append(el("h3", "", "選手特徴"));
-  const keys = Object.keys(p.abil).sort().reverse(), area = el("div"), tx = el("p", "tx");
+  const keys = Object.keys(p.abil).sort().reverse(), area = el("div"), tx = el("ul", "tx");
   const vids = el("div"); if (p.videos && p.videos.length) { vids.append(el("h3", "", "関連動画"), videosBox(p)); }
   queueMicrotask(() => w.appendChild(vids));      // 能力の欄のあとに置く
   const picked = $("#year").value && seasonName(+$("#year").value);
@@ -156,20 +158,22 @@ function compare(p, area, tx, chips) {
   const where = tx.previousElementSibling; if (where && where.className === "where") where.textContent = "";
   tx.textContent = ""; area.textContent = "";
   area.append(gradeTable(p.abil), el("p", "note", "ランクはそのシーズンの中で、年の下に書いたポジションの選手と比べた順位(S=上位5%、C=上位半分)。「－」はその年に判定していない能力。2026-27は序盤のため参考程度です。"));
+  const d = box("wide", "数字の比較", metricCompare(p.abil)); d.style.cssText = "margin-top:10px;max-width:780px";
+  d.appendChild(el("p", "note", "/90は90分あたりの回数。順位は各シーズンのボタンから見られます。")); area.appendChild(d);
 }
 function abilities(p, key, area, tx, chips) {      // 選んだシーズンの能力
   const x = p.abil[key];
   chips.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === key));
-  tx.textContent = x.intro;
+  tx.textContent = ""; x.intro.split("。").filter(Boolean).forEach(t => tx.appendChild(el("li", "", t.replace(/^一方、/, ""))));      // 紹介は1文ずつの箇条書き
   const where = chips.nextElementSibling === tx ? chips.parentNode.insertBefore(el("p", "where"), tx) : tx.previousElementSibling;
   where.textContent = "";
-  where.append(team(x.club), document.createTextNode(`(${x.lg}) ・ ${x.main} ・ ${x.pos}の選手と比較`));
+  where.append(team(x.club), el("span", "", x.lg), el("span", "vs", `${x.main}／${x.pos}${x.n}人と比較`));
   area.textContent = "";
   const ab = el("div", "abil");
   x.a.forEach(([name, g]) => { const c = el("div", "ab"); c.append(el("span", "an", name), el("span", "g g" + g, g), el("span", "am", say(name, g))); ab.appendChild(c); });
-  area.append(ab, el("p", "note", `${key}の5大リーグで${key === "2026-27" ? "270" : "900"}分以上出た${x.pos}${x.n}人の中の順位(S=上位5%、C=上位半分)。成功率は、挑戦回数が少ないと計算に入れません。${key === "2026-27" ? "今季は序盤の数試合分のため、参考程度です。" : ""}`));
-  const dt = box("wide", "ランクのもとになった数字(年度別)", metricTable(p.abil, key)); dt.style.cssText = "margin-top:10px;max-width:780px";
-  dt.appendChild(el("p", "note", "/90は90分あたりの回数。")); area.appendChild(dt);
+  area.append(ab, el("p", "note", `S=上位5%、C=上位半分${key === "2026-27" ? "。今季は序盤のため参考値" : ""}`));
+  const dt = box("wide", `ランクのもとになった数字(${key})`, metricTable(x)); dt.style.cssText = "margin-top:10px;max-width:780px";
+  dt.appendChild(el("p", "note", `順位は、${key}の5大リーグで${key === "2026-27" ? 270 : 900}分以上出た${x.pos}${x.n}人の中のもの。/90は90分あたりの回数。成功率は、挑戦回数が少ないと計算に入れません。`)); area.appendChild(dt);
 }
 function videosBox(p) {      // 公式チャンネルの動画。クリックで別タブのYouTubeを開く(ページ内には埋め込まない)
   const row = el("div", "vids");
