@@ -345,16 +345,17 @@ function compareBox(got) {      // 能力と球種ランクを、年を横に並
   const pitches = [...new Set(got.slice().reverse().flatMap(([, x]) => (x.grades || []).slice().sort((a, b) => b[1] - a[1]).map(g => g[0])))];
   if (pitches.length) {
     box.appendChild(el("h4", "ph", "球種の推移"));
-    const bar = el("div", "yrs"), slot = el("div"), keys = ["投球割合", ...GRADE_COLS]; bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "比べる項目");
-    const show = (k) => {
-      [...bar.children].forEach((b, i) => b.setAttribute("aria-pressed", String(i === k))); slot.textContent = "";
-      slot.appendChild(table("球種", pitches.map(n => [n, (td, x) => {
-        const g = (x.grades || []).find(v => v[0] === n); if (!g) { td.textContent = "－"; return; }
-        if (k === 0) td.textContent = `${g[1]}%`; else td.appendChild(gradeMark(g[2][k - 1]));
-      }])));
-    };
-    keys.forEach((k, i) => { const b = el("button", null, k); b.type = "button"; b.addEventListener("click", () => show(i)); bar.appendChild(b); });
-    box.appendChild(bar); box.appendChild(slot); show(0);
+    const w = el("div", "cmpw"), t = el("table", "gt ct pt");      // 球種ごとに、投球割合と3つのランクをまとめて見る(切り替えない)
+    pitches.forEach(n => {
+      const tb = el("tbody"), hr = el("tr", "pn"); hr.appendChild(el("th", null, n)); got.forEach(([y, x]) => hr.appendChild(el("th", "gv", `${y}${x.small ? "＊" : ""}`))); tb.appendChild(hr);
+      ["投球割合", ...GRADE_COLS].forEach((k, i) => {
+        const r = el("tr"); r.appendChild(el("td", "gk", k));
+        got.forEach(([, x]) => { const td = el("td", "gv"), g = (x.grades || []).find(v => v[0] === n); if (!g) td.textContent = "－"; else if (i === 0) td.textContent = `${g[1]}%`; else td.appendChild(gradeMark(g[2][i - 1])); r.appendChild(td); });
+        tb.appendChild(r);
+      });
+      t.appendChild(tb);
+    });
+    w.appendChild(t); box.appendChild(w);
   }
   box.appendChild(el("div", "note", "※ ランクはその年の中での順位（S＝上位5%〜G）" + (st.kind === "pitcher" ? "。球種は同じ球種の中の順位" : "")));
   if (got.some(([, x]) => x.small)) box.appendChild(el("div", "note", st.kind === "pitcher" ? "※ ＊は投球回が20未満の年（参考値）" : "※ ＊は打席が100未満の年（参考値）"));
@@ -610,7 +611,7 @@ const STORY = {};
 // 年度別成績は、日本語版Wikipediaの年度別成績の表の値だけを出す(data/hub/wy_{リーグ}_{投手|野手}.json。tools/wiki/parse_years.py で作る)
 const WY = {};
 async function loadWiki() {
-  const key = `${st.lg}_${st.kind}`; if (WY[key]) return; try { const r = await fetch(`data/hub/wy_${key}.json?v=20270103d`); WY[key] = r.ok ? await r.json() : {}; } catch (e) { WY[key] = {}; }
+  const key = `${st.lg}_${st.kind}`; if (WY[key]) return; try { const r = await fetch(`data/hub/wy_${key}.json?v=20270103e`); WY[key] = r.ok ? await r.json() : {}; } catch (e) { WY[key] = {}; }
 }
 const wikiRows = (p) => ((WY[`${st.lg}_${st.kind}`] || {})[p.id] || {}).rows || [];
 const wikiCols = () => COLS[st.kind].filter(c => c[0] !== "war");      // WARはWikipediaの表にないので出さない
@@ -629,7 +630,7 @@ function wikiTotal(rows) {      // 通算は、表の各年の数字から計算
   return out;
 }
 async function loadStories() {      // リーグごと。投手・野手の両方で使う
-  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270103d`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
+  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270103e`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
 }
 const storyOf = (p) => STORY[st.lg] ? STORY[st.lg][p.id] : null;
 const BIG_TITLE = /MVP|沢村賞|サイ・ヤング|新人王/;
@@ -955,7 +956,7 @@ function pressed() { document.querySelectorAll("#lg button").forEach(b => b.setA
 // 一覧の数字・並び替え・絞り込みも、年度別成績の表(Wikipedia。2026年の未掲載分は手元の値)にそろえる。生年月日もWikipediaの値を使う
 let JA_NAMES = null;      // MLBの選手名の日本語表記(data/hub/names_mlb.json)。表記が確認できない選手は英字のまま
 async function loadNames() {
-  if (JA_NAMES) return; try { const r = await fetch("data/hub/names_mlb.json?v=20270103d"); JA_NAMES = r.ok ? await r.json() : {}; } catch (e) { JA_NAMES = {}; }
+  if (JA_NAMES) return; try { const r = await fetch("data/hub/names_mlb.json?v=20270103e"); JA_NAMES = r.ok ? await r.json() : {}; } catch (e) { JA_NAMES = {}; }
 }
 function unifyWiki(list) {
   const wy = WY[`${st.lg}_${st.kind}`] || {}, story = STORY[st.lg] || {};
@@ -977,7 +978,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270103d`); if (!r.ok) throw new Error(r.status); const raw = (await r.json()).players; await Promise.all([loadStories(), loadWiki(), loadNames()]); cache[key] = unifyWiki(raw); }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270103e`); if (!r.ok) throw new Error(r.status); const raw = (await r.json()).players; await Promise.all([loadStories(), loadWiki(), loadNames()]); cache[key] = unifyWiki(raw); }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
