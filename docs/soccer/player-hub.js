@@ -53,18 +53,36 @@ function box(cls, title, body, open) {
 }
 function seasonTable(p) {
   const gk = p.group === "GK", w = el("div", "scroll"), t = el("table"), h = el("tr"), tb = el("tbody");
-  ["年", "クラブ", "試合", gk ? "セーブ" : "得点", gk ? "失点" : "アシスト", "評価点", "個人タイトル"].forEach(x => h.appendChild(el("th", x === "個人タイトル" ? "aw" : "", x)));
+  ["年", "クラブ", "試合", gk ? "セーブ" : "得点", gk ? "失点" : "アシスト", "評価点"].forEach(x => h.appendChild(el("th", "", x)));
   const th = el("thead"); th.appendChild(h);
   const sum = [0, 0, 0];
   p.seasons.forEach(s => {
     const tr = el("tr");
-    s.forEach((c, i) => { const td = el("td", i === 1 ? "tmc" : i === 6 ? "aw" : "", c == null ? "—" : c); if (i === 1) td.style.setProperty("--tc", color(c)); tr.appendChild(td); });
+    s.slice(0, 6).forEach((c, i) => { const td = el("td", i === 1 ? "tmc" : "", c == null ? "—" : c); if (i === 1) td.style.setProperty("--tc", color(c)); tr.appendChild(td); });
     [2, 3, 4].forEach((k, j) => sum[j] += +s[k] || 0); tb.appendChild(tr);
   });
-  if (p.seasons.length > 1) { const tr = el("tr", "tot"); ["計", "", ...sum, "", ""].forEach(c => tr.appendChild(el("td", "", c))); tb.appendChild(tr); }
+  if (p.seasons.length > 1) { const tr = el("tr", "tot"); ["計", "", ...sum, ""].forEach(c => tr.appendChild(el("td", "", c))); tb.appendChild(tr); }
   t.append(th, tb); w.appendChild(t);
   const o = el("div"); o.append(w, el("p", "note", "リーグ戦の成績。評価点は5大リーグだけで、詳しい記録がない年はWikipediaの成績表によります。"));
   return o;
+}
+function titleList(p) {      // 個人タイトルは表に入れず、年ごとの箇条書きにする
+  const ul = el("ul", "line tl");
+  p.seasons.filter(s => s[6]).forEach(s => { const li = el("li"), c = el("div"); String(s[6]).split("、").forEach(t => c.appendChild(el("p", "", t))); li.append(el("b", "", s[0]), c); ul.appendChild(li); });
+  return ul.childNodes.length ? ul : null;
+}
+function gradeTable(abil) {      // 能力ランクを、シーズンを横に並べて比べる(左が古い)
+  const years = Object.keys(abil).sort(), w = el("div", "scroll"), t = el("table", "ct"), hr = el("tr"), th = el("thead"), tb = el("tbody");
+  hr.appendChild(el("th", "", "能力"));
+  years.forEach(y => { const c = el("th", "", y.slice(2)); c.append(el("small", "", abil[y].pos)); hr.appendChild(c); });
+  th.appendChild(hr);
+  const names = [...new Set(years.slice().reverse().flatMap(y => abil[y].a.map(a => a[0])))];
+  names.forEach(name => {
+    const tr = el("tr"); tr.appendChild(el("td", "", name));
+    years.forEach(y => { const a = abil[y].a.find(x => x[0] === name), td = el("td"); td.appendChild(el("b", a ? "g" + a[1] : "", a ? a[1] : "－")); tr.appendChild(td); });
+    tb.appendChild(tr);
+  });
+  t.append(th, tb); w.appendChild(t); return w;
 }
 function metricTable(abil, key) {      // 年度を横に並べる。能力の行はランク、指標の行は数字と順位
   const years = Object.keys(abil).sort().reverse(), w = el("div", "scroll"), t = el("table", "yt"), hr = el("tr"), th = el("thead"), tb = el("tbody");
@@ -113,6 +131,7 @@ function render(p) {
   if (p.history.length) { const hist = box("wide", "経歴", line, true); if (!WIDE.matches) cols.prepend(hist); else cols.appendChild(hist); }      // スマホは経歴を先に
   if (p.style && p.style.length) cols.appendChild(box("wide", "プレースタイル・評価", ulist(p.style)));
   cols.appendChild(box("wide", "年度別成績", seasonTable(p), !p.history.length));
+  const titles = titleList(p); if (titles) cols.appendChild(box("wide", "個人タイトル", titles));
   w.appendChild(cols);
   if (p.wiki) {      // 抜き出した文章の出典
     const n = el("p", "note"), a = el("a", "", `Wikipedia「${p.wiki}」`);
@@ -128,8 +147,15 @@ function render(p) {
   if (!keys.length) { w.appendChild(el("p", "tx", p.intro)); if (p.hand) w.appendChild(el("p", "note", "5大リーグでの出場時間がまだ少なく、能力ランクはありません。")); return; }
   const chips = el("div", "chips");
   keys.forEach(k => { const b = el("button", "", k); b.type = "button"; b.dataset.k = k; b.onclick = () => abilities(p, k, area, tx, chips); chips.appendChild(b); });
+  if (keys.length > 1) { const b = el("button", "", "比較"); b.type = "button"; b.dataset.k = "cmp"; b.onclick = () => compare(p, area, tx, chips); chips.appendChild(b); }
   w.append(chips, tx, area);
   abilities(p, keys.includes(picked) ? picked : p.first, area, tx, chips);
+}
+function compare(p, area, tx, chips) {
+  chips.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === "cmp"));
+  const where = tx.previousElementSibling; if (where && where.className === "where") where.textContent = "";
+  tx.textContent = ""; area.textContent = "";
+  area.append(gradeTable(p.abil), el("p", "note", "ランクはそのシーズンの中で、年の下に書いたポジションの選手と比べた順位(S=上位5%、C=上位半分)。「－」はその年に判定していない能力。2026-27は序盤のため参考程度です。"));
 }
 function abilities(p, key, area, tx, chips) {      // 選んだシーズンの能力
   const x = p.abil[key];
