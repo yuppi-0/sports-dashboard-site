@@ -58,6 +58,15 @@ h3{font-size:14px;margin:6px 0}
 .orgs{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;flex:1;padding:2px 0}.orgs::-webkit-scrollbar{display:none}.orgs button{flex:none;background:#0b1426;border:1px solid var(--line);color:var(--dim);border-radius:999px;padding:7px 12px;font:700 12px inherit;cursor:pointer;white-space:nowrap}.orgs button small{font-size:10px;opacity:.8;margin-left:2px}.orgs button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}.orgnote{font-size:11px;color:var(--dim);padding:0 12px 8px;line-height:1.5}
 .mb-bar i[data-mk],.mb-lg span[data-mk]{cursor:pointer}.mb-bar i.on{outline:2px solid #fff;outline-offset:-2px}.mb-lg span.on{color:#fff;font-weight:700}.mb-lg span[data-mk]{padding:2px 4px;border-radius:6px}.mb-lg span.on{background:#1b2a47}.mf{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#12233f;border:1px solid #2b4a7a;border-radius:10px;padding:8px 10px;margin:6px 0 10px;font-size:12px;line-height:1.5}.mf b{color:#fff}.mf button{flex:none;background:none;border:1px solid #2b4a7a;color:#9cc2ff;border-radius:8px;padding:5px 10px;font:700 12px inherit;cursor:pointer}#fx{scroll-margin-top:70px}
 .pk-w p{margin:5px 0 0;font-size:13px;line-height:1.75;color:#d3dcf0}
+@media(max-width:899px){      /* 試合一覧: スマホは横に動かさず、1試合ずつ縦に積む */
+table.ft{min-width:0;display:block}table.ft thead{display:none}table.ft tbody{display:block}
+table.ft tr{display:grid;grid-template-columns:34px minmax(0,1fr) auto;column-gap:10px;row-gap:3px;align-items:center;padding:10px;border-bottom:1px solid var(--line)}table.ft tr:last-child{border-bottom:0}
+table.ft td,table.ft td.c1,table.ft td.c2,table.ft td.ev,table.ft td.vd,table.ft td.c1{display:block;position:static;width:auto;min-width:0;padding:0;border:0;box-shadow:none;background:none;white-space:normal}
+table.ft td.c1{grid-column:1;grid-row:1/4;align-self:start;text-align:center;padding-top:2px}
+table.ft td.c2{grid-column:2;grid-row:1;font-size:15px}table.ft td.dt{grid-column:3;grid-row:1;font-size:11.5px;text-align:right;white-space:nowrap}
+table.ft td.rs2{grid-column:2;grid-row:2}.rs2 b{display:inline}.rs2 small{display:inline;margin-left:8px}table.ft td.rl{grid-column:3;grid-row:2;text-align:right;font-size:11.5px;color:var(--dim);white-space:nowrap}
+table.ft td.ev{grid-column:2;grid-row:3;font-size:11.5px;line-height:1.5}table.ft td.vd{grid-column:3;grid-row:3;justify-self:end}table.ft td.vd .vid{width:84px}
+}
 </style></head><body>
 <div class="wrap"><div class="left"><div class="tools"><input id="q" type="search" placeholder="選手名で検索" autocomplete="off"><select id="so" aria-label="並び順"><option value="n">試合数</option><option value="w">勝ち数</option><option value="r">勝率</option><option value="l">最近の試合順</option></select></div><div class="tools sub"><div class="orgs" id="orgs"></div></div><div class="orgnote" id="orgnote"></div><div class="list" id="list"><div class="msg">読み込み中…</div></div></div>
 <div class="right" id="det"><div class="msg">左の一覧から選手をえらんでください</div></div></div>
