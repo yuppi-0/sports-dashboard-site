@@ -265,37 +265,76 @@ function gradeGrid(list) {      // 球種ごとのランク(G〜S)の表。投�
   g.appendChild(t);
   return g;
 }
-// 能力ごとの言い方: [つなぐ形, 言い切る形, 弱いときの言い方]
-const FEAT_SAY = {
-  "球の速さ": ["速球が速く", "速球で押す", "球の速さは目立たない"], "制球": ["四球を出さず", "四球を出さない", "四球が多め"],
-  "奪三振": ["三振を奪え", "三振を奪える", "三振は少なめ"], "ゴロ": ["ゴロを打たせ", "ゴロを打たせる", "打球が上がりやすい"],
-  "安定感": ["安定していて", "安定感がある", "登板ごとの波がある"], "ミート": ["ミートがうまく", "ミートがうまい", "空振りが多い"],
-  "長打力": ["長打力があり", "長打力がある", "長打は少ない"], "選球眼": ["選球眼がよく", "選球眼がよい", "ボール球に手が出やすい"],
-  "走塁": ["走塁がうまく", "走塁がうまい", "走塁は苦手"], "守備力": ["守りが堅く", "守りが堅い", "守備に不安がある"], "盗塁": ["足が使え", "盗塁ができる", "盗塁は少ない"],
+// 能力の組み合わせごとのタイプ(上から順に、当てはまる最初のものを使う)
+const PIT_TYPE = [
+  [["球の速さ", "奪三振"], "剛速球で三振の山を築く本格派"], [["球の速さ", "制球"], "速いうえに四球も出さない、完成度の高い本格派"], [["球の速さ", "ゴロ"], "力のある球でゴロの山を作る剛腕"],
+  [["制球", "奪三振"], "四球を出さずに三振を奪う、打者泣かせ"], [["奪三振", "ゴロ"], "三振もゴロも自在に取れる、打者泣かせ"], [["制球", "ゴロ"], "ストライク先行でゴロを打たせる、テンポのいい投球"],
+  [["制球", "安定感"], "四球で崩れない、計算の立つ実力派"], [["奪三振", "安定感"], "ピンチは三振で切り抜ける安定株"], [["ゴロ", "安定感"], "打たせて取って、きっちり試合を作る"],
+  [["球の速さ"], "力で押し込む速球派"], [["奪三振"], "三振で流れを変えるドクターK"], [["制球"], "四球で自滅しない、テンポのいい投手"], [["ゴロ"], "打たせて取るゴロの職人"], [["安定感"], "大崩れしない、頼れる投手"],
+];
+const BAT_TYPE = [
+  [["長打力", "ミート"], "当てるのもうまい、穴の少ないスラッガー"], [["長打力", "選球眼"], "一発があって四球も選べる、相手が嫌がる強打者"], [["長打力", "走塁"], "飛ばせて走れる、スケールの大きい打者"],
+  [["長打力", "盗塁"], "飛ばせて走れる、スケールの大きい打者"], [["ミート", "選球眼"], "粘って出塁する、しぶとい打者"], [["ミート", "走塁"], "バットに当てて足でかき回すタイプ"], [["ミート", "盗塁"], "バットに当てて足でかき回すタイプ"],
+  [["走塁", "守備力"], "足と守りで勝負するスペシャリスト"], [["長打力"], "当たれば飛ぶ、一発が魅力の打者"], [["ミート"], "バットに当てる技術が光る巧打者"], [["選球眼"], "ボール球を振らない、目のいい打者"],
+  [["守備力"], "守りで魅せる名手"], [["走塁"], "次の塁を狙う走塁巧者"], [["盗塁"], "足で相手を揺さぶる走り屋"],
+];
+// 弱いところの言い方: [つなぐ形, 言い切る形]
+const WEAK_SAY = {
+  "球の速さ": ["球速が出ず", "球速が出ない"], "制球": ["四球が多く", "四球が多い"], "奪三振": ["三振が少なく", "三振が少ない"], "ゴロ": ["打球が上がりやすく", "打球が上がりやすい"],
+  "安定感": ["登板ごとに波があり", "登板ごとに波がある"], "ミート": ["空振りが多く", "空振りが多い"], "長打力": ["長打が少なく", "長打が少ない"], "選球眼": ["ボール球に手が出やすく", "ボール球に手が出やすい"],
+  "走塁": ["走塁が苦手で", "走塁が苦手な"], "守備力": ["守備に不安があり", "守備に不安がある"], "盗塁": ["盗塁が少なく", "盗塁が少ない"],
 };
-function featLines(x) {      // 1: 能力から見た特徴 / 2: 武器になる球種(投手) / 3: 弱いところ
-  const pit = st.kind === "pitcher", stats = x.stats.filter(v => FEAT_SAY[v[0]] && v[1] !== "-");
-  const pick = (set) => stats.filter(v => set.includes(v[1])).sort((a, b) => set.indexOf(a[1]) - set.indexOf(b[1]));
-  const role = pit ? ((x.catch || "").match(/(先発|救援|抑え)$/) || [])[1] || "投手" : "打者", out = [];
-  const good = pick("SAB").slice(0, 3);
-  out.push(good.length ? good.map((v, i) => FEAT_SAY[v[0]][i === good.length - 1 ? 1 : 0]).join("、") + role : `大きく抜けた能力はない${role}`);
-  const gs = x.grades || [];
-  if (pit && gs.length) {
-    const top = (set) => gs.map(([n, pct, g]) => ({ n, pct, ws: GRADE_COLS.filter((_, i) => set.includes(g[i])), pt: g.reduce((t, v) => t + ({ S: 3, A: 2, B: 1 }[v] || 0), 0) }))
-      .filter(v => v.ws.length).sort((a, b) => b.pt - a.pt || b.pct - a.pct).slice(0, 2);
-    const arms = top("SA").length ? top("SA") : top("B");
-    const same = arms.length === 2 && arms[0].ws.join() === arms[1].ws.join();      // 得意なことが同じなら、まとめて書く
-    out.push(!arms.length ? "目立って強い球種はない" : same ? `武器は${arms[0].n}と${arms[1].n}（どちらも${arms[0].ws.join("・")}）` : "武器は" + arms.map(v => `${v.n}（${v.ws.join("・")}）`).join("と"));
+const PITCH_GOOD = ["空振りを取る", "カウントを取る", "ゴロを打たせる"], PITCH_ALL = ["空振りを取れる", "カウントを取れる", "ゴロを打たせられる"];
+const GRADE_PT = { S: 6, A: 5, B: 4, C: 3, D: 2, E: 1, F: 0.5, G: 0 };
+function typeLine(x, pit, stats) {      // 1行目: どんなタイプか
+  const has = (set) => stats.filter(v => set.includes(v[1])).map(v => v[0]);
+  const top = has("SA"), good = top.length ? top : has("B"), grade = (n) => (stats.find(v => v[0] === n) || [])[1];
+  if (pit && ["E", "F", "G"].includes(grade("球の速さ"))) {      // 速くないのに抑える投手
+    if (top.includes("制球")) return "球速に頼らず、制球の良さで抑える技巧派";
+    if (top.includes("ゴロ")) return "球速に頼らず、ゴロで仕留める技巧派";
   }
-  const bad = pick("GFE").slice(0, 2).map(v => FEAT_SAY[v[0]][2]);
-  gs.filter(g => g[1] >= 20).sort((a, b) => b[1] - a[1]).forEach(([n, , g]) => {      // よく投げる球の弱いところ
-    const w = [["E", "F", "G"].includes(g[0]) && "空振りが少ない", ["F", "G"].includes(g[1]) && "カウントを取りにくい", ["F", "G"].includes(g[2]) && "打球が上がりやすい"].filter(Boolean);
-    const one = w.find(t => !bad.some(b => b.endsWith(t) || (t === "空振りが少ない" && b === "三振は少なめ")));      // 能力で書いたことは繰り返さない
-    if (one && bad.length < 3) bad.push(`${n}は${one}`);
-  });
-  const mild = pick("D")[0];
-  out.push(bad.length ? bad.join("、") : mild ? `しいて言えば、${FEAT_SAY[mild[0]][2]}` : "目立つ弱点はない");
-  return out;
+  if (pit && top.length >= 3) return "欠点の少ない、完成度の高い投手";
+  if (!pit && top.length >= 3) return top.some(n => n === "走塁" || n === "守備力" || n === "盗塁") ? "打って走って守れる万能型" : "打者としての力がそろった強打者";
+  const rank = (n) => "SAB".indexOf(grade(n)), best = good.slice().sort((a, b) => rank(a) - rank(b)).slice(0, 2);
+  const hit = (pit ? PIT_TYPE : BAT_TYPE).find(([need]) => need.every(n => best.includes(n)));
+  if (hit) return hit[1];
+  const gs = x.grades || [];
+  if (!pit || !gs.length) return "";
+  if (gs.length >= 5) return "多彩な球種を投げ分ける技巧派";
+  const main = gs.slice().sort((a, b) => b[1] - a[1])[0];
+  return main[1] >= 45 ? `${main[0]}を軸に押していくタイプ` : "球種を組み合わせて打ち取るタイプ";
+}
+function weaponLine(gs) {      // 2行目: 球種ランクから見た武器
+  if (!gs.length) return "";
+  const list = gs.map(([n, pct, g]) => ({ n, pct, g, avg: g.reduce((t, v) => t + (GRADE_PT[v] || 0), 0) / (g.filter(v => v !== "-").length || 1) })).sort((a, b) => b.avg - a.avg || b.pct - a.pct);
+  const join = (a) => a.map(v => v.n).join("と");
+  if (list.length >= 3 && list.every(v => v.avg >= 3) && list.filter(v => v.avg >= 4).length >= 2) {
+    const ace = list.filter(v => v.avg >= 5).slice(0, 2);
+    return ace.length ? `どの球種もいい。特に${join(ace)}は抜群にいい` : `どの球種も水準以上。中でも${join(list.slice(0, 2))}がいい`;
+  }
+  const out = [];
+  const every = [1, 0, 2].find(i => list.length >= 3 && list.every(v => "SABC".includes(v.g[i])) && list.filter(v => "SAB".includes(v.g[i])).length >= 3);
+  const arms = every === undefined ? list.filter(v => v.avg >= 3.5).slice(0, 2) : [];
+  if (every !== undefined) out.push(`どの球種でも${PITCH_ALL[every]}`); else if (arms.length) out.push(`武器は${join(arms)}`);
+  let special = null;      // 1つの項目が飛び抜けている球
+  ["S", "A"].some(t => list.slice().sort((a, b) => b.pct - a.pct).some(v => !arms.includes(v) && v.g.some((g, i) => g === t && i !== every && (special = [v.n, i]))));
+  if (special) out.push(`${special[0]}は${PITCH_GOOD[special[1]]}球として優秀`);
+  if (!out.length) { const v = list.find(v => v.g.includes("B")); if (v) out.push(`${v.n}は${PITCH_GOOD[v.g.indexOf("B")]}球として使える`); }
+  return out.join("。");
+}
+function weakLine(x, stats) {      // 3行目: 課題
+  const bad = stats.filter(v => "GFE".includes(v[1]) && WEAK_SAY[v[0]]).sort((a, b) => "GFE".indexOf(a[1]) - "GFE".indexOf(b[1])).slice(0, 2).map(v => WEAK_SAY[v[0]]);
+  if (!bad.length) {      // 能力に弱いところがなければ、よく投げる球を見る
+    (x.grades || []).filter(g => g[1] >= 25).sort((a, b) => b[1] - a[1]).some(([n, , g]) => {
+      if ("FG".includes(g[0])) bad.push([`${n}で空振りが取れず`, `${n}で空振りが取れない`]); else if ("FG".includes(g[1])) bad.push([`${n}でカウントが取りにくく`, `${n}でカウントが取りにくい`]);
+      return bad.length > 0;
+    });
+  }
+  return bad.length ? bad.map((v, i) => v[i === bad.length - 1 ? 1 : 0]).join("、") + "のが課題" : "特に課題なし";
+}
+function featLines(x) {      // 1: どんなタイプか / 2: 武器になる球種(投手) / 3: 課題
+  const pit = st.kind === "pitcher", stats = x.stats.filter(v => v[1] !== "-");
+  return [typeLine(x, pit, stats), pit ? weaponLine(x.grades || []) : "", weakLine(x, stats)].filter(Boolean);
 }
 function profileBox(x) {
   const box = el("div", "prof"); box.appendChild(el("h3", "b", "選手特徴"));
@@ -644,7 +683,7 @@ const STORY = {};
 // 年度別成績は、日本語版Wikipediaの年度別成績の表の値だけを出す(data/hub/wy_{リーグ}_{投手|野手}.json。tools/wiki/parse_years.py で作る)
 const WY = {};
 async function loadWiki() {
-  const key = `${st.lg}_${st.kind}`; if (WY[key]) return; try { const r = await fetch(`data/hub/wy_${key}.json?v=20270103g`); WY[key] = r.ok ? await r.json() : {}; } catch (e) { WY[key] = {}; }
+  const key = `${st.lg}_${st.kind}`; if (WY[key]) return; try { const r = await fetch(`data/hub/wy_${key}.json?v=20270103h`); WY[key] = r.ok ? await r.json() : {}; } catch (e) { WY[key] = {}; }
 }
 const wikiRows = (p) => ((WY[`${st.lg}_${st.kind}`] || {})[p.id] || {}).rows || [];
 const wikiCols = () => COLS[st.kind].filter(c => c[0] !== "war");      // WARはWikipediaの表にないので出さない
@@ -663,7 +702,7 @@ function wikiTotal(rows) {      // 通算は、表の各年の数字から計算
   return out;
 }
 async function loadStories() {      // リーグごと。投手・野手の両方で使う
-  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270103g`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
+  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270103h`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
 }
 const storyOf = (p) => STORY[st.lg] ? STORY[st.lg][p.id] : null;
 const BIG_TITLE = /MVP|沢村賞|サイ・ヤング|新人王/;
@@ -991,7 +1030,7 @@ function pressed() { document.querySelectorAll("#lg button").forEach(b => b.setA
 // 一覧の数字・並び替え・絞り込みも、年度別成績の表(Wikipedia。2026年の未掲載分は手元の値)にそろえる。生年月日もWikipediaの値を使う
 let JA_NAMES = null;      // MLBの選手名の日本語表記(data/hub/names_mlb.json)。表記が確認できない選手は英字のまま
 async function loadNames() {
-  if (JA_NAMES) return; try { const r = await fetch("data/hub/names_mlb.json?v=20270103g"); JA_NAMES = r.ok ? await r.json() : {}; } catch (e) { JA_NAMES = {}; }
+  if (JA_NAMES) return; try { const r = await fetch("data/hub/names_mlb.json?v=20270103h"); JA_NAMES = r.ok ? await r.json() : {}; } catch (e) { JA_NAMES = {}; }
 }
 function unifyWiki(list) {
   const wy = WY[`${st.lg}_${st.kind}`] || {}, story = STORY[st.lg] || {};
@@ -1013,7 +1052,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270103g`); if (!r.ok) throw new Error(r.status); const raw = (await r.json()).players; await Promise.all([loadStories(), loadWiki(), loadNames()]); cache[key] = unifyWiki(raw); }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270103h`); if (!r.ok) throw new Error(r.status); const raw = (await r.json()).players; await Promise.all([loadStories(), loadWiki(), loadNames()]); cache[key] = unifyWiki(raw); }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
