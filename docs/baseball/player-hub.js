@@ -265,8 +265,35 @@ function gradeGrid(list) {      // 球種ごとのランク(G〜S)の表。投�
   g.appendChild(t);
   return g;
 }
+function featLines(x) {      // 能力と球種ランクから、特徴を短い箇条書きにする(タイプ / 強みの使い方 / 課題)
+  const out = [];
+  if (st.kind === "pitcher") {
+    if (x.catch) out.push(x.catch);
+    const gs = x.grades || [];
+    if (gs.length) {
+      const main = gs.slice().sort((a, b) => b[1] - a[1])[0], use = new Map();      // 球種 → 得意なこと
+      ["空振りを取り", "カウントを取り", "ゴロを打たせ"].forEach((w, i) => {
+        const best = gs.filter(g => "SAB".includes(g[2][i])).sort((a, b) => "SAB".indexOf(a[2][i]) - "SAB".indexOf(b[2][i]) || b[1] - a[1])[0];
+        if (best) use.set(best[0], [...(use.get(best[0]) || []), w]);
+      });
+      const end = (w) => w.replace(/取り$/, "取る").replace(/打たせ$/, "打たせる");
+      const parts = [...use].map(([n, ws]) => ws.length === 3 ? `${n}は空振りもカウントもゴロも取れる` : `${n}で${ws.map((w, i) => i === ws.length - 1 ? end(w) : w).join("、")}`);
+      out.push(`軸は${main[0]}(${main[1]}%)`); parts.forEach(t => out.push(t));
+    }
+    const weak = (x.weak || []).filter(t => t !== "目立つ弱点は少ない").slice(0, 2);
+    out.push(weak.length ? `課題：${weak.join("、")}` : "目立つ弱点はない");
+  } else {
+    const pick = (set) => x.stats.filter(v => set.includes(v[1])).sort((a, b) => set.indexOf(a[1]) - set.indexOf(b[1]));
+    const strong = pick("SAB").slice(0, 3), weak = pick("GFE").slice(0, 2);
+    out.push(strong.length ? `${strong.slice(0, 2).map(v => v[0]).join("と")}が武器の打者` : "大きく抜けた項目はない打者");
+    strong.filter(v => v[2]).forEach(v => out.push(v[2]));
+    out.push(weak.length ? `課題：${weak.map(v => v[2] || v[0]).join("、")}` : "目立つ弱点はない");
+  }
+  return out;
+}
 function profileBox(x) {
   const box = el("div", "prof"); box.appendChild(el("h3", "b", "選手特徴"));
+  const lines = el("ul", "flines"); featLines(x).forEach(t => lines.appendChild(el("li", null, t))); box.appendChild(lines);
     const g = el("div", "abil");
   x.stats.forEach(([name, v, note]) => {
     const c = el("div", "ab1"); c.appendChild(el("span", "an", name));
@@ -611,7 +638,7 @@ const STORY = {};
 // 年度別成績は、日本語版Wikipediaの年度別成績の表の値だけを出す(data/hub/wy_{リーグ}_{投手|野手}.json。tools/wiki/parse_years.py で作る)
 const WY = {};
 async function loadWiki() {
-  const key = `${st.lg}_${st.kind}`; if (WY[key]) return; try { const r = await fetch(`data/hub/wy_${key}.json?v=20270103e`); WY[key] = r.ok ? await r.json() : {}; } catch (e) { WY[key] = {}; }
+  const key = `${st.lg}_${st.kind}`; if (WY[key]) return; try { const r = await fetch(`data/hub/wy_${key}.json?v=20270103f`); WY[key] = r.ok ? await r.json() : {}; } catch (e) { WY[key] = {}; }
 }
 const wikiRows = (p) => ((WY[`${st.lg}_${st.kind}`] || {})[p.id] || {}).rows || [];
 const wikiCols = () => COLS[st.kind].filter(c => c[0] !== "war");      // WARはWikipediaの表にないので出さない
@@ -630,7 +657,7 @@ function wikiTotal(rows) {      // 通算は、表の各年の数字から計算
   return out;
 }
 async function loadStories() {      // リーグごと。投手・野手の両方で使う
-  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270103e`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
+  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270103f`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
 }
 const storyOf = (p) => STORY[st.lg] ? STORY[st.lg][p.id] : null;
 const BIG_TITLE = /MVP|沢村賞|サイ・ヤング|新人王/;
@@ -747,6 +774,8 @@ function tidy(list) {      // 同じ年に同じ数字を2回書かないよう�
     // トリプルスリー・30-30に含まれる盗塁数は繰り返さない
     ts.forEach((t, i) => { const m = t && t.match(/(\d+)盗塁(で\*トリプルスリー|\*を記録した)/); if (m && /本塁打/.test(t)) ts.forEach((u, j) => { if (u && j !== i && new RegExp(`(自身最多の|自身初となる|シーズン)\\*${m[1]}盗塁\\*`).test(u)) ts[j] = null; }); });
     ts.forEach((t, i) => { const m = t && t.match(/(\d+)本塁打(?:、\d+盗塁で\*トリプルスリー|・\d+盗塁\*を記録した)/); if (m) ts.forEach((u, j) => { if (u && j !== i && new RegExp(`(自身最多の|自身初の2桁本塁打となる|シーズン)\\*${m[1]}本塁打\\*をマークした`).test(u)) ts[j] = null; }); });
+    // リーグ最多の投球回と、自身最多の投球回の文は1つに
+    { const i = ts.findIndex(t => t && /^リーグ最多の\*?\d+(\.\d)?イニング\*?を投げた。$/.test(t)); if (i >= 0) { const n = ts[i].match(/\d+/)[0], j = ts.findIndex(t => t && new RegExp(`自身最多となる\\*${n}回`).test(t)); if (j >= 0) { ts[j] = ts[j].replace("自身最多となる", "自身最多で、リーグでも最多となる"); ts[i] = null; } } }
     ts.forEach(t => { if (t) out.push([y, t]); });
   });
   return out;
@@ -956,7 +985,7 @@ function pressed() { document.querySelectorAll("#lg button").forEach(b => b.setA
 // 一覧の数字・並び替え・絞り込みも、年度別成績の表(Wikipedia。2026年の未掲載分は手元の値)にそろえる。生年月日もWikipediaの値を使う
 let JA_NAMES = null;      // MLBの選手名の日本語表記(data/hub/names_mlb.json)。表記が確認できない選手は英字のまま
 async function loadNames() {
-  if (JA_NAMES) return; try { const r = await fetch("data/hub/names_mlb.json?v=20270103e"); JA_NAMES = r.ok ? await r.json() : {}; } catch (e) { JA_NAMES = {}; }
+  if (JA_NAMES) return; try { const r = await fetch("data/hub/names_mlb.json?v=20270103f"); JA_NAMES = r.ok ? await r.json() : {}; } catch (e) { JA_NAMES = {}; }
 }
 function unifyWiki(list) {
   const wy = WY[`${st.lg}_${st.kind}`] || {}, story = STORY[st.lg] || {};
@@ -978,7 +1007,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270103e`); if (!r.ok) throw new Error(r.status); const raw = (await r.json()).players; await Promise.all([loadStories(), loadWiki(), loadNames()]); cache[key] = unifyWiki(raw); }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270103f`); if (!r.ok) throw new Error(r.status); const raw = (await r.json()).players; await Promise.all([loadStories(), loadWiki(), loadNames()]); cache[key] = unifyWiki(raw); }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
