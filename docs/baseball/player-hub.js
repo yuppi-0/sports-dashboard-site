@@ -265,30 +265,36 @@ function gradeGrid(list) {      // 球種ごとのランク(G〜S)の表。投�
   g.appendChild(t);
   return g;
 }
-function featLines(x) {      // 能力と球種ランクから、特徴を短い箇条書きにする(タイプ / 強みの使い方 / 課題)
-  const out = [];
-  if (st.kind === "pitcher") {
-    if (x.catch) out.push(x.catch);
-    const gs = x.grades || [];
-    if (gs.length) {
-      const main = gs.slice().sort((a, b) => b[1] - a[1])[0], use = new Map();      // 球種 → 得意なこと
-      ["空振りを取り", "カウントを取り", "ゴロを打たせ"].forEach((w, i) => {
-        const best = gs.filter(g => "SAB".includes(g[2][i])).sort((a, b) => "SAB".indexOf(a[2][i]) - "SAB".indexOf(b[2][i]) || b[1] - a[1])[0];
-        if (best) use.set(best[0], [...(use.get(best[0]) || []), w]);
-      });
-      const end = (w) => w.replace(/取り$/, "取る").replace(/打たせ$/, "打たせる");
-      const parts = [...use].map(([n, ws]) => ws.length === 3 ? `${n}は空振りもカウントもゴロも取れる` : `${n}で${ws.map((w, i) => i === ws.length - 1 ? end(w) : w).join("、")}`);
-      out.push(`軸は${main[0]}(${main[1]}%)`); parts.forEach(t => out.push(t));
-    }
-    const weak = (x.weak || []).filter(t => t !== "目立つ弱点は少ない").slice(0, 2);
-    out.push(weak.length ? `課題：${weak.join("、")}` : "目立つ弱点はない");
-  } else {
-    const pick = (set) => x.stats.filter(v => set.includes(v[1])).sort((a, b) => set.indexOf(a[1]) - set.indexOf(b[1]));
-    const strong = pick("SAB").slice(0, 3), weak = pick("GFE").slice(0, 2);
-    out.push(strong.length ? `${strong.slice(0, 2).map(v => v[0]).join("と")}が武器の打者` : "大きく抜けた項目はない打者");
-    strong.filter(v => v[2]).forEach(v => out.push(v[2]));
-    out.push(weak.length ? `課題：${weak.map(v => v[2] || v[0]).join("、")}` : "目立つ弱点はない");
+// 能力ごとの言い方: [つなぐ形, 言い切る形, 弱いときの言い方]
+const FEAT_SAY = {
+  "球の速さ": ["速球が速く", "速球で押す", "球の速さは目立たない"], "制球": ["四球を出さず", "四球を出さない", "四球が多め"],
+  "奪三振": ["三振を奪え", "三振を奪える", "三振は少なめ"], "ゴロ": ["ゴロを打たせ", "ゴロを打たせる", "打球が上がりやすい"],
+  "安定感": ["安定していて", "安定感がある", "登板ごとの波がある"], "ミート": ["ミートがうまく", "ミートがうまい", "空振りが多い"],
+  "長打力": ["長打力があり", "長打力がある", "長打は少ない"], "選球眼": ["選球眼がよく", "選球眼がよい", "ボール球に手が出やすい"],
+  "走塁": ["走塁がうまく", "走塁がうまい", "走塁は苦手"], "守備力": ["守りが堅く", "守りが堅い", "守備に不安がある"], "盗塁": ["足が使え", "盗塁ができる", "盗塁は少ない"],
+};
+function featLines(x) {      // 1: 能力から見た特徴 / 2: 武器になる球種(投手) / 3: 弱いところ
+  const pit = st.kind === "pitcher", stats = x.stats.filter(v => FEAT_SAY[v[0]] && v[1] !== "-");
+  const pick = (set) => stats.filter(v => set.includes(v[1])).sort((a, b) => set.indexOf(a[1]) - set.indexOf(b[1]));
+  const role = pit ? ((x.catch || "").match(/(先発|救援|抑え)$/) || [])[1] || "投手" : "打者", out = [];
+  const good = pick("SAB").slice(0, 3);
+  out.push(good.length ? good.map((v, i) => FEAT_SAY[v[0]][i === good.length - 1 ? 1 : 0]).join("、") + role : `大きく抜けた能力はない${role}`);
+  const gs = x.grades || [];
+  if (pit && gs.length) {
+    const top = (set) => gs.map(([n, pct, g]) => ({ n, pct, ws: GRADE_COLS.filter((_, i) => set.includes(g[i])), pt: g.reduce((t, v) => t + ({ S: 3, A: 2, B: 1 }[v] || 0), 0) }))
+      .filter(v => v.ws.length).sort((a, b) => b.pt - a.pt || b.pct - a.pct).slice(0, 2);
+    const arms = top("SA").length ? top("SA") : top("B");
+    const same = arms.length === 2 && arms[0].ws.join() === arms[1].ws.join();      // 得意なことが同じなら、まとめて書く
+    out.push(!arms.length ? "目立って強い球種はない" : same ? `武器は${arms[0].n}と${arms[1].n}（どちらも${arms[0].ws.join("・")}）` : "武器は" + arms.map(v => `${v.n}（${v.ws.join("・")}）`).join("と"));
   }
+  const bad = pick("GFE").slice(0, 2).map(v => FEAT_SAY[v[0]][2]);
+  gs.filter(g => g[1] >= 20).sort((a, b) => b[1] - a[1]).forEach(([n, , g]) => {      // よく投げる球の弱いところ
+    const w = [["E", "F", "G"].includes(g[0]) && "空振りが少ない", ["F", "G"].includes(g[1]) && "カウントを取りにくい", ["F", "G"].includes(g[2]) && "打球が上がりやすい"].filter(Boolean);
+    const one = w.find(t => !bad.some(b => b.endsWith(t) || (t === "空振りが少ない" && b === "三振は少なめ")));      // 能力で書いたことは繰り返さない
+    if (one && bad.length < 3) bad.push(`${n}は${one}`);
+  });
+  const mild = pick("D")[0];
+  out.push(bad.length ? bad.join("、") : mild ? `しいて言えば、${FEAT_SAY[mild[0]][2]}` : "目立つ弱点はない");
   return out;
 }
 function profileBox(x) {
@@ -638,7 +644,7 @@ const STORY = {};
 // 年度別成績は、日本語版Wikipediaの年度別成績の表の値だけを出す(data/hub/wy_{リーグ}_{投手|野手}.json。tools/wiki/parse_years.py で作る)
 const WY = {};
 async function loadWiki() {
-  const key = `${st.lg}_${st.kind}`; if (WY[key]) return; try { const r = await fetch(`data/hub/wy_${key}.json?v=20270103f`); WY[key] = r.ok ? await r.json() : {}; } catch (e) { WY[key] = {}; }
+  const key = `${st.lg}_${st.kind}`; if (WY[key]) return; try { const r = await fetch(`data/hub/wy_${key}.json?v=20270103g`); WY[key] = r.ok ? await r.json() : {}; } catch (e) { WY[key] = {}; }
 }
 const wikiRows = (p) => ((WY[`${st.lg}_${st.kind}`] || {})[p.id] || {}).rows || [];
 const wikiCols = () => COLS[st.kind].filter(c => c[0] !== "war");      // WARはWikipediaの表にないので出さない
@@ -657,7 +663,7 @@ function wikiTotal(rows) {      // 通算は、表の各年の数字から計算
   return out;
 }
 async function loadStories() {      // リーグごと。投手・野手の両方で使う
-  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270103f`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
+  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270103g`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
 }
 const storyOf = (p) => STORY[st.lg] ? STORY[st.lg][p.id] : null;
 const BIG_TITLE = /MVP|沢村賞|サイ・ヤング|新人王/;
@@ -985,7 +991,7 @@ function pressed() { document.querySelectorAll("#lg button").forEach(b => b.setA
 // 一覧の数字・並び替え・絞り込みも、年度別成績の表(Wikipedia。2026年の未掲載分は手元の値)にそろえる。生年月日もWikipediaの値を使う
 let JA_NAMES = null;      // MLBの選手名の日本語表記(data/hub/names_mlb.json)。表記が確認できない選手は英字のまま
 async function loadNames() {
-  if (JA_NAMES) return; try { const r = await fetch("data/hub/names_mlb.json?v=20270103f"); JA_NAMES = r.ok ? await r.json() : {}; } catch (e) { JA_NAMES = {}; }
+  if (JA_NAMES) return; try { const r = await fetch("data/hub/names_mlb.json?v=20270103g"); JA_NAMES = r.ok ? await r.json() : {}; } catch (e) { JA_NAMES = {}; }
 }
 function unifyWiki(list) {
   const wy = WY[`${st.lg}_${st.kind}`] || {}, story = STORY[st.lg] || {};
@@ -1007,7 +1013,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270103f`); if (!r.ok) throw new Error(r.status); const raw = (await r.json()).players; await Promise.all([loadStories(), loadWiki(), loadNames()]); cache[key] = unifyWiki(raw); }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270103g`); if (!r.ok) throw new Error(r.status); const raw = (await r.json()).players; await Promise.all([loadStories(), loadWiki(), loadNames()]); cache[key] = unifyWiki(raw); }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
