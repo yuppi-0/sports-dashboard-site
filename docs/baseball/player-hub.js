@@ -298,15 +298,25 @@ let featYear = null;      // MLBの能力で選んでいる年。選手を替え
 function mlbFeat(p, sea) {      // MLBは、選手特徴を年ごとに切り替えて見る(2021年以降)
   const years = p.seasons.map(s => s.y).filter(y => y >= 2021), area = el("div");
   if (!years.length) return featBox(p, sea);
-  const first = years.includes(featYear) ? featYear : (sea && years.includes(sea.y) ? sea.y : years[years.length - 1]);
+  const first = featYear === "cmp" && years.length > 1 ? "cmp" : years.includes(featYear) ? featYear : (sea && years.includes(sea.y) ? sea.y : years[years.length - 1]);
+  const yearBar = (cur) => {      // 年の切り替え。2年以上あれば「年度比較」も出す
+    const bar = el("div", "yrs"); bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "能力を見る年");
+    [...years, ...(years.length > 1 ? ["cmp"] : [])].forEach(y => { const b = el("button", null, y === "cmp" ? "比較" : y); b.type = "button"; b.setAttribute("aria-pressed", String(y === cur)); b.addEventListener("click", () => { featYear = y; draw(y); }); bar.appendChild(b); });
+    return bar;
+  };
   const draw = (year) => {
+    if (year === "cmp") {
+      Promise.all(years.map(y => loadProfiles(y))).then(list => {
+        const got = years.map((y, i) => [y, list[i][p.id]]).filter(v => v[1]); area.textContent = "";
+        const box = compareBox(got); box.querySelector("h3").after(yearBar("cmp")); area.appendChild(box);
+      });
+      return;
+    }
     Promise.all([loadProfiles(year), year === 2026 ? loadFeat() : Promise.resolve({})]).then(([pr, d]) => {
       const x = pr[p.id], s = d[p.id] || d[p.alt]; area.textContent = "";
       const box = x ? profileBox(storyOf(p) ? { ...x, story: 1 } : x) : el("div", "prof");
       if (!x) box.appendChild(el("h3", "b", "選手特徴"));
-      const bar = el("div", "yrs"); bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "能力を見る年");
-      years.forEach(y => { const b = el("button", null, y); b.type = "button"; b.setAttribute("aria-pressed", String(y === year)); b.addEventListener("click", () => { featYear = y; draw(y); }); bar.appendChild(b); });
-      box.querySelector("h3").after(bar); area.appendChild(box);
+      box.querySelector("h3").after(yearBar(year)); area.appendChild(box);
       if (!x) box.appendChild(el("div", "none", "この年は出場が少ないため、能力は判定していません。"));
       if (st.kind === "batter" && s) { const rest = withStyle(s, p, sea).filter(v => v[0] !== "選手詳細"); if (rest.length) { const more = featSections(rest); more.querySelector("h3").remove(); area.appendChild(more); } }
       if (x) rankNotes(x, year).forEach(t => area.appendChild(el("div", "note", t)));
@@ -314,6 +324,41 @@ function mlbFeat(p, sea) {      // MLBは、選手特徴を年ごとに切り替
   };
   area.appendChild(el("div", "none", "読み込み中…")); draw(first);
   return area;
+}
+const gradeMark = (v) => el("b", "g g" + (v === "-" ? "n" : v), v === "-" ? "－" : String(v));
+function compareBox(got) {      // 能力と球種ランクを、年を横に並べて比べる。got は [年, その年の紹介] の一覧
+  const box = el("div", "prof cmp"); box.appendChild(el("h3", "b", "選手特徴"));
+  if (!got.length) { box.appendChild(el("div", "none", "比べられる年がありません。")); return box; }
+  const table = (first, rows) => {      // rows は [行の名前, 年ごとのセルを作る関数]
+    const w = el("div", "cmpw"), t = el("table", "gt ct"), hr = el("tr"); hr.appendChild(el("th", null, first));
+    got.forEach(([y, x]) => hr.appendChild(el("th", "gv", `${y}${x.small ? "＊" : ""}`)));
+    const th = el("thead"); th.appendChild(hr); t.appendChild(th); const tb = el("tbody");
+    rows.forEach(([name, cell]) => { const r = el("tr"); r.appendChild(el("td", "gn1", name)); got.forEach(([, x]) => { const td = el("td", "gv"); cell(td, x); r.appendChild(td); }); tb.appendChild(r); });
+    t.appendChild(tb); w.appendChild(t); return w;
+  };
+  const names = [...new Set(got.flatMap(([, x]) => x.stats.map(v => v[0])))];
+  box.appendChild(el("h4", "ph", "能力の推移"));
+  box.appendChild(table("能力", names.map(n => [n, (td, x) => {
+    const v = x.stats.find(s => s[0] === n); if (!v) { td.textContent = "－"; return; }
+    td.appendChild(gradeMark(v[1])); const km = String(v[2] || "").match(/平均(\d+)km/); if (km) td.appendChild(el("span", "km", `平均${km[1]}`));
+  }])));
+  const pitches = [...new Set(got.slice().reverse().flatMap(([, x]) => (x.grades || []).slice().sort((a, b) => b[1] - a[1]).map(g => g[0])))];
+  if (pitches.length) {
+    box.appendChild(el("h4", "ph", "球種の推移"));
+    const bar = el("div", "yrs"), slot = el("div"), keys = ["投球割合", ...GRADE_COLS]; bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "比べる項目");
+    const show = (k) => {
+      [...bar.children].forEach((b, i) => b.setAttribute("aria-pressed", String(i === k))); slot.textContent = "";
+      slot.appendChild(table("球種", pitches.map(n => [n, (td, x) => {
+        const g = (x.grades || []).find(v => v[0] === n); if (!g) { td.textContent = "－"; return; }
+        if (k === 0) td.textContent = `${g[1]}%`; else td.appendChild(gradeMark(g[2][k - 1]));
+      }])));
+    };
+    keys.forEach((k, i) => { const b = el("button", null, k); b.type = "button"; b.addEventListener("click", () => show(i)); bar.appendChild(b); });
+    box.appendChild(bar); box.appendChild(slot); show(0);
+  }
+  box.appendChild(el("div", "note", "※ ランクはその年の中での順位（S＝上位5%〜G）" + (st.kind === "pitcher" ? "。球種は同じ球種の中の順位" : "")));
+  if (got.some(([, x]) => x.small)) box.appendChild(el("div", "note", st.kind === "pitcher" ? "※ ＊は投球回が20未満の年（参考値）" : "※ ＊は打席が100未満の年（参考値）"));
+  return box;
 }
 function rankNotes(x, year) {      // 能力・球種ランクの見方
   const pit = st.kind === "pitcher";
@@ -565,7 +610,7 @@ const STORY = {};
 // 年度別成績は、日本語版Wikipediaの年度別成績の表の値だけを出す(data/hub/wy_{リーグ}_{投手|野手}.json。tools/wiki/parse_years.py で作る)
 const WY = {};
 async function loadWiki() {
-  const key = `${st.lg}_${st.kind}`; if (WY[key]) return; try { const r = await fetch(`data/hub/wy_${key}.json?v=20270103c`); WY[key] = r.ok ? await r.json() : {}; } catch (e) { WY[key] = {}; }
+  const key = `${st.lg}_${st.kind}`; if (WY[key]) return; try { const r = await fetch(`data/hub/wy_${key}.json?v=20270103d`); WY[key] = r.ok ? await r.json() : {}; } catch (e) { WY[key] = {}; }
 }
 const wikiRows = (p) => ((WY[`${st.lg}_${st.kind}`] || {})[p.id] || {}).rows || [];
 const wikiCols = () => COLS[st.kind].filter(c => c[0] !== "war");      // WARはWikipediaの表にないので出さない
@@ -584,7 +629,7 @@ function wikiTotal(rows) {      // 通算は、表の各年の数字から計算
   return out;
 }
 async function loadStories() {      // リーグごと。投手・野手の両方で使う
-  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270103c`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
+  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270103d`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
 }
 const storyOf = (p) => STORY[st.lg] ? STORY[st.lg][p.id] : null;
 const BIG_TITLE = /MVP|沢村賞|サイ・ヤング|新人王/;
@@ -910,7 +955,7 @@ function pressed() { document.querySelectorAll("#lg button").forEach(b => b.setA
 // 一覧の数字・並び替え・絞り込みも、年度別成績の表(Wikipedia。2026年の未掲載分は手元の値)にそろえる。生年月日もWikipediaの値を使う
 let JA_NAMES = null;      // MLBの選手名の日本語表記(data/hub/names_mlb.json)。表記が確認できない選手は英字のまま
 async function loadNames() {
-  if (JA_NAMES) return; try { const r = await fetch("data/hub/names_mlb.json?v=20270103c"); JA_NAMES = r.ok ? await r.json() : {}; } catch (e) { JA_NAMES = {}; }
+  if (JA_NAMES) return; try { const r = await fetch("data/hub/names_mlb.json?v=20270103d"); JA_NAMES = r.ok ? await r.json() : {}; } catch (e) { JA_NAMES = {}; }
 }
 function unifyWiki(list) {
   const wy = WY[`${st.lg}_${st.kind}`] || {}, story = STORY[st.lg] || {};
@@ -932,7 +977,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270103c`); if (!r.ok) throw new Error(r.status); const raw = (await r.json()).players; await Promise.all([loadStories(), loadWiki(), loadNames()]); cache[key] = unifyWiki(raw); }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270103d`); if (!r.ok) throw new Error(r.status); const raw = (await r.json()).players; await Promise.all([loadStories(), loadWiki(), loadNames()]); cache[key] = unifyWiki(raw); }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
