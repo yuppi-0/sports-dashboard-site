@@ -683,7 +683,7 @@ const STORY = {};
 // 年度別成績は、日本語版Wikipediaの年度別成績の表の値だけを出す(data/hub/wy_{リーグ}_{投手|野手}.json。tools/wiki/parse_years.py で作る)
 const WY = {};
 async function loadWiki() {
-  const key = `${st.lg}_${st.kind}`; if (WY[key]) return; try { const r = await fetch(`data/hub/wy_${key}.json?v=20270103h`); WY[key] = r.ok ? await r.json() : {}; } catch (e) { WY[key] = {}; }
+  const key = `${st.lg}_${st.kind}`; if (WY[key]) return; try { const r = await fetch(`data/hub/wy_${key}.json?v=20270103i`); WY[key] = r.ok ? await r.json() : {}; } catch (e) { WY[key] = {}; }
 }
 const wikiRows = (p) => ((WY[`${st.lg}_${st.kind}`] || {})[p.id] || {}).rows || [];
 const wikiCols = () => COLS[st.kind].filter(c => c[0] !== "war");      // WARはWikipediaの表にないので出さない
@@ -702,7 +702,7 @@ function wikiTotal(rows) {      // 通算は、表の各年の数字から計算
   return out;
 }
 async function loadStories() {      // リーグごと。投手・野手の両方で使う
-  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270103h`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
+  const lg = st.lg; if (STORY[lg]) return; try { const r = await fetch(`data/hub/story_${lg}.json?v=20270103i`); STORY[lg] = r.ok ? await r.json() : {}; } catch (e) { STORY[lg] = {}; }
 }
 const storyOf = (p) => STORY[st.lg] ? STORY[st.lg][p.id] : null;
 const BIG_TITLE = /MVP|沢村賞|サイ・ヤング|新人王/;
@@ -850,7 +850,7 @@ function storyBox(x, p) {
     const raw = p.en || (/^[\x00-\x7F\u00C0-\u024F\s.'()-]+$/.test(p.name) ? p.name : ""), en = x.en || niceName(raw.replace(/\s*\(.*?\)/g, "")).replace(/^(Cj|Aj|Jj|Tj|Jp|Dj|Jt|Jd)\b/, m => m.toUpperCase());
     if (en) { basic = (basic || []).filter(b => b[0] !== "英語表記"); const at = basic.length && basic[0][0] === "名前" ? 1 : 0; basic.splice(at, 0, ["英語表記", en]); }
   }
-  if (basic && basic.length) { const d = el("dl", "basic"); basic.forEach(([k, v]) => { d.appendChild(el("dt", null, k)); d.appendChild(el("dd", null, zen(k === "生年月日" ? withAge(v) : v))); }); part(left, "basic", "プロフィール", d); }
+  if (basic && basic.length) { const d = el("dl", "basic"); basic.forEach(([k, v]) => { if (k === "体格") { k = "身長・体重"; v = v.replace(/身長約?\s*([\d.]+)\s*cm[、,]\s*体重約?\s*([\d.]+)\s*kg/, "$1cm・$2kg"); } d.appendChild(el("dt", null, k)); d.appendChild(el("dd", null, zen(k === "生年月日" ? withAge(v) : v))); }); part(left, "basic", "プロフィール", d); }
   const hl = (node, text) => { zen(text).split("*").forEach((s, i) => { if (s) node.appendChild(i % 2 ? el("em", "hl", s) : document.createTextNode(s)); }); return node; };      // *で囲んだ所は色を変える
   const u = el("ul"); x.person.forEach(v => u.appendChild(el("li", null, zen(v)))); if (x.person.length) part(left, "person", "人物", u);
   const t = el("ol", "line"); let prev = null, box2 = null; (list => list.length ? list : firstGame(p))(tidy([...x.history, ...(x.more || []), ...(marks => [...marks, ...rareMarks(p, x, marks)])(seasonMarks(p, x))])).sort((a, b) => Number(a[0]) - Number(b[0])).forEach(([y, text]) => {      // 同じ年は、年を1つにまとめる
@@ -1030,7 +1030,7 @@ function pressed() { document.querySelectorAll("#lg button").forEach(b => b.setA
 // 一覧の数字・並び替え・絞り込みも、年度別成績の表(Wikipedia。2026年の未掲載分は手元の値)にそろえる。生年月日もWikipediaの値を使う
 let JA_NAMES = null;      // MLBの選手名の日本語表記(data/hub/names_mlb.json)。表記が確認できない選手は英字のまま
 async function loadNames() {
-  if (JA_NAMES) return; try { const r = await fetch("data/hub/names_mlb.json?v=20270103h"); JA_NAMES = r.ok ? await r.json() : {}; } catch (e) { JA_NAMES = {}; }
+  if (JA_NAMES) return; try { const r = await fetch("data/hub/names_mlb.json?v=20270103i"); JA_NAMES = r.ok ? await r.json() : {}; } catch (e) { JA_NAMES = {}; }
 }
 function unifyWiki(list) {
   const wy = WY[`${st.lg}_${st.kind}`] || {}, story = STORY[st.lg] || {};
@@ -1052,7 +1052,7 @@ async function load() {
   pressed(); const key = `${st.lg}_${st.kind}`;
   $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "読み込み中…"));
   try {
-    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270103h`); if (!r.ok) throw new Error(r.status); const raw = (await r.json()).players; await Promise.all([loadStories(), loadWiki(), loadNames()]); cache[key] = unifyWiki(raw); }
+    if (!cache[key]) { const r = await fetch(`data/hub/${key}.json?v=20270103i`); if (!r.ok) throw new Error(r.status); const raw = (await r.json()).players; await Promise.all([loadStories(), loadWiki(), loadNames()]); cache[key] = unifyWiki(raw); }
   } catch (e) { $("#wrap").textContent = ""; $("#wrap").appendChild(el("div", "empty", "データを読み込めませんでした")); return; }
   Object.keys(peerCache).forEach(k => delete peerCache[k]); players = cache[key] = mergeTwins(cache[key]); have = new Set(players.flatMap(p => p.seasons.flatMap(x => Object.keys(x))));
   if (!colsNow().some(c => c[0] === st.key)) { st.key = WEIGHT[st.kind]; st.dir = -1; }
