@@ -47,6 +47,10 @@ def tables(text):
 def rows(text, cols):
     n = len(cols); out = []
     for t in tables(text):
+        # 投手成績の表と打撃成績の表を取り違えない(投手の表は列が多いので、後ろの列だけ読むと打撃成績に見えてしまう)
+        head = re.sub(r"<[^>]+>|\s", "", t)
+        pitching = "投手成績" in head or ("打撃成績" not in head and "防御率" in head)
+        if pitching != (cols is PIT): continue
         year = team = None
         for chunk in re.split(r"\n\s*\|-[^\n]*", clean(t))[1:]:
             if re.search(r"^\s*!", chunk, re.M): continue      # 通算の行・見出し
